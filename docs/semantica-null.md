@@ -1,9 +1,9 @@
-# Semântica de NULL no FluentQuery
+# Semântica de NULL no MemQuery
 
-O FluentQuery segue o SQL: `NULL` significa "valor desconhecido", e toda comparação com um valor desconhecido
+O MemQuery segue o SQL: `NULL` significa "valor desconhecido", e toda comparação com um valor desconhecido
 também é desconhecida. Este guia resume as regras, com exemplos que você pode conferir nos testes
-(`tests/FluentQuery.Tests/ThreeValuedLogicTests.cs`) e na bateria de paridade com o SQLite
-(`tests/FluentQuery.ParityTests`).
+(`tests/MemQuery.Tests/ThreeValuedLogicTests.cs`) e na bateria de paridade com o SQLite
+(`tests/MemQuery.ParityTests`).
 
 ## 1. O que conta como NULL
 
@@ -32,7 +32,7 @@ O tipo `SqlBool` é público e tem esses operadores (`&`, `|`, `!`), para estudo
 
 ## 3. Regras por operador
 
-| Expressão | Resultado com NULL | Exemplo FluentQuery |
+| Expressão | Resultado com NULL | Exemplo MemQuery |
 |---|---|---|
 | `col = v`, `<>`, `>`, `<`, `>=`, `<=` | `UNKNOWN` se `col` é NULL | `.Where(f => f.Salario).GreaterThan(6000m)` |
 | `col = NULL` (literal) | sempre `UNKNOWN`, também negado | `.Where(f => f.Salario).EqualTo(null)` não devolve nada |
@@ -99,7 +99,7 @@ qualquer parte é nula. Nas junções externas, o lado sem correspondência cheg
 
 ## 8. Diferenças em relação ao LINQ
 
-| Situação | LINQ to Objects | FluentQuery (SQL) |
+| Situação | LINQ to Objects | MemQuery (SQL) |
 |---|---|---|
 | `x.A != 1` com `A` nulo | verdadeiro | `UNKNOWN`: a linha sai |
 | `!(x.A > 1)` com `A` nulo | verdadeiro | `UNKNOWN`: a linha sai |

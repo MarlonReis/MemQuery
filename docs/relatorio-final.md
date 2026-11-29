@@ -1,4 +1,4 @@
-# Relatório final: FluentQuery como biblioteca profissional
+# Relatório final: MemQuery como biblioteca profissional
 
 Data: 2026-11-29. Estado: Fases 0 a 6 concluídas, um commit por fase. Pronto para a primeira publicação
 (`v0.1.0`) assim que houver repositório no GitHub e chave da NuGet.
@@ -23,12 +23,12 @@ Cobertura dos pacotes opcionais: `InPlace` 98,8% de linhas e 100% de ramos; `Xml
 
 | Projeto | Testes | O que prova |
 | --- | --- | --- |
-| `FluentQuery.Tests` | 222 | Comportamento da API, bugs da Fase 0, regras de `NULL`, DML, exceções |
-| `FluentQuery.ParityTests` | 159 | Mesmo resultado que o SQLite, linha a linha, para cada recurso SQL |
-| `FluentQuery.ArchitectureTests` | 30 | Regras SOLID e de dependência, imutabilidade, 30 linhas por método |
-| `FluentQuery.Analyzers.Tests` | 28 | Diagnósticos MQ0001 a MQ0003 e as correções automáticas |
-| `FluentQuery.DocTests` | 4 | Compila e executa todos os exemplos dos XML docs e dos `.md` |
-| `FluentQuery.AotSmoke` | binário | Native AOT em Linux (local) e Linux/Windows/macOS (CI) |
+| `MemQuery.Tests` | 222 | Comportamento da API, bugs da Fase 0, regras de `NULL`, DML, exceções |
+| `MemQuery.ParityTests` | 159 | Mesmo resultado que o SQLite, linha a linha, para cada recurso SQL |
+| `MemQuery.ArchitectureTests` | 30 | Regras SOLID e de dependência, imutabilidade, 30 linhas por método |
+| `MemQuery.Analyzers.Tests` | 28 | Diagnósticos MQ0001 a MQ0003 e as correções automáticas |
+| `MemQuery.DocTests` | 4 | Compila e executa todos os exemplos dos XML docs e dos `.md` |
+| `MemQuery.AotSmoke` | binário | Native AOT em Linux (local) e Linux/Windows/macOS (CI) |
 
 ## O que foi entregue, por fase
 
@@ -38,13 +38,13 @@ Cobertura dos pacotes opcionais: `InPlace` 98,8% de linhas e 100% de ramos; `Xml
 | 1 | `ffdec5b` | Fachada imutável sobre componentes, pontos de extensão, testes de arquitetura (ADR 0004 e 0005) |
 | 2 | `356c0f1` | Lógica de três valores, precedência `AND`/`OR`, `NULLS FIRST/LAST` ANSI, `SUM` vazio = `NULL` (ADR 0006 a 0008) |
 | 3 | `5667409` | Cobertura SQL: operadores, 34 funções escalares, 18 agregações, `GROUPING SETS`, junções `USING`/`NATURAL`/`APPLY`, frames de janela, `PIVOT`, CTE recursiva (ADR 0009) |
-| 4 | `058bdab` | DML funcional (`INSERT`, `UPDATE`, `DELETE`, `UPSERT`, `MERGE` com `RETURNING`) e pacote `FluentQuery.InPlace` (ADR 0010) |
+| 4 | `058bdab` | DML funcional (`INSERT`, `UPDATE`, `DELETE`, `UPSERT`, `MERGE` com `RETURNING`) e pacote `MemQuery.InPlace` (ADR 0010) |
 | 5 | `09b214a` | XML docs pt-BR com SQL e exemplo, doc-tests, `[Pure]`, analisadores MQ0001 a MQ0003, guia, cookbook, estudo, DocFX (ADR 0011) |
 | 6 | `5607e07` | Pacote NuGet, MinVer, API pública congelada, Native AOT, exceções com SQLSTATE, benchmarks, Stryker, CI (ADR 0012) |
 
 ## Benchmarks contra LINQ
 
-10 mil linhas, razão de tempo FluentQuery/LINQ (detalhes em `docs/fase-6/benchmarks.md`):
+10 mil linhas, razão de tempo MemQuery/LINQ (detalhes em `docs/fase-6/benchmarks.md`):
 
 | Consulta | Razão | Orçamento no CI |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Todas estão no `CHANGELOG.md` com a ADR correspondente. As que mais podem afeta
 - Nulos vão para o fim no `ASC` (ANSI/PostgreSQL); `NullOrdering.SqlServer` mantém o comportamento antigo.
 - O lado ausente de junções externas é `Maybe<T>` (Fase 1).
 - `Not().IsTrue()` inclui linhas com `NULL` (Fase 5).
-- `AddFluentQuery` e `XmlSource.As<T>` foram divididos em sobrecargas sem parâmetro opcional (Fase 6).
+- `AddMemQuery` e `XmlSource.As<T>` foram divididos em sobrecargas sem parâmetro opcional (Fase 6).
 
 ## O que ficou fora do escopo e por quê
 
@@ -85,7 +85,7 @@ Todas estão no `CHANGELOG.md` com a ADR correspondente. As que mais podem afeta
 ## Como publicar a primeira versão
 
 1. Criar o repositório no GitHub e enviar a branch `main` com as tags.
-2. No nuget.org, criar a política de Trusted Publishing (owner `marlonreis`, repositório `MarlonReis/FluentQuery`,
+2. No nuget.org, criar a política de Trusted Publishing (owner `marlonreis`, repositório `MarlonReis/MemQuery`,
    workflow `release.yml`). Não há secret de API key: o `release.yml` troca o token OIDC por uma chave temporária
    com `NuGet/login`. Em *Environments*, criar `nuget` (opcionalmente com aprovação manual).
 3. Conferir que o `ci.yml` passa nos três sistemas.

@@ -17,7 +17,7 @@ public TCollection To<TCollection>(ICollectionMaterializer<T, TCollection> mater
 - `CountHint` é a contagem quando ela sai sem enumerar (uma lista, um `ORDER BY` sobre uma lista). Listas, filas,
   pilhas e dicionários pré-alocam com ela. Conjuntos não: o número de valores distintos não tem relação com o de
   linhas, e o benchmark mostrou 56 vezes mais memória num `DISTINCT` de 10 mil linhas com 50 valores.
-- `Collation` vem de `FluentQueryOptions.Collation`. `EqualityFor<TKey>(comparador)` e `OrderFor<TKey>(comparador)`
+- `Collation` vem de `MemQueryOptions.Collation`. `EqualityFor<TKey>(comparador)` e `OrderFor<TKey>(comparador)`
   escolhem, nessa ordem, o comparador passado, o COLLATE (se a chave for `string`) e o padrão do tipo.
 
 É o princípio aberto/fechado aplicado: uma coleção nova é uma classe que implementa `ICollectionMaterializer` e,
@@ -92,6 +92,6 @@ Qualquer erro, inclusive o cancelamento, vai para `TryComplete(erro)`, e o consu
 | `Query.Materialize.cs` | `To` |
 | `Materialization/*Extensions.cs` | os `ToX()`, um arquivo por família (listas, conjuntos, mapas, filas, assíncrono) |
 | `Internal/Materialization/` | `KeyedMaterializer`, `Groups`, `NullAwareComparer`, `AsyncRows`, `ChannelProducer`, `KeyText` |
-| `FluentQuery.Analyzers/MaterializationAnalyzer.cs` | MQ0004 e a correção |
-| `tests/FluentQuery.Tests/Materialization/` | testes de unidade, de propriedade (FsCheck) e de concorrência |
-| `tests/FluentQuery.ParityTests/MaterializationParityTests.cs` | paridade com `UNIQUE`, `INSERT OR IGNORE/REPLACE`, `GROUP BY` e `DISTINCT` no SQLite |
+| `MemQuery.Analyzers/MaterializationAnalyzer.cs` | MQ0004 e a correção |
+| `tests/MemQuery.Tests/Materialization/` | testes de unidade, de propriedade (FsCheck) e de concorrência |
+| `tests/MemQuery.ParityTests/MaterializationParityTests.cs` | paridade com `UNIQUE`, `INSERT OR IGNORE/REPLACE`, `GROUP BY` e `DISTINCT` no SQLite |

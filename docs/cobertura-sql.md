@@ -1,11 +1,11 @@
-# Cobertura SQL do FluentQuery
+# Cobertura SQL do MemQuery
 
 Mapa de cada recurso SQL para a API correspondente. "Paridade" indica que o resultado é comparado com o SQLite em
-`tests/FluentQuery.ParityTests`. Regras de `NULL`: [semantica-null.md](semantica-null.md).
+`tests/MemQuery.ParityTests`. Regras de `NULL`: [semantica-null.md](semantica-null.md).
 
 ## Predicados (WHERE)
 
-| SQL | FluentQuery | Paridade |
+| SQL | MemQuery | Paridade |
 |---|---|---|
 | `=`, `<>`, `>`, `>=`, `<`, `<=` | `.Where(c).EqualTo(v)`, `NotEqualTo`, `GreaterThan`, `GreaterThanOrEqualTo`, `LessThan`, `LessThanOrEqualTo` | sim |
 | `col1 = col2` | `EqualToColumn`, `NotEqualToColumn`, `GreaterThanColumn`, `LessThanColumn` | sim |
@@ -20,7 +20,7 @@ Mapa de cada recurso SQL para a API correspondente. "Paridade" indica que o resu
 | `EXISTS`, `NOT EXISTS` | `WhereExists`, `WhereNotExists`, `OrExists` | sim |
 | `AND`, `OR`, `NOT`, parênteses | `.And`, `.Or`, `AndGroup`, `OrGroup`, `AndNotGroup`, `OrNotGroup` | sim |
 
-## Funções escalares (`using static FluentQuery.Functions.SqlFunctions;`)
+## Funções escalares (`using static MemQuery.Functions.SqlFunctions;`)
 
 Texto: `Upper`, `Lower`, `Trim`, `LTrim`, `RTrim`, `Length`, `Substring`, `Left`, `Right`, `Replace`, `Position`,
 `Concat` (`||`), `ConcatWs`, `LPad`, `RPad`, `Repeat`, `Reverse`.
@@ -40,7 +40,7 @@ Modificadores: `.Filter(v => ...)` e `q.Aggregate(col, agg, w => w.Where(...))` 
 
 ## Agrupamento
 
-| SQL | FluentQuery |
+| SQL | MemQuery |
 |---|---|
 | `GROUP BY ... HAVING` | `GroupBy(...).Having(...)` |
 | `GROUPING SETS` | `GroupingSets(k1, k2, (true, false), ...)` |
@@ -49,7 +49,7 @@ Modificadores: `.Filter(v => ...)` e `q.Aggregate(col, agg, w => w.Where(...))` 
 
 ## Junções
 
-| SQL | FluentQuery | Paridade |
+| SQL | MemQuery | Paridade |
 |---|---|---|
 | `INNER`, `LEFT`, `RIGHT`, `FULL`, `CROSS JOIN` | `InnerJoin`, `LeftJoin`, `RightJoin`, `FullJoin`, `CrossJoin` | parcial |
 | `JOIN ... USING (...)` | `InnerJoinUsing`, `LeftJoinUsing` | sim |
@@ -59,7 +59,7 @@ Modificadores: `.Filter(v => ...)` e `q.Aggregate(col, agg, w => w.Where(...))` 
 
 ## Subconsultas e CTE
 
-| SQL | FluentQuery | Paridade |
+| SQL | MemQuery | Paridade |
 |---|---|---|
 | Subconsulta escalar | `q.Select(...).AsScalar()` (erro se houver mais de uma linha) | sim |
 | `IN (SELECT ...)` | `In(outraConsulta)` | sim |
@@ -74,7 +74,7 @@ Modificadores: `.Filter(v => ...)` e `q.Aggregate(col, agg, w => w.Where(...))` 
 
 ## Janelas
 
-| SQL | FluentQuery | Paridade |
+| SQL | MemQuery | Paridade |
 |---|---|---|
 | `ROW_NUMBER`, `RANK`, `DENSE_RANK` | `WithRowNumber`, `WithRank`, `WithDenseRank` | sim |
 | `NTILE`, `PERCENT_RANK`, `CUME_DIST` | `WindowFunctions.Ntile`, `PercentRank`, `CumeDist` | sim |
@@ -87,7 +87,7 @@ Modificadores: `.Filter(v => ...)` e `q.Aggregate(col, agg, w => w.Where(...))` 
 
 ## Outros
 
-| SQL | FluentQuery |
+| SQL | MemQuery |
 |---|---|
 | `ORDER BY ... NULLS FIRST/LAST` | `OrderBy(c, NullOrdering.First/Last/SqlServer)` |
 | `OFFSET`/`FETCH` | `Skip`/`Take` |
@@ -102,7 +102,7 @@ Modificadores: `.Filter(v => ...)` e `q.Aggregate(col, agg, w => w.Where(...))` 
 O `FROM` de uma consulta pode ser um documento. Depois da fonte, a consulta é uma `Query<T>` comum e todo o resto
 desta página vale sem mudança.
 
-| SQL | FluentQuery | Paridade SQLite |
+| SQL | MemQuery | Paridade SQLite |
 |---|---|---|
 | `FROM json_each(@json, '$.dados.itens')` | `JsonQuery.FromJson(json).As(ctx.T).FromArray("$.dados.itens")` | sim (todos os `WHERE` da bateria) |
 | `FROM json_each(@json)` | `JsonQuery.FromJson(json).As(ctx.T).FromArray()` | sim |
@@ -113,12 +113,12 @@ desta página vale sem mudança.
 | `COPY t TO ... (FORMAT csv, HEADER)` | `linhas.ToCsv(CsvMap<T>)` | n/a |
 
 Divergência documentada: o `.import` do SQLite carrega tudo como texto e deixa a afinidade da coluna converter; o
-FluentQuery converte cada campo no tipo de destino com a cultura de `CsvOptions` e rejeita o que não converte
+MemQuery converte cada campo no tipo de destino com a cultura de `CsvOptions` e rejeita o que não converte
 (`CsvFormatException`, SQLSTATE 22P04).
 
 ## Materialização (ADR 0019)
 
-| SQL | FluentQuery | Paridade SQLite |
+| SQL | MemQuery | Paridade SQLite |
 |---|---|---|
 | `SELECT DISTINCT` | `ToSet()`, `ToSortedSet()`, `ToFrozenSet()` (um `NULL` só) | sim |
 | `INSERT` com `UNIQUE` | `ToMap(k)` lança `DuplicateKeyException` (23505) | sim |
@@ -126,15 +126,15 @@ FluentQuery converte cada campo no tipo de destino com a cultura de `CsvOptions`
 | `INSERT OR REPLACE` | `ToMap(k, DuplicateKeyPolicy.KeepLast)` | sim |
 | `NOT NULL` na chave | `NullKeyException` (23502) | sim |
 | `GROUP BY` (com o grupo `NULL`) | `ToLookup(k)`; `GroupBy(...).ToLookup()` | sim |
-| `COLLATE` | `FluentQueryOptions.Collation` ou o comparador de cada método | n/a |
+| `COLLATE` | `MemQueryOptions.Collation` ou o comparador de cada método | n/a |
 | `ORDER BY ... NULLS LAST` + `LIMIT 1` repetido | `ToPriorityQueue(p[, NullOrdering])` | n/a |
 
 ## DML (ADR 0010)
 
 A tabela é o resultado da consulta; a origem nunca muda e cada comando devolve um `DmlResult<T>` (nova tabela e
-`RETURNING`). Para alterar a própria lista, use o pacote `FluentQuery.InPlace` (sufixo `InPlace`).
+`RETURNING`). Para alterar a própria lista, use o pacote `MemQuery.InPlace` (sufixo `InPlace`).
 
-| SQL | FluentQuery | Paridade SQLite |
+| SQL | MemQuery | Paridade SQLite |
 |---|---|---|
 | `INSERT INTO t VALUES ...` | `Insert(linhas)` | sim |
 | `UPDATE t SET ... [WHERE c]` | `Update(r => r with { ... }[, w => w.Where(...)])` | sim |

@@ -1,6 +1,6 @@
-# FluentQuery.Json
+# MemQuery.Json
 
-Entrada por JSON e JSON Lines para o [FluentQuery.Core](https://www.nuget.org/packages/FluentQuery.Core), com System.Text.Json
+Entrada por JSON e JSON Lines para o [MemQuery](https://www.nuget.org/packages/MemQuery), com System.Text.Json
 e sem outras dependências.
 
 ```cs
@@ -20,4 +20,4 @@ var lojas = JsonQuery.FromJson(json)
   vírgula final e sem números entre aspas.
 - **Erros:** `JsonDeserializationException` (SQLSTATE `22032`) com caminho, linha e posição, sem o valor lido.
 
-Documentação completa: <https://github.com/MarlonReis/FluentQuery>.
+Documentação completa: <https://github.com/MarlonReis/MemQuery>.

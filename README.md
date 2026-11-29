@@ -1,7 +1,7 @@
-# FluentQuery
+# MemQuery
 
-[![NuGet](https://img.shields.io/nuget/v/FluentQuery.Core.svg?label=NuGet)](https://www.nuget.org/packages/FluentQuery.Core)
-[![CI](https://github.com/MarlonReis/FluentQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/MarlonReis/FluentQuery/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/MemQuery.svg?label=NuGet)](https://www.nuget.org/packages/MemQuery)
+[![CI](https://github.com/MarlonReis/MemQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/MarlonReis/MemQuery/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 ![.NET 8 | 9 | 10](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512bd4.svg)
 ![Native AOT](https://img.shields.io/badge/Native%20AOT-compat%C3%ADvel-success.svg)
@@ -12,7 +12,7 @@ conferido linha a linha contra o SQLite. O pacote principal depende só da BCL.
 
 Todos os exemplos deste README usam o domínio do **eSocial, leiaute S-1.3** (versão S-01.03.00, consolidada até a
 NT 08/2026): a tabela de rubricas (**S-1010**), a remuneração do trabalhador (**S-1200**) e os pagamentos
-(**S-1210**). Cada bloco `csharp` daqui é o mesmo código de [`samples/FluentQuery.Docs.Samples`](samples/FluentQuery.Docs.Samples),
+(**S-1210**). Cada bloco `csharp` daqui é o mesmo código de [`samples/MemQuery.Docs.Samples`](samples/MemQuery.Docs.Samples),
 compilado e executado nos testes, e cada tabela de resultado é conferida contra o que o código devolve.
 
 <!-- snippet: visao-geral -->
@@ -47,7 +47,8 @@ var maiores = Eventos.S1200().Itens()                   // os itensRemun de 6 ev
 9. [Desempenho e segurança](#desempenho-e-segurança)
 10. [Extensibilidade](#extensibilidade)
 11. [Receitas eSocial](#receitas-esocial)
-12. [FAQ](#faq), [Limitações conhecidas](#limitações-conhecidas), [Migração entre versões](#migração-entre-versões),
+12. [FAQ](#faq), [Limitações conhecidas](#limitações-conhecidas), [Migração entre versões](#migração-entre-versões)
+    ([de FluentQuery para MemQuery](#migração-de-fluentquery-para-memquery)),
     [Contribuição](#contribuição) e [Licença](#licença)
 
 <details>
@@ -76,16 +77,16 @@ var maiores = Eventos.S1200().Itens()                   // os itensRemun de 6 ev
 - [CTE e consultas recursivas](#cte-e-consultas-recursivas)
 - [PIVOT e UNPIVOT](#pivot-e-unpivot)
 - [DML: INSERT, UPDATE, DELETE, UPSERT e MERGE](#dml-insert-update-delete-upsert-e-merge)
-- [DML na própria lista: FluentQuery.InPlace](#dml-na-própria-lista-fluentqueryinplace)
+- [DML na própria lista: MemQuery.InPlace](#dml-na-própria-lista-memqueryinplace)
 
 </details>
 
 ## Visão geral
 
-O FluentQuery é uma biblioteca de consultas para dados que já estão na memória: listas, arrays, documentos XML,
+O MemQuery é uma biblioteca de consultas para dados que já estão na memória: listas, arrays, documentos XML,
 arquivos JSON e CSV. A API lembra o LINQ, mas cada operação tem o comportamento do SQL:
 
-| O que | No LINQ | No FluentQuery |
+| O que | No LINQ | No MemQuery |
 | --- | --- | --- |
 | `WHERE valor <> 50` com `valor` nulo | entra (`null != 50` é `true`) | fica de fora (`NULL <> 50` é `UNKNOWN`) |
 | `SUM` de nenhuma linha | `0` | `NULL` (e `SumOrZero` para `0`) |
@@ -95,7 +96,7 @@ arquivos JSON e CSV. A API lembra o LINQ, mas cada operação tem o comportament
 | `GROUP BY ROLLUP`, janelas `ROWS`/`RANGE`/`GROUPS`, `PIVOT`, `MERGE` | não há | há |
 
 **Por que usar.** Conferências de folha, reconciliação de arquivos e regras fiscais costumam nascer como SQL num banco
-de homologação e depois precisam rodar dentro da aplicação, sobre o XML ou o CSV que chegou. Com o FluentQuery a
+de homologação e depois precisam rodar dentro da aplicação, sobre o XML ou o CSV que chegou. Com o MemQuery a
 consulta continua com a mesma semântica, sem um banco no meio:
 
 - **Semântica do SQL, conferida.** Cada recurso tem teste de paridade que roda a mesma consulta no SQLite.
@@ -142,13 +143,12 @@ dotnet add seu-projeto.csproj reference MemQuery/src/MemQuery/MemQuery.csproj
 dotnet add seu-projeto.csproj reference MemQuery/src/MemQuery.Csv/MemQuery.Csv.csproj   # e os demais
 ```
 
-O pacote principal se chama **`FluentQuery.Core`**; o assembly e o namespace continuam `FluentQuery`. O id
-`FluentQuery` no nuget.org pertence a outro pacote, sem relação com este (consultas ao Azure Table Storage, de
-2020): não rode `dotnet add package FluentQuery` esperando esta biblioteca. Depois da publicação, a instalação será
-por pacote:
+O pacote principal se chama **`MemQuery`**, igual ao assembly e ao namespace. Quem usava os nomes antigos
+(`FluentQuery.Core` e `FluentQuery.*`) encontra a troca em [Migração de FluentQuery para MemQuery](#migração-de-fluentquery-para-memquery).
+Depois da publicação, a instalação será por pacote:
 
 ```bash
-dotnet add package MemQuery                              # núcleo, com os analisadores MQ0001–MQ0004
+dotnet add package MemQuery                                   # núcleo, com os analisadores MQ0001–MQ0004
 dotnet add package MemQuery.Xml                               # FROM sobre documentos XML
 dotnet add package MemQuery.Json                              # FROM sobre JSON e JSON Lines
 dotnet add package MemQuery.Csv                               # FROM sobre CSV e ToCsv
@@ -158,12 +158,12 @@ dotnet add package MemQuery.Extensions.DependencyInjection    # services.AddMemQ
 
 | Pacote | Para quê | Depende de |
 | --- | --- | --- |
-| `FluentQuery.Core` | `Query<T>`, condições, agregações, janelas, DML funcional, materialização, analisadores | só a BCL |
-| `FluentQuery.Xml` | Ler um documento XML (XmlSerializer ou desserializador próprio) | núcleo |
-| `FluentQuery.Json` | Ler JSON em streaming: array, item, caminho `$.a.b`, NDJSON, limites | núcleo, System.Text.Json |
-| `FluentQuery.Csv` | Ler e gravar CSV RFC 4180 e pt-BR, com relatório de linhas inválidas | núcleo |
-| `FluentQuery.InPlace` | `InsertInPlace`, `UpdateInPlace`, `DeleteInPlace`, `UpsertInPlace`, `MergeInPlace` | núcleo |
-| `FluentQuery.Extensions.DependencyInjection` | `IQueryFactory` com as opções da aplicação | núcleo, Microsoft.Extensions.DependencyInjection.Abstractions |
+| `MemQuery` | `Query<T>`, condições, agregações, janelas, DML funcional, materialização, analisadores | só a BCL |
+| `MemQuery.Xml` | Ler um documento XML (XmlSerializer ou desserializador próprio) | núcleo |
+| `MemQuery.Json` | Ler JSON em streaming: array, item, caminho `$.a.b`, NDJSON, limites | núcleo, System.Text.Json |
+| `MemQuery.Csv` | Ler e gravar CSV RFC 4180 e pt-BR, com relatório de linhas inválidas | núcleo |
+| `MemQuery.InPlace` | `InsertInPlace`, `UpdateInPlace`, `DeleteInPlace`, `UpsertInPlace`, `MergeInPlace` | núcleo |
+| `MemQuery.Extensions.DependencyInjection` | `IQueryFactory` com as opções da aplicação | núcleo, Microsoft.Extensions.DependencyInjection.Abstractions |
 
 **Alvos:** .NET 8, 9 e 10 (C# mais recente, `Nullable` habilitado). `ToOrderedMap` só existe a partir do .NET 9,
 porque usa `OrderedDictionary<TKey, TValue>`. **Native AOT e trimming:** veja [docs/aot.md](docs/aot.md) e a seção
@@ -180,7 +180,7 @@ dotnet test samples/MemQuery.Docs.Samples          # compila os exemplos e confe
 
 Os três passos abaixo leem os eventos da massa de exemplo (15 arquivos S-1010, 6 S-1200 e 5 S-1210, todos válidos
 contra o XSD do leiaute) e cruzam as informações. `Massa`, `Eventos` e as extensões `Rubricas()`, `Itens()` e
-`Pagamentos()` vêm de `samples/FluentQuery.Docs.Samples` e estão descritas em [Receitas eSocial](#receitas-esocial).
+`Pagamentos()` vêm de `samples/MemQuery.Docs.Samples` e estão descritas em [Receitas eSocial](#receitas-esocial).
 
 **1. Ler o S-1010 e filtrar as rubricas de vencimento.** `XmlQuery.FromXml(...).As<T>()` desserializa cada documento;
 `Where(coluna).EqualTo(valor)` é o `WHERE` do SQL.
@@ -344,7 +344,7 @@ var resultado = new { Itens = itens.Count(), Proventos = proventos.Count(), Desc
 | 33 | 10 | 10 |
 
 O DML também é funcional: `Insert`, `Update`, `Delete` e `Merge` devolvem a tabela nova num `DmlResult<T>`, sem tocar
-na lista de origem. Para alterar a própria lista existe o pacote [InPlace](#dml-na-própria-lista-fluentqueryinplace).
+na lista de origem. Para alterar a própria lista existe o pacote [InPlace](#dml-na-própria-lista-memqueryinplace).
 
 ### Caminhos null-safe e Maybe&lt;T&gt;
 
@@ -469,7 +469,7 @@ var resultado = Eventos.S1200().Itens()
 nomeados `And`, `Or`, `Not`, `LogicalNot`, `BitwiseAnd` e `BitwiseOr`. A tabela completa de cada operador com
 `NULL`, conferida contra o SQLite, está em [docs/semantica-null.md](docs/semantica-null.md).
 
-### FluentQueryOptions
+### MemQueryOptions
 
 As opções viajam com a consulta e são herdadas pelas consultas derivadas. Passe-as em `Query.From(fonte, opcoes)`,
 `fonte.AsQuery(opcoes)` ou pela [fábrica com DI](#from-coleções-itens-séries-e-coleções-internas).
@@ -614,12 +614,12 @@ SELECT '2026-' || lpad(m::text, 2, '0') FROM generate_series(8, 10) AS m;
 
 | Assinatura | Retorno |
 | --- | --- |
-| `Query.From<T>(IEnumerable<T> source, FluentQueryOptions? options = null)` | `Query<T>` |
-| `source.AsQuery<T>(FluentQueryOptions? options = null)` | `Query<T>` |
-| `Query.FromItem<T>(T item, FluentQueryOptions? options = null)` | `Query<T>` com uma linha |
+| `Query.From<T>(IEnumerable<T> source, MemQueryOptions? options = null)` | `Query<T>` |
+| `source.AsQuery<T>(MemQueryOptions? options = null)` | `Query<T>` |
+| `Query.FromItem<T>(T item, MemQueryOptions? options = null)` | `Query<T>` com uma linha |
 | `query.FromNested<TChild>(Expression<Func<T, IEnumerable<TChild>?>> path)` | `Query<TChild>` |
 | `Query.GenerateSeries<TNumber>(start, stop[, step])` e `Query.GenerateSeries(DateTime start, DateTime stop, TimeSpan step)` | `Query<TNumber>` / `Query<DateTime>` |
-| `IQueryFactory.From<T>(IEnumerable<T>)`, `new QueryFactory(options)`, `services.AddFluentQuery([options \| optionsFactory])` | `Query<T>` / `IServiceCollection` |
+| `IQueryFactory.From<T>(IEnumerable<T>)`, `new QueryFactory(options)`, `services.AddMemQuery([options \| optionsFactory])` | `Query<T>` / `IServiceCollection` |
 
 <!-- snippet: from-colecao -->
 ```csharp
@@ -685,7 +685,7 @@ var porCompetencia = Query.GenerateSeries(8, 10)                    // generate_
 | 2026-09 | 0 |
 | 2026-10 | 31 |
 
-Com injeção de dependência, `AddFluentQuery` registra um `IQueryFactory` singleton com as opções da aplicação (ou uma
+Com injeção de dependência, `AddMemQuery` registra um `IQueryFactory` singleton com as opções da aplicação (ou uma
 fábrica de opções que recebe o `IServiceProvider`):
 
 <!-- snippet: from-fabrica -->
@@ -1138,7 +1138,7 @@ para testar regras que dependem da data.
 | Assinatura | Para quê |
 | --- | --- |
 | `Filter(Func<T, bool> predicate)` | Um predicado C# no meio da consulta (sem lógica de três valores) |
-| `Query.Predicate<T>(Func<Query<T>, Query<T>> build, options = null)` | A regra do FluentQuery como `Func<T, bool>` (`UNKNOWN` vira `false`) |
+| `Query.Predicate<T>(Func<Query<T>, Query<T>> build, options = null)` | A regra do MemQuery como `Func<T, bool>` (`UNKNOWN` vira `false`) |
 | `Query.Condition<T>(Func<Query<T>, Query<T>> build, options = null)` | A regra como `Func<T, SqlBool>`, com os três valores |
 
 <!-- snippet: where-predicado -->
@@ -1824,7 +1824,7 @@ SELECT (SELECT vrLiq FROM pagamentos ORDER BY vrLiq DESC LIMIT 1);
 | `Where(c).Any(SqlComparison, IEnumerable<TProp>)`, `All(...)` | `op ANY (...)`, `op ALL (...)` |
 | `SqlComparison`: `Equal`, `NotEqual`, `GreaterThan`, `GreaterThanOrEqual`, `LessThan`, `LessThanOrEqual` | `=`, `<>`, `>`, `>=`, `<`, `<=` |
 | `AsScalar()` | `Maybe<T>`: a subconsulta escalar; mais de uma linha é erro |
-| `CaseExpression.WhenQuery(...)` | `CASE WHEN <condição do FluentQuery>` (veja [CASE](#case)) |
+| `CaseExpression.WhenQuery(...)` | `CASE WHEN <condição do MemQuery>` (veja [CASE](#case)) |
 
 <!-- snippet: subconsulta-exists -->
 ```csharp
@@ -1894,7 +1894,7 @@ FROM rubricas;
 | --- | --- |
 | `Case.Of<T, TResult>()` | `CaseExpression<T, TResult>` |
 | `.When(Func<T, bool> condition, TResult then)` | predicado C# |
-| `.WhenQuery(Func<Query<T>, Query<T>> build, TResult then)` | condição do FluentQuery (lógica de três valores) |
+| `.WhenQuery(Func<Query<T>, Query<T>> build, TResult then)` | condição do MemQuery (lógica de três valores) |
 | `.Else(TResult otherwise)` | `Func<T, TResult>` |
 | `.End()` | `Func<T, Maybe<TResult>>`: sem `ELSE`, `NULL` |
 
@@ -1929,7 +1929,7 @@ var resultado = Eventos.S1010().Rubricas()
 
 ### Funções escalares
 
-`SqlFunctions` (namespace `FluentQuery.Functions`) traz as funções do SQL com a semântica de `NULL`: qualquer
+`SqlFunctions` (namespace `MemQuery.Functions`) traz as funções do SQL com a semântica de `NULL`: qualquer
 argumento `NULL` dá `NULL`, exceto `Coalesce`, `Concat` e `ConcatWs`, que têm regra própria.
 
 | Grupo | Funções |
@@ -2645,9 +2645,9 @@ Observações:
   CONFLICT DO UPDATE command cannot affect row a second time").
 - No `MERGE`, as cláusulas são avaliadas na ordem em que foram declaradas e a primeira que casa vence, como no SQL.
 
-### DML na própria lista: FluentQuery.InPlace
+### DML na própria lista: MemQuery.InPlace
 
-Quando a intenção é mesmo alterar uma `IList<T>` (um cache, uma tabela em memória), o pacote `FluentQuery.InPlace`
+Quando a intenção é mesmo alterar uma `IList<T>` (um cache, uma tabela em memória), o pacote `MemQuery.InPlace`
 aplica as mesmas operações sobre a lista e devolve quantas linhas mudaram.
 
 | Assinatura | Retorno |
@@ -2706,10 +2706,10 @@ só pode ser percorrida uma vez.
 
 | Pacote | Entrada | Como cada item vira `T` | Formato |
 | --- | --- | --- | --- |
-| `FluentQuery.Xml` | `string` | `As<T>()` (XmlSerializer) ou `As(Func<string, T>)`, que devolvem um `XmlDocumentSource<T>` | um documento: `FromItem()` ou `Deserialize()` |
-| `FluentQuery.Json` | `string`, `Stream`, `ReadOnlyMemory<byte>` | `As(JsonTypeInfo<T>)`, `AsDeserializable<T>()`, `As(JsonItemParser<T>)` ou `As<T>()` (reflexão), que devolvem um `JsonDocumentSource<T>` | `FromArray()`, `FromArray("$.caminho")`, `FromItem()`, `Deserialize()` |
-| `FluentQuery.Json` (NDJSON) | `string`, `Stream` | os mesmos `As...` de `JsonLinesSource` | um item por linha |
-| `FluentQuery.Csv` | `string`, `Stream`, `TextReader` | `As<T>()` (por nome), `As(CsvMap<T>)`, `As(Func<CsvRecord, T>)`, `AsRecord<T>()` ou `AsRows()` | um registro por linha |
+| `MemQuery.Xml` | `string` | `As<T>()` (XmlSerializer) ou `As(Func<string, T>)`, que devolvem um `XmlDocumentSource<T>` | um documento: `FromItem()` ou `Deserialize()` |
+| `MemQuery.Json` | `string`, `Stream`, `ReadOnlyMemory<byte>` | `As(JsonTypeInfo<T>)`, `AsDeserializable<T>()`, `As(JsonItemParser<T>)` ou `As<T>()` (reflexão), que devolvem um `JsonDocumentSource<T>` | `FromArray()`, `FromArray("$.caminho")`, `FromItem()`, `Deserialize()` |
+| `MemQuery.Json` (NDJSON) | `string`, `Stream` | os mesmos `As...` de `JsonLinesSource` | um item por linha |
+| `MemQuery.Csv` | `string`, `Stream`, `TextReader` | `As<T>()` (por nome), `As(CsvMap<T>)`, `As(Func<CsvRecord, T>)`, `AsRecord<T>()` ou `AsRows()` | um registro por linha |
 
 O diagrama mostra o caminho de um evento desde o arquivo até a coleção materializada:
 
@@ -2744,7 +2744,7 @@ sequenceDiagram
 ```
 
 Os arquivos de exemplo usados nesta seção estão em
-[`samples/FluentQuery.Docs.Samples/Data`](samples/FluentQuery.Docs.Samples/Data) e trazem os mesmos três eventos
+[`samples/MemQuery.Docs.Samples/Data`](samples/MemQuery.Docs.Samples/Data) e trazem os mesmos três eventos
 (S-1010, S-1200 e S-1210) em cada formato:
 
 | Formato | Arquivos | Conteúdo |
@@ -2828,7 +2828,7 @@ documento inteiro como um item só.
 
 O jeito recomendado é passar o `JsonTypeInfo<T>` gerado por um `JsonSerializerContext`: não há reflexão e o código
 funciona com Native AOT. Os contextos dos eventos estão em
-[`ESocialJson.cs`](samples/FluentQuery.Docs.Samples/ESocial/ESocialJson.cs).
+[`ESocialJson.cs`](samples/MemQuery.Docs.Samples/ESocial/ESocialJson.cs).
 
 <!-- snippet: json-array -->
 ```csharp
@@ -3264,9 +3264,9 @@ permitido, `Field`.
 
 ## Materialização em coleções .NET
 
-Uma consulta só roda quando é **materializada**. Além de `foreach`, o FluentQuery tem um método `To...` para cada
+Uma consulta só roda quando é **materializada**. Além de `foreach`, o MemQuery tem um método `To...` para cada
 coleção do .NET, que já cria a coleção com a capacidade certa (quando o tamanho é conhecido) e aplica o comparador e a
-política de chave repetida que você escolher. Todos estão em `using FluentQuery;`.
+política de chave repetida que você escolher. Todos estão em `using MemQuery;`.
 
 ### Quando usar cada coleção
 
@@ -3631,8 +3631,8 @@ using MemQuery.Docs.Samples;
 Observações:
 
 - Comparador de texto: sem comparador explícito, `ToSet`, `ToMap`, `ToSortedSet` e os demais usam
-  `FluentQueryOptions.Collation` da consulta (padrão `StringComparer.Ordinal`). Veja o exemplo em
-  [FluentQueryOptions](#fluentqueryoptions).
+  `MemQueryOptions.Collation` da consulta (padrão `StringComparer.Ordinal`). Veja o exemplo em
+  [MemQueryOptions](#memqueryoptions).
 - `NullOrdering` nas coleções ordenadas (`ToSortedSet`, `ToSortedMap`, `ToPriorityQueue`) segue a mesma regra do
   `ORDER BY`.
 - Para uma coleção própria, implemente `ICollectionMaterializer<T, TCollection>` e chame `query.To(materializador)`;
@@ -3643,7 +3643,7 @@ Observações:
 
 ## Tratamento de erros
 
-As exceções do FluentQuery têm a propriedade `SqlState` com o código SQLSTATE do erro equivalente no padrão SQL,
+As exceções do MemQuery têm a propriedade `SqlState` com o código SQLSTATE do erro equivalente no padrão SQL,
 e uma mensagem em português que diz o que fazer. Por compatibilidade com o .NET, nem todas derivam da mesma
 base: três delas derivam da exceção do .NET que um chamador já trataria (`InvalidOperationException` e
 `FormatException`).
@@ -3749,16 +3749,16 @@ var resultado = tipos.Select(t => new
 
 | Exceção | Pacote | SQLSTATE | Quando acontece | O que fazer |
 | --- | --- | --- | --- | --- |
-| `DuplicateKeyException` | FluentQuery | `23505` | `ToMap`, `ToFrozenMap`... com chave repetida e `DuplicateKeyPolicy.Throw` | `KeepFirst`, `KeepLast`, ou `ToLookup`/`ToMultiMap` |
-| `NullKeyException` | FluentQuery | `23502` | chave `null` num dicionário | filtrar `IsNotNull` antes ou trocar a chave |
-| `CardinalityViolationException` | FluentQuery | `21000` | `AsScalar()` (subconsulta escalar) com mais de uma linha; `Upsert` com duas linhas de entrada para a mesma chave; `Merge` em que uma linha de destino casa com mais de uma de origem | agregar ou filtrar antes |
-| `RecursionLimitExceededException` | FluentQuery | `54001` | `WithRecursive` passou de `maxRecursion` | `WithRecursiveDistinct` para ciclos, ou aumentar o limite |
-| `InvalidPatternException` | FluentQuery | `22025` (`InvalidPatternException.InvalidEscapeSequence`) | `Like`/`ILike` com escape no fim ou seguido de caractere inválido | corrigir o padrão |
-| `InvalidPatternException` | FluentQuery | `2201B` (`InvalidPatternException.InvalidRegularExpression`) | `SimilarTo` com padrão malformado | corrigir o padrão |
-| `JsonDeserializationException` | FluentQuery.Json | `22032` | JSON inválido, tipo errado, limite passado | ver `Path` e `LineNumber` |
-| `CsvFormatException` | FluentQuery.Csv | `22P04` | aspas sem fechar, conversão, coluna ausente, limite passado | ver `LineNumber` e `ColumnName`; ou `OnInvalidRow = Skip` |
-| `RegexParseException` (.NET) | FluentQuery | (nenhum) | `Matches` com expressão regular inválida | corrigir a expressão |
-| `RegexMatchTimeoutException` (.NET) | FluentQuery | (nenhum) | uma avaliação passou de `FluentQueryOptions.RegexTimeout` | simplificar a expressão ou aumentar o tempo |
+| `DuplicateKeyException` | MemQuery | `23505` | `ToMap`, `ToFrozenMap`... com chave repetida e `DuplicateKeyPolicy.Throw` | `KeepFirst`, `KeepLast`, ou `ToLookup`/`ToMultiMap` |
+| `NullKeyException` | MemQuery | `23502` | chave `null` num dicionário | filtrar `IsNotNull` antes ou trocar a chave |
+| `CardinalityViolationException` | MemQuery | `21000` | `AsScalar()` (subconsulta escalar) com mais de uma linha; `Upsert` com duas linhas de entrada para a mesma chave; `Merge` em que uma linha de destino casa com mais de uma de origem | agregar ou filtrar antes |
+| `RecursionLimitExceededException` | MemQuery | `54001` | `WithRecursive` passou de `maxRecursion` | `WithRecursiveDistinct` para ciclos, ou aumentar o limite |
+| `InvalidPatternException` | MemQuery | `22025` (`InvalidPatternException.InvalidEscapeSequence`) | `Like`/`ILike` com escape no fim ou seguido de caractere inválido | corrigir o padrão |
+| `InvalidPatternException` | MemQuery | `2201B` (`InvalidPatternException.InvalidRegularExpression`) | `SimilarTo` com padrão malformado | corrigir o padrão |
+| `JsonDeserializationException` | MemQuery.Json | `22032` | JSON inválido, tipo errado, limite passado | ver `Path` e `LineNumber` |
+| `CsvFormatException` | MemQuery.Csv | `22P04` | aspas sem fechar, conversão, coluna ausente, limite passado | ver `LineNumber` e `ColumnName`; ou `OnInvalidRow = Skip` |
+| `RegexParseException` (.NET) | MemQuery | (nenhum) | `Matches` com expressão regular inválida | corrigir a expressão |
+| `RegexMatchTimeoutException` (.NET) | MemQuery | (nenhum) | uma avaliação passou de `MemQueryOptions.RegexTimeout` | simplificar a expressão ou aumentar o tempo |
 
 As exceções de argumento comuns do .NET (`ArgumentNullException`, `ArgumentOutOfRangeException`) também são
 lançadas na hora da chamada, não na enumeração, quando um argumento é inválido.
@@ -3948,8 +3948,8 @@ catch (CsvFormatException e)
 | --- | --- | --- | --- | --- | --- | --- |
 | CsvFormatException | 22P04 | 5 | 4 | vrLiq | 6 | Valor que não converte para Decimal (linha 5, registro 4, coluna 'vrLiq'). |
 
-Observações: como não há uma base única, para tratar "qualquer erro do FluentQuery" use
-`catch (FluentQueryException)` mais `catch (InvalidOperationException)` e `catch (FormatException)`, ou filtre por
+Observações: como não há uma base única, para tratar "qualquer erro do MemQuery" use
+`catch (MemQueryException)` mais `catch (InvalidOperationException)` e `catch (FormatException)`, ou filtre por
 `SqlState` quando a exceção tiver um. Por padrão, as mensagens de CSV não trazem o valor do campo, porque ele pode
 ter dados pessoais (veja `IncludeFieldInErrors`).
 
@@ -3957,11 +3957,11 @@ ter dados pessoais (veja `IncludeFieldInErrors`).
 
 ### Quanto custa
 
-O FluentQuery troca um pouco de velocidade pela semântica de SQL: cada linha passa pela lógica de três valores e
+O MemQuery troca um pouco de velocidade pela semântica de SQL: cada linha passa pela lógica de três valores e
 pelos caminhos null-safe. Os números abaixo comparam cada operação com o equivalente em LINQ, `System.Text.Json` ou
-CsvHelper, com 10 mil linhas (BenchmarkDotNet, .NET 8, VM Linux). A razão é o tempo do FluentQuery dividido pelo da
+CsvHelper, com 10 mil linhas (BenchmarkDotNet, .NET 8, VM Linux). A razão é o tempo do MemQuery dividido pelo da
 referência; o orçamento é o limite que o CI aceita antes de acusar regressão
-([`budget.json`](benchmarks/FluentQuery.Benchmarks/budget.json)).
+([`budget.json`](benchmarks/MemQuery.Benchmarks/budget.json)).
 
 | Par | Referência | Razão medida | Orçamento |
 | --- | --- | --- | --- |
@@ -4012,7 +4012,7 @@ sempre de lambdas escritas pelo programador. O que vem dos dados é limitado:
 
 | Risco | Proteção | Padrão |
 | --- | --- | --- |
-| ReDoS em `Matches` | `FluentQueryOptions.RegexTimeout` em toda avaliação | 1 segundo |
+| ReDoS em `Matches` | `MemQueryOptions.RegexTimeout` em toda avaliação | 1 segundo |
 | ReDoS em `SimilarTo` | `RegexOptions.NonBacktracking` (tempo linear) | sempre |
 | ReDoS em `Like`/`ILike` | casamento próprio, sem regex, em tempo linear | sempre |
 | XXE e bomba de entidades no XML | `DtdProcessing.Prohibit`, sem `XmlResolver`, sem expansão de entidades, até 50 milhões de caracteres | sempre |
@@ -4067,7 +4067,7 @@ catch (CsvFormatException e)
 
 ### Trimming e Native AOT
 
-Todos os pacotes são marcados com `IsAotCompatible` e `IsTrimmable`, e o projeto `tests/FluentQuery.AotSmoke` é
+Todos os pacotes são marcados com `IsAotCompatible` e `IsTrimmable`, e o projeto `tests/MemQuery.AotSmoke` é
 publicado com `PublishAot=true` no CI. Os métodos que dependem de reflexão estão marcados, e o compilador avisa
 quando você os usa num app com `PublishTrimmed` ou `PublishAot`:
 
@@ -4085,7 +4085,7 @@ Para relatar uma vulnerabilidade, siga o [`SECURITY.md`](SECURITY.md).
 
 ## Extensibilidade
 
-O FluentQuery é aberto para extensão e fechado para modificação: comportamento novo entra implementando uma
+O MemQuery é aberto para extensão e fechado para modificação: comportamento novo entra implementando uma
 interface pequena, sem editar a biblioteca. Cada ponto de extensão tem um ou dois membros.
 
 | Princípio SOLID | Como aparece | Ponto de extensão |
@@ -4094,7 +4094,7 @@ interface pequena, sem editar a biblioteca. Cada ponto de extensão tem um ou do
 | **O** (aberto/fechado) | operadores, colunas, agregações, janelas e coleções novas sem editar a biblioteca | `IValueOperator<T>`, `IColumnAccessor<T, TProp>`, `IAggregator<TValue, TResult>`, `IWindowFunction<T, TResult>`, `ICollectionMaterializer<T, TCollection>` |
 | **L** (substituição de Liskov) | toda implementação respeita o contrato documentado (pré e pós-condições); nenhuma lança `NotSupportedException` | teste que varre o IL |
 | **I** (segregação de interfaces) | nenhuma interface pública tem mais de 3 membros | `IValueOperator` (`Test`, `Describe`), `IAccumulator` (`Add`, `Result`) |
-| **D** (inversão de dependência) | a consulta depende de abstrações recebidas em `FluentQueryOptions` | `IExpressionCompiler`, `TimeProvider`, `IQueryFactory`, `AddFluentQuery()` |
+| **D** (inversão de dependência) | a consulta depende de abstrações recebidas em `MemQueryOptions` | `IExpressionCompiler`, `TimeProvider`, `IQueryFactory`, `AddMemQuery()` |
 
 O documento [`docs/SOLID.md`](docs/SOLID.md) liga cada princípio aos tipos e aos testes que o verificam.
 
@@ -4323,7 +4323,7 @@ var resultado = new { Coluna = comSinal.Name, Descontos = descontos, SemTipo = s
 
 Os seletores (`x => x.FatorRubr`) são compilados por um `IExpressionCompiler`. O padrão,
 `CachingExpressionCompiler.Shared`, é um decorator com cache sobre o `NullSafeExpressionCompiler`. Troque-o em
-`FluentQueryOptions.ExpressionCompiler` para medir, registrar ou isolar o cache:
+`MemQueryOptions.ExpressionCompiler` para medir, registrar ou isolar o cache:
 
 <!-- snippet: ext-compilador -->
 ```csharp
@@ -4449,7 +4449,7 @@ erDiagram
 
 ### A massa de dados
 
-Os dados são fictícios e ficam em [`samples/FluentQuery.Docs.Samples/Data`](samples/FluentQuery.Docs.Samples/Data).
+Os dados são fictícios e ficam em [`samples/MemQuery.Docs.Samples/Data`](samples/MemQuery.Docs.Samples/Data).
 CPFs e CNPJs têm dígitos verificadores válidos, mas não pertencem a ninguém: são números de teste, e um teste
 confere que nenhum deles está numa lista de documentos conhecidos.
 
@@ -4584,9 +4584,9 @@ public static class Folha
 
 ### Modelos C# dos eventos
 
-Os modelos [`S1010.g.cs`](samples/FluentQuery.Docs.Samples/ESocial/S1010.g.cs),
-[`S1200.g.cs`](samples/FluentQuery.Docs.Samples/ESocial/S1200.g.cs) e
-[`S1210.g.cs`](samples/FluentQuery.Docs.Samples/ESocial/S1210.g.cs) cobrem os eventos inteiros: todo grupo e todo
+Os modelos [`S1010.g.cs`](samples/MemQuery.Docs.Samples/ESocial/S1010.g.cs),
+[`S1200.g.cs`](samples/MemQuery.Docs.Samples/ESocial/S1200.g.cs) e
+[`S1210.g.cs`](samples/MemQuery.Docs.Samples/ESocial/S1210.g.cs) cobrem os eventos inteiros: todo grupo e todo
 campo do XSD vira um `sealed record` com propriedades `init`, `[XmlElement]`, `[JsonPropertyName]` e um comentário
 XML com a descrição oficial do leiaute. Eles são gerados a partir dos XSDs por
 [`samples/tools/gerar_modelos.py`](samples/tools/gerar_modelos.py); não edite os arquivos à mão. As tabelas abaixo
@@ -5146,7 +5146,7 @@ var naoCadastradas = Eventos.S1200().Itens()
 ## FAQ
 
 <details>
-<summary>O FluentQuery acessa banco de dados?</summary>
+<summary>O MemQuery acessa banco de dados?</summary>
 
 Não. Ele consulta dados que já estão na memória (`IEnumerable<T>`, XML, JSON, CSV). Não gera SQL, não abre
 conexões e não implementa `IQueryable`. Com o Entity Framework, materialize primeiro (`ToListAsync`) e consulte o
@@ -5158,7 +5158,7 @@ resultado com `AsQuery()`.
 <summary>Por que não usar só LINQ?</summary>
 
 O LINQ usa a lógica de dois valores do C#: `null == null` é verdadeiro e `x.A.B` lança `NullReferenceException`
-quando `A` é nulo. O FluentQuery segue o SQL: comparação com `NULL` é `UNKNOWN`, caminhos são null-safe e
+quando `A` é nulo. O MemQuery segue o SQL: comparação com `NULL` é `UNKNOWN`, caminhos são null-safe e
 agregações ignoram `NULL`. Ele também traz o que o LINQ não tem: `FULL JOIN`, `ROLLUP`, funções de janela, CTE
 recursiva, `PIVOT`, `MERGE` e `LIKE`. Veja [Conceitos](#conceitos).
 
@@ -5193,7 +5193,7 @@ analisador MQ0001. Veja [WHERE: Filter, Predicate e Condition](#where-filter-pre
 
 Sim. `Query<T>` é imutável: cada operador devolve uma consulta nova, e a mesma consulta pode ser enumerada por
 várias threads ao mesmo tempo, desde que a fonte permita. Fontes de `Stream` ou `TextReader` só podem ser lidas uma
-vez. As operações de `FluentQuery.InPlace` alteram a sua lista e não são thread-safe.
+vez. As operações de `MemQuery.InPlace` alteram a sua lista e não são thread-safe.
 
 </details>
 
@@ -5202,7 +5202,7 @@ vez. As operações de `FluentQuery.InPlace` alteram a sua lista e não são thr
 
 Nos filtros, use `EqualToIgnoreCase` ou `ILike`; na ordenação, passe o comparador em `OrderBy(..., comparer: ...)`
 (por exemplo, `StringComparer.Create(new CultureInfo("pt-BR"), CompareOptions.IgnoreNonSpace)`); no `DISTINCT`,
-`Distinct(comparer)`. `FluentQueryOptions.Collation` vale só para as coleções materializadas (veja
+`Distinct(comparer)`. `MemQueryOptions.Collation` vale só para as coleções materializadas (veja
 [Limitações conhecidas](#limitações-conhecidas)).
 
 </details>
@@ -5218,7 +5218,7 @@ Sim, com as ressalvas da tabela em [Trimming e Native AOT](#trimming-e-native-ao
 <details>
 <summary>Os modelos do eSocial fazem parte do pacote?</summary>
 
-Não. Eles estão no projeto de exemplos (`samples/FluentQuery.Docs.Samples`) para mostrar a biblioteca num domínio
+Não. Eles estão no projeto de exemplos (`samples/MemQuery.Docs.Samples`) para mostrar a biblioteca num domínio
 real. Você pode copiá-los ou gerá-los de novo com `samples/tools/gerar_modelos.py`, mas eles não são publicados no
 NuGet nem validados contra todas as regras do eSocial (só contra o XSD).
 
@@ -5231,13 +5231,12 @@ Tudo o que está abaixo é comportamento atual, verificado no código e nos test
 | Limitação | Detalhe | Alternativa |
 | --- | --- | --- |
 | Pacotes ainda não publicados | a versão 0.1.0 não está no nuget.org | referenciar os projetos de `src/` (veja [Instalação](#instalação)) |
-| Id do pacote principal diferente do assembly | o id `FluentQuery` no nuget.org pertence a outro pacote (Azure Table Storage, de 2020); por isso o núcleo é publicado como `FluentQuery.Core`, com assembly e namespace `FluentQuery` | instalar `FluentQuery.Core` |
 | Badge de cobertura | o CI coleta a cobertura, mas ela não é publicada num serviço externo; por isso não há badge | rodar `dotnet test --collect:"XPlat Code Coverage"` localmente |
 | XML sem streaming | `XmlQuery.FromXml` recebe a `string` do documento e lê tudo na memória | dividir o lote em documentos antes |
 | XML e JSON por reflexão | `XmlSource.As<T>()` e `JsonSource.As<T>()` têm `[RequiresUnreferencedCode]` e `[RequiresDynamicCode]` | `As(Func<string, T>)`, `As(JsonTypeInfo<T>)`, `AsDeserializable<T>()` |
 | Junções por nome de coluna | `InnerJoinUsing`, `LeftJoinUsing` e `NaturalJoin` usam reflexão (`[RequiresUnreferencedCode]`) | `InnerJoin` com seletores |
 | Chave de junção `object` | com trimming, uma chave composta declarada como `object` perde a regra de `NULL` composto | chave com tipo anônimo inferido ou tupla |
-| `Collation` só na materialização | `FluentQueryOptions.Collation` vale para `ToSet`, `ToMap` e afins; `WHERE`, `ORDER BY`, `DISTINCT` e `GROUP BY` continuam ordinais (ADR 0019) | `EqualToIgnoreCase`, `ILike` ou o comparador de `OrderBy` e `Distinct` |
+| `Collation` só na materialização | `MemQueryOptions.Collation` vale para `ToSet`, `ToMap` e afins; `WHERE`, `ORDER BY`, `DISTINCT` e `GROUP BY` continuam ordinais (ADR 0019) | `EqualToIgnoreCase`, `ILike` ou o comparador de `OrderBy` e `Distinct` |
 | `Matches` com expressão inválida | lança a `RegexParseException` do .NET (uma `ArgumentException`), não `InvalidPatternException` | validar a expressão antes, ou usar `SimilarTo` |
 | Sem base única de exceções | `CardinalityViolationException` e `RecursionLimitExceededException` derivam de `InvalidOperationException`, e `InvalidPatternException` de `FormatException` | tratar as três bases (veja [Tratamento de erros](#tratamento-de-erros)) |
 | `Mod` por zero | `SqlFunctions.Mod(x, 0)` lança `DivideByZeroException`, como o C# (no SQL seria erro 22012) | testar o divisor antes |
@@ -5266,7 +5265,28 @@ Para quem usava o código que deu origem à biblioteca, estas mudanças de compo
 | nulos no início do `ASC` | nulos no fim do `ASC` (ANSI/PostgreSQL) | `NullOrdering.SqlServer` |
 | lado ausente de junção externa como `null` | `Maybe<T>` | `.GetValueOrDefault()` |
 | `Not().IsTrue()` excluía linhas com `NULL` | inclui (`IS NOT TRUE`) | `IsFalse()` |
-| `AddFluentQuery` e `XmlSource.As<T>` com parâmetro opcional | sobrecargas sem parâmetro opcional | nenhuma mudança na chamada |
+| `AddMemQuery` e `XmlSource.As<T>` com parâmetro opcional | sobrecargas sem parâmetro opcional | nenhuma mudança na chamada |
+
+### Migração de FluentQuery para MemQuery
+
+A biblioteca se chamava FluentQuery até a renomeação descrita na ADR 0023.
+O comportamento não mudou; só os nomes. Para migrar, troque os pacotes, os `using` e os nomes da tabela abaixo:
+
+| Antes | Agora |
+| --- | --- |
+| pacote `FluentQuery.Core` | pacote `MemQuery` |
+| pacotes `FluentQuery.Xml`, `FluentQuery.Json`, `FluentQuery.Csv`, `FluentQuery.InPlace` | `MemQuery.Xml`, `MemQuery.Json`, `MemQuery.Csv`, `MemQuery.InPlace` |
+| pacote `FluentQuery.Extensions.DependencyInjection` | `MemQuery.Extensions.DependencyInjection` |
+| namespace `FluentQuery` e subnamespaces (`FluentQuery.Functions`...) | `MemQuery`, `MemQuery.Functions`... |
+| `FluentQueryOptions` | `MemQueryOptions` |
+| `FluentQueryException` | `MemQueryException` |
+| `services.AddFluentQuery(...)` | `services.AddMemQuery(...)` |
+| `FluentQueryServiceCollectionExtensions` | `MemQueryServiceCollectionExtensions` |
+| diagnósticos `FQ0001` a `FQ0004` (categoria `FluentQuery`) | `MQ0001` a `MQ0004` (categoria `MemQuery`) |
+| repositório `MarlonReis/FluentQuery` | `MarlonReis/MemQuery` |
+
+Supressões dos analisadores também mudam: `#pragma warning disable FQ0003` vira `MQ0003`, e uma linha
+`dotnet_diagnostic.FQ0001.severity` do `.editorconfig` vira `dotnet_diagnostic.MQ0001.severity`.
 
 ## Contribuição
 
@@ -5280,23 +5300,23 @@ dotnet test
 
 | Projeto de teste | O que verifica |
 | --- | --- |
-| `FluentQuery.Tests` | comportamento da API |
-| `FluentQuery.Json.Tests`, `FluentQuery.Csv.Tests` | leitura, mapeamento e escrita: unidade, propriedade (FsCheck), segurança e concorrência |
-| `FluentQuery.ParityTests` | mesmo resultado que o SQLite para cada recurso |
-| `FluentQuery.ArchitectureTests` | regras SOLID e de dependência |
-| `FluentQuery.DocTests` | todos os exemplos dos XML docs e os blocos `csharp` do Markdown compilam e rodam |
-| `FluentQuery.Analyzers.Tests` | diagnósticos e correções MQ0001 a MQ0004 |
-| `FluentQuery.AotSmoke` | binário Native AOT que exercita a API (no CI) |
-| `FluentQuery.Docs.Samples` | cada exemplo deste README roda e devolve a tabela mostrada; a massa passa no XSD |
+| `MemQuery.Tests` | comportamento da API |
+| `MemQuery.Json.Tests`, `MemQuery.Csv.Tests` | leitura, mapeamento e escrita: unidade, propriedade (FsCheck), segurança e concorrência |
+| `MemQuery.ParityTests` | mesmo resultado que o SQLite para cada recurso |
+| `MemQuery.ArchitectureTests` | regras SOLID e de dependência |
+| `MemQuery.DocTests` | todos os exemplos dos XML docs e os blocos `csharp` do Markdown compilam e rodam |
+| `MemQuery.Analyzers.Tests` | diagnósticos e correções MQ0001 a MQ0004 |
+| `MemQuery.AotSmoke` | binário Native AOT que exercita a API (no CI) |
+| `MemQuery.Docs.Samples` | cada exemplo deste README roda e devolve a tabela mostrada; a massa passa no XSD |
 
-Os exemplos deste README vêm de `samples/FluentQuery.Docs.Samples`. Cada um é um método com `[Exemplo("id")]`
+Os exemplos deste README vêm de `samples/MemQuery.Docs.Samples`. Cada um é um método com `[Exemplo("id")]`
 e um trecho entre `// begin-snippet: id` e `// end-snippet`; no README, o bloco fica depois de
 `<!-- snippet: id -->` e a tabela depois de `<!-- result: id -->`. Para mudar um exemplo:
 
 1. Edite o trecho no projeto de exemplos.
 2. Copie os trechos para o README: `python3 samples/tools/preencher_readme.py README.md`.
 3. Atualize as tabelas de resultado:
-   `FQ_ATUALIZAR_README=1 dotnet test samples/FluentQuery.Docs.Samples --filter Resultados_SaoOsDoReadme`.
+   `FQ_ATUALIZAR_README=1 dotnet test samples/MemQuery.Docs.Samples --filter Resultados_SaoOsDoReadme`.
 4. Rode `dotnet test`: `ReadmeTests` falha se um bloco ou uma tabela não bater com o código.
 5. Rode as verificações do Markdown: `npx markdownlint-cli2 README.md`,
    `python3 -I samples/tools/verificar_links.py README.md`, `python3 -I samples/tools/cobertura_api.py .` e

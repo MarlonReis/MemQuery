@@ -1,4 +1,4 @@
-# Cookbook do FluentQuery
+# Cookbook do MemQuery
 
 Receitas curtas para problemas comuns, cada uma com o SQL equivalente. Os blocos `csharp` são compilados e
 executados pelos doc-tests com os dados de exemplo descritos no [guia](guia.md).
@@ -222,7 +222,7 @@ depois. Em *n* linhas (*k* valores distintos):
 Regras comuns aos mapas: chave repetida segue a `DuplicateKeyPolicy` (`Throw`, o padrão, lança
 `DuplicateKeyException` com a chave e a linha; `KeepFirst` é o `INSERT OR IGNORE`; `KeepLast`, o
 `INSERT OR REPLACE`), e chave nula lança `NullKeyException`. Sem comparador, chaves de texto usam
-`FluentQueryOptions.Collation` (padrão `Ordinal`).
+`MemQueryOptions.Collation` (padrão `Ordinal`).
 
 ```csharp
 using System.Collections.Frozen;
@@ -245,7 +245,7 @@ var porCargo = q.ToLookup(f => f.Cargo);
 var semCargo = porCargo[null].Count();
 ```
 
-Uma coleção que o FluentQuery não traz entra sem mudar a biblioteca: implemente `ICollectionMaterializer` e chame
+Uma coleção que o MemQuery não traz entra sem mudar a biblioteca: implemente `ICollectionMaterializer` e chame
 `q.To(...)`. O contexto traz a contagem de linhas (quando é conhecida) e o COLLATE.
 
 ```csharp

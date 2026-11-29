@@ -1,4 +1,4 @@
-# Arquitetura do FluentQuery
+# Arquitetura do MemQuery
 
 Página-índice da arquitetura (ADR 0013, D8): o que é o núcleo, o que são os pacotes opcionais, quais regras de
 dependência os testes garantem e onde cada decisão está registrada. O funcionamento interno do núcleo está no
@@ -19,12 +19,12 @@ MemQuery.InPlace  MemQuery.Xml  MemQuery.Json  MemQuery.Csv  MemQuery.Extensions
 
 | Pacote | Entrada | Depende de | ADR |
 | --- | --- | --- | --- |
-| `FluentQuery` | `IEnumerable<T>` | BCL | 0001, 0005 a 0011, 0019, 0020 |
-| `FluentQuery.InPlace` | `IList<T>` | núcleo | 0010 |
-| `FluentQuery.Xml` | XML | núcleo, `System.Xml` | 0002 |
-| `FluentQuery.Json` | JSON, JSON Lines (`string`, UTF-8, `Stream`) | núcleo, `System.Text.Json` | 0013, 0014 |
-| `FluentQuery.Csv` | CSV RFC 4180 (`string`, `TextReader`, `Stream`) e escrita com `ToCsv` | núcleo | 0013, 0015 a 0017 |
-| `FluentQuery.Extensions.DependencyInjection` | `IServiceCollection` | núcleo, DI Abstractions | 0005 |
+| `MemQuery` | `IEnumerable<T>` | BCL | 0001, 0005 a 0011, 0019, 0020 |
+| `MemQuery.InPlace` | `IList<T>` | núcleo | 0010 |
+| `MemQuery.Xml` | XML | núcleo, `System.Xml` | 0002 |
+| `MemQuery.Json` | JSON, JSON Lines (`string`, UTF-8, `Stream`) | núcleo, `System.Text.Json` | 0013, 0014 |
+| `MemQuery.Csv` | CSV RFC 4180 (`string`, `TextReader`, `Stream`) e escrita com `ToCsv` | núcleo | 0013, 0015 a 0017 |
+| `MemQuery.Extensions.DependencyInjection` | `IServiceCollection` | núcleo, DI Abstractions | 0005 |
 
 ## Fontes de dados
 
@@ -44,7 +44,7 @@ Regras comuns aos pacotes de formato:
 - **Limites.** Profundidade, bytes, itens, registros e tamanho de campo têm limite padrão (`JsonSourceOptions`,
   `CsvOptions`), contra documentos hostis.
 - **Erros com posição.** `JsonDeserializationException` (SQLSTATE 22032) e `CsvFormatException` (22P04) herdam de
-  `FluentQueryException` e trazem linha, coluna ou caminho.
+  `MemQueryException` e trazem linha, coluna ou caminho.
 - **`Stream` uma vez só.** Uma fonte criada a partir de `Stream` ou `TextReader` pode ser enumerada uma vez; a
   segunda lança `InvalidOperationException` (D6). Fontes de `string` e bytes podem ser enumeradas várias vezes.
 - **AOT.** Há sempre um caminho sem reflexão: `JsonTypeInfo<T>`, `JsonItemParser<T>`, `IJsonDeserializable<T>`,
@@ -62,7 +62,7 @@ com a BCL (`Core_ReferencesOnlyAssembliesOfTheSharedFramework`). Detalhes no
 
 ## Regras de dependência (testes de arquitetura)
 
-`tests/FluentQuery.ArchitectureTests` falha o build quando uma regra é quebrada:
+`tests/MemQuery.ArchitectureTests` falha o build quando uma regra é quebrada:
 
 - o núcleo referencia só assemblies do framework compartilhado, sem `System.Xml*`, `System.Text.Json*` nem os pacotes opcionais
   (`Core_DoesNotDependOnDataFormatsDiOrUseCases`, `Core_DoesNotReferenceDataFormatAssemblies`);
@@ -78,10 +78,10 @@ com a BCL (`Core_ReferencesOnlyAssembliesOfTheSharedFramework`). Detalhes no
 | --- | --- |
 | Build com `-warnaserror` (analisadores `latest-all`) em .NET 8, 9 e 10 | `ci.yml` |
 | Testes de unidade, propriedade (FsCheck), segurança e concorrência | `tests/*.Tests` |
-| Paridade com o SQLite, inclusive CSV carregado e `json_each` | `tests/FluentQuery.ParityTests` |
-| Doc-tests: cada `<example>` e cada bloco `csharp` compila e roda | `tests/FluentQuery.DocTests` |
+| Paridade com o SQLite, inclusive CSV carregado e `json_each` | `tests/MemQuery.ParityTests` |
+| Doc-tests: cada `<example>` e cada bloco `csharp` compila e roda | `tests/MemQuery.DocTests` |
 | Cobertura mínima de 95% de linhas e 90% de ramos por pacote | `coverage_gate.py` |
-| Native AOT publicado e executado em Linux, Windows e macOS | `tests/FluentQuery.AotSmoke` |
+| Native AOT publicado e executado em Linux, Windows e macOS | `tests/MemQuery.AotSmoke` |
 | Orçamento de desempenho contra LINQ, a BCL (coleções), System.Text.Json e CsvHelper | `benchmarks/`, `budget.json` |
 | Mutação (Stryker) com meta de 80% no núcleo, no JSON e no CSV | `mutation.yml` |
 | API pública congelada (`PublicAPI.*.txt`) e Package Validation | `check_packages.py` |

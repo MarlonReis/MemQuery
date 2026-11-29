@@ -1,6 +1,6 @@
-# FluentQuery.Csv
+# MemQuery.Csv
 
-Entrada e saída CSV (RFC 4180) para o [FluentQuery.Core](https://www.nuget.org/packages/FluentQuery.Core), sem dependências.
+Entrada e saída CSV (RFC 4180) para o [MemQuery](https://www.nuget.org/packages/MemQuery), sem dependências.
 
 ```cs
 using MemQuery.Csv;
@@ -24,4 +24,4 @@ var grandes = CsvQuery.FromCsv(texto, CsvOptions.PtBr)
   Modo opcional que pula linhas inválidas e preenche um relatório.
 - **Saída:** `ToCsv` com proteção contra injeção de fórmulas em planilhas.
 
-Documentação completa: <https://github.com/MarlonReis/FluentQuery>.
+Documentação completa: <https://github.com/MarlonReis/MemQuery>.

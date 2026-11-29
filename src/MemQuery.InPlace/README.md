@@ -1,6 +1,6 @@
-# FluentQuery.InPlace
+# MemQuery.InPlace
 
-DML que altera a própria `IList<T>`, para o [FluentQuery.Core](https://www.nuget.org/packages/FluentQuery.Core).
+DML que altera a própria `IList<T>`, para o [MemQuery](https://www.nuget.org/packages/MemQuery).
 
 ```cs
 using MemQuery.InPlace;
@@ -12,7 +12,7 @@ UpsertCounts contagem = tabela.UpsertInPlace(linhas, r => r.Codigo);
 ```
 
 - `InsertInPlace`, `UpdateInPlace`, `DeleteInPlace`, `UpsertInPlace`, `MergeInPlace` e `TruncateInPlace`, com o
-  mesmo `WHERE` do FluentQuery.
+  mesmo `WHERE` do MemQuery.
 - As operações não são atômicas nem thread-safe: a lista é sua. Para concorrência, use o DML funcional do núcleo.
 
-Documentação completa: <https://github.com/MarlonReis/FluentQuery>.
+Documentação completa: <https://github.com/MarlonReis/MemQuery>.

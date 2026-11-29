@@ -1,8 +1,8 @@
-# FluentQuery.Core
+# MemQuery
 
 Consultas fluentes em memória com a semântica do SQL sobre coleções .NET. `NULL` segue a lógica de três valores,
 caminhos como `e.Trabalhador.Endereco.Cidade` não lançam `NullReferenceException`, e cada recurso é conferido contra
-o SQLite. Depende só da BCL. O assembly e o namespace se chamam `FluentQuery`.
+o SQLite. Depende só da BCL.
 
 ```cs
 using MemQuery;
@@ -28,9 +28,9 @@ var totais = itens.AsQuery()
 - **Analisadores incluídos:** MQ0001 a MQ0004.
 - **.NET 8, 9 e 10**, compatível com trimming e Native AOT.
 
-Pacotes complementares: `FluentQuery.Xml`, `FluentQuery.Json`, `FluentQuery.Csv`, `FluentQuery.InPlace` e
-`FluentQuery.Extensions.DependencyInjection`.
+Pacotes complementares: `MemQuery.Xml`, `MemQuery.Json`, `MemQuery.Csv`, `MemQuery.InPlace` e
+`MemQuery.Extensions.DependencyInjection`.
 
-Atenção: o pacote `FluentQuery` (sem `.Core`) no nuget.org é outro projeto, sem relação com este.
+Antes este pacote se chamava `FluentQuery.Core`; o namespace era `FluentQuery`. Troque o pacote e os `using` por `MemQuery`.
 
-Documentação completa: <https://github.com/MarlonReis/FluentQuery>.
+Documentação completa: <https://github.com/MarlonReis/MemQuery>.

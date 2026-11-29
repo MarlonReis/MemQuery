@@ -1,4 +1,4 @@
-# FluentQuery
+# MemQuery
 
 Consultas fluentes em memória com a semântica do SQL sobre coleções .NET.
 

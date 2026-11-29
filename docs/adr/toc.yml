@@ -22,7 +22,7 @@
   href: 0011-documentacao-doc-tests-e-analisadores.md
 - name: "ADR 0012: empacotamento, AOT, exceções com SQLSTATE, benchmarks e CI"
   href: 0012-empacotamento-aot-excecoes-e-ci.md
-- name: "ADR 0013: pacotes MemQuery.Json e MemQuery.Csv, e a base `MemQueryException`"
+- name: "ADR 0013: pacotes FluentQuery.Json e FluentQuery.Csv, e a base `FluentQueryException`"
   href: 0013-pacotes-json-e-csv.md
 - name: "ADR 0014: leitura de JSON em streaming"
   href: 0014-leitura-de-json.md
@@ -40,5 +40,5 @@
   href: 0020-materializacao-verificacao.md
 - name: "ADR 0021: os exemplos do README vêm de um projeto de samples testado"
   href: 0021-exemplos-do-readme.md
-- name: "ADR 0022: o pacote principal se chama MemQuery"
+- name: "ADR 0022: o pacote principal se chama FluentQuery.Core"
   href: 0022-id-do-pacote-principal.md

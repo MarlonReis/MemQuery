@@ -1,7 +1,7 @@
-# Guia do FluentQuery
+# Guia do MemQuery
 
 Este guia apresenta a biblioteca do zero, na ordem em que um `SELECT` é escrito. Todos os blocos `csharp`
-deste arquivo são compilados e executados pelos doc-tests (`tests/FluentQuery.DocTests`) sobre um conjunto de
+deste arquivo são compilados e executados pelos doc-tests (`tests/MemQuery.DocTests`) sobre um conjunto de
 dados de exemplo: `funcionarios` (lista de `Funcionario`), `q` (a consulta sobre ela), `vendas`, `estoque`,
 `entrada`, `pedidos`, `lotacoes`, `departamentos`, `lojasJson`, `lojasNdjson` e `vendasCsv`. Blocos marcados como `cs` são trechos ilustrativos e não são
 compilados.
@@ -183,7 +183,7 @@ var sincronizado = estoque.AsQuery()
     .Execute();
 ```
 
-Para alterar a própria lista, o pacote `FluentQuery.InPlace` oferece `UpdateInPlace`, `DeleteInPlace`,
+Para alterar a própria lista, o pacote `MemQuery.InPlace` oferece `UpdateInPlace`, `DeleteInPlace`,
 `UpsertInPlace`, `MergeInPlace` e outros, com a mesma semântica.
 
 ## 11. Opções, injeção de dependência e XML
@@ -237,7 +237,7 @@ Receitas prontas estão no [cookbook](cookbook.md); o funcionamento interno, em 
 
 ## 14. Fontes de dados: JSON e CSV
 
-Os pacotes `FluentQuery.Json` e `FluentQuery.Csv` transformam um documento em `Query<T>`; depois disso vale tudo
+Os pacotes `MemQuery.Json` e `MemQuery.Csv` transformam um documento em `Query<T>`; depois disso vale tudo
 o que este guia mostrou. A leitura é em streaming (um item ou registro por vez) e só acontece quando a consulta é
 enumerada. O núcleo não conhece nenhum dos dois formatos (ADR 0013).
 

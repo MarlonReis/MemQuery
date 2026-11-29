@@ -55,4 +55,4 @@ _                         => false,                                  // EXCLUDE 
 
 Um frame vazio (por exemplo `1 FOLLOWING` na última linha) devolve uma lista vazia, e o agregado devolve `NULL`
 (ver ADR 0008 sobre `SUM` de conjunto vazio). Todos esses casos têm testes de paridade contra o SQLite em
-`tests/FluentQuery.ParityTests`.
+`tests/MemQuery.ParityTests`.

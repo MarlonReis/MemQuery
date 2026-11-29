@@ -36,20 +36,20 @@ var mesmoTotal = baseQ.Count() == b.Count();        // true
 | Responsabilidade | Abstração | Implementação padrão |
 | --- | --- | --- |
 | Criar consultas | `IQueryFactory` | `QueryFactory` |
-| Compilar colunas | `IExpressionCompiler` (`FluentQueryOptions.ExpressionCompiler`) | caminhos null-safe com cache |
-| Data e hora atuais | `TimeProvider` (`FluentQueryOptions.TimeProvider`) | `TimeProvider.System` |
+| Compilar colunas | `IExpressionCompiler` (`MemQueryOptions.ExpressionCompiler`) | caminhos null-safe com cache |
+| Data e hora atuais | `TimeProvider` (`MemQueryOptions.TimeProvider`) | `TimeProvider.System` |
 | Ler colunas | `IColumnAccessor<T, TProp>` | acessor compilado com `Maybe<TProp>` |
 | Agregar | `IAggregator<TValue, TResult>` e `IAccumulator<TValue, TResult>` | `Aggregators.Sum`, `Average`, `Count`... |
 | Funções de janela | `IWindowFunction<T, TResult>` | `ROW_NUMBER`, `RANK`, `LAG`, agregados com frame... |
 | Operadores de valor | `IValueOperator<TProp>` | `Case`... |
 
-Os pacotes opcionais (`FluentQuery.InPlace`, `FluentQuery.Xml`, `FluentQuery.Json`, `FluentQuery.Csv`,
-`FluentQuery.Extensions.DependencyInjection`) dependem só do núcleo, e o núcleo depende só da BCL. O mapa dos
+Os pacotes opcionais (`MemQuery.InPlace`, `MemQuery.Xml`, `MemQuery.Json`, `MemQuery.Csv`,
+`MemQuery.Extensions.DependencyInjection`) dependem só do núcleo, e o núcleo depende só da BCL. O mapa dos
 pacotes e das fontes de dados está em [arquitetura.md](../arquitetura.md).
 
 ## SOLID verificado por teste
 
-`tests/FluentQuery.ArchitectureTests` transforma as regras em testes que falham no build:
+`tests/MemQuery.ArchitectureTests` transforma as regras em testes que falham no build:
 
 - o núcleo referencia só a BCL e não depende de XML, DI ou casos de uso;
 - pacotes opcionais não dependem uns dos outros e referenciam só o núcleo entre as bibliotecas do repositório;

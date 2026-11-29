@@ -1,7 +1,7 @@
 # Trimming e Native AOT
 
 Todos os pacotes são marcados com `IsAotCompatible` e `IsTrimmable`, e o build falha com qualquer aviso de
-trimming ou AOT (`IL2xxx`/`IL3xxx`). O projeto `tests/FluentQuery.AotSmoke` é publicado com `PublishAot=true` e
+trimming ou AOT (`IL2xxx`/`IL3xxx`). O projeto `tests/MemQuery.AotSmoke` é publicado com `PublishAot=true` e
 executado no CI em Linux, Windows e macOS; ele exercita `WHERE` com caminhos null-safe, ordenação, paginação,
 `GROUP BY`, junção com chave composta, janelas, DML, XML, JSON (contexto gerado e `IJsonDeserializable<T>`) e CSV
 (`As<T>()` por reflexão anotada, `CsvMap<T>` e `ToCsv`).

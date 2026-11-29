@@ -48,7 +48,7 @@ var resultado = estoque.AsQuery()
     .Execute();
 ```
 
-## `FluentQuery.InPlace`
+## `MemQuery.InPlace`
 
 Quem precisa alterar a própria `IList<T>` usa o pacote opcional: `UpdateInPlace`, `DeleteInPlace`,
 `UpsertInPlace`, `MergeInPlace`... `UpsertInPlace` e `MergeInPlace` calculam o resultado com o motor funcional e só

@@ -1,6 +1,6 @@
-# FluentQuery.Xml
+# MemQuery.Xml
 
-Entrada por XML para o [FluentQuery.Core](https://www.nuget.org/packages/FluentQuery.Core).
+Entrada por XML para o [MemQuery](https://www.nuget.org/packages/MemQuery).
 
 ```cs
 using MemQuery.Xml;
@@ -17,4 +17,4 @@ var itens = documentos.AsQuery()
 - Leitura segura: DTD proibido, sem resolvedor externo e sem expansão de entidades.
 - O documento é lido inteiro na memória.
 
-Documentação completa: <https://github.com/MarlonReis/FluentQuery>.
+Documentação completa: <https://github.com/MarlonReis/MemQuery>.

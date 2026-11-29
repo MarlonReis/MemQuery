@@ -3,7 +3,7 @@
 ## O problema
 
 Em SQL, `departamento.gerente.nome` de uma linha sem departamento é simplesmente `NULL`. Em C#,
-`f.Departamento.Gerente.Nome` lança `NullReferenceException`. O FluentQuery recebe a coluna como
+`f.Departamento.Gerente.Nome` lança `NullReferenceException`. O MemQuery recebe a coluna como
 `Expression<Func<T, TProp>>` justamente para poder reescrevê-la antes de compilar.
 
 ## `Maybe<T>`: três estados
@@ -52,4 +52,4 @@ Compilar expressões é caro. `CachingExpressionCompiler.Shared` guarda os deleg
 `ExpressionKey`, uma chave textual da estrutura da árvore (tipos de nó, membros, tipos e constantes primitivas;
 os parâmetros entram pela posição, não pelo nome). Expressões que capturam variáveis (closures) não são
 cacheadas, porque o valor capturado pode mudar. Consultas montadas em laço reaproveitam a mesma compilação. Para trocar a estratégia, implemente
-`IExpressionCompiler` e passe em `FluentQueryOptions`.
+`IExpressionCompiler` e passe em `MemQueryOptions`.
