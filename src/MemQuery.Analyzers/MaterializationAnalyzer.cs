@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.Operations;
 namespace MemQuery.Analyzers;
 
 /// <summary>
-/// FQ0004: uma consulta materializada pelo LINQ ou por um construtor quando o MemQuery tem o método direto
+/// MQ0004: uma consulta materializada pelo LINQ ou por um construtor quando o MemQuery tem o método direto
 /// (<c>new HashSet&lt;T&gt;(q)</c>, <c>q.ToList().ToHashSet()</c> e <c>q.ToList().ToDictionary(...)</c>).
 /// </summary>
 /// <remarks>

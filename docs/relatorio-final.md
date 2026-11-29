@@ -26,7 +26,7 @@ Cobertura dos pacotes opcionais: `InPlace` 98,8% de linhas e 100% de ramos; `Xml
 | `FluentQuery.Tests` | 222 | Comportamento da API, bugs da Fase 0, regras de `NULL`, DML, exceções |
 | `FluentQuery.ParityTests` | 159 | Mesmo resultado que o SQLite, linha a linha, para cada recurso SQL |
 | `FluentQuery.ArchitectureTests` | 30 | Regras SOLID e de dependência, imutabilidade, 30 linhas por método |
-| `FluentQuery.Analyzers.Tests` | 28 | Diagnósticos FQ0001 a FQ0003 e as correções automáticas |
+| `FluentQuery.Analyzers.Tests` | 28 | Diagnósticos MQ0001 a MQ0003 e as correções automáticas |
 | `FluentQuery.DocTests` | 4 | Compila e executa todos os exemplos dos XML docs e dos `.md` |
 | `FluentQuery.AotSmoke` | binário | Native AOT em Linux (local) e Linux/Windows/macOS (CI) |
 
@@ -39,7 +39,7 @@ Cobertura dos pacotes opcionais: `InPlace` 98,8% de linhas e 100% de ramos; `Xml
 | 2 | `356c0f1` | Lógica de três valores, precedência `AND`/`OR`, `NULLS FIRST/LAST` ANSI, `SUM` vazio = `NULL` (ADR 0006 a 0008) |
 | 3 | `5667409` | Cobertura SQL: operadores, 34 funções escalares, 18 agregações, `GROUPING SETS`, junções `USING`/`NATURAL`/`APPLY`, frames de janela, `PIVOT`, CTE recursiva (ADR 0009) |
 | 4 | `058bdab` | DML funcional (`INSERT`, `UPDATE`, `DELETE`, `UPSERT`, `MERGE` com `RETURNING`) e pacote `FluentQuery.InPlace` (ADR 0010) |
-| 5 | `09b214a` | XML docs pt-BR com SQL e exemplo, doc-tests, `[Pure]`, analisadores FQ0001 a FQ0003, guia, cookbook, estudo, DocFX (ADR 0011) |
+| 5 | `09b214a` | XML docs pt-BR com SQL e exemplo, doc-tests, `[Pure]`, analisadores MQ0001 a MQ0003, guia, cookbook, estudo, DocFX (ADR 0011) |
 | 6 | `5607e07` | Pacote NuGet, MinVer, API pública congelada, Native AOT, exceções com SQLSTATE, benchmarks, Stryker, CI (ADR 0012) |
 
 ## Benchmarks contra LINQ

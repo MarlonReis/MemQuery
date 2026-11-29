@@ -9,7 +9,7 @@ dependência os testes garantem e onde cada decisão está registrada. O funcion
 ```text
                         ┌──────────────────────────────┐
                         │ MemQuery (núcleo, só BCL) │  Query<T>, predicados, agregações, janelas, DML,
-                        │ + MemQuery.Analyzers      │  MemQueryException, analisadores FQ0001–FQ0004
+                        │ + MemQuery.Analyzers      │  MemQueryException, analisadores MQ0001–MQ0004
                         └──────────────▲───────────────┘
         ┌──────────────┬───────────────┼───────────────┬──────────────────┬──────────────────────────┐
 MemQuery.InPlace  MemQuery.Xml  MemQuery.Json  MemQuery.Csv  MemQuery.Extensions.DependencyInjection

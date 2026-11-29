@@ -107,7 +107,7 @@ consulta continua com a mesma semântica, sem um banco no meio:
   compatíveis com trimming; o que usa reflexão é marcado com `RequiresUnreferencedCode`.
 - **Documentada no IntelliSense.** Todo membro público tem descrição em português, o SQL equivalente e um exemplo que
   é compilado e executado nos testes.
-- **Analisadores incluídos.** FQ0001 a FQ0004 apontam uma expressão booleana passada como coluna, `EqualTo(null)`,
+- **Analisadores incluídos.** MQ0001 a MQ0004 apontam uma expressão booleana passada como coluna, `EqualTo(null)`,
   resultado de consulta ou de DML descartado e materialização indireta, com correção automática.
 
 ### Arquitetura dos pacotes
@@ -116,7 +116,7 @@ consulta continua com a mesma semântica, sem um banco no meio:
 graph LR
     subgraph Núcleo
         FQ["MemQuery<br/>Query&lt;T&gt;, Condition, Maybe, agregações,<br/>janelas, DML, materialização"]
-        AN["MemQuery.Analyzers<br/>FQ0001 a FQ0004"]
+        AN["MemQuery.Analyzers<br/>MQ0001 a MQ0004"]
     end
     XML["MemQuery.Xml<br/>XmlQuery.FromXml"] --> FQ
     JSON["MemQuery.Json<br/>JsonQuery.FromJson / FromJsonLines"] --> FQ
@@ -148,7 +148,7 @@ O pacote principal se chama **`FluentQuery.Core`**; o assembly e o namespace con
 por pacote:
 
 ```bash
-dotnet add package MemQuery                              # núcleo, com os analisadores FQ0001–FQ0004
+dotnet add package MemQuery                              # núcleo, com os analisadores MQ0001–MQ0004
 dotnet add package MemQuery.Xml                               # FROM sobre documentos XML
 dotnet add package MemQuery.Json                              # FROM sobre JSON e JSON Lines
 dotnet add package MemQuery.Csv                               # FROM sobre CSV e ToCsv
@@ -904,7 +904,7 @@ Observações:
 
 - Texto é comparado de forma ordinal (`GreaterThanOrEqualTo("2026-10")` funciona porque `AAAA-MM` ordena como texto).
 - `NOT IN` com `NULL` na coluna é `UNKNOWN`: os itens sem fator ficam de fora de `Not().In(14m, 27.5m)`, como no SQL.
-- `EqualTo(null)` é sempre `UNKNOWN`; o analisador **FQ0002** aponta o erro e sugere `IsNull()`.
+- `EqualTo(null)` é sempre `UNKNOWN`; o analisador **MQ0002** aponta o erro e sugere `IsNull()`.
 
 ### WHERE: NULL e IS DISTINCT FROM
 
@@ -1164,7 +1164,7 @@ var resultado = new { RetemIrrf = string.Join(", ", porLinq), IrrfSemRetencaoMen
 | IRRF | IRRFFER |
 
 Observações: `Where(r => r.TpRubr == 2)` não filtra: recebe uma coluna `bool` e ainda espera um operador. O
-analisador **FQ0001** avisa e oferece duas correções, `Filter(...)` ou completar com `.IsTrue()`.
+analisador **MQ0001** avisa e oferece duas correções, `Filter(...)` ou completar com `.IsTrue()`.
 
 ### ORDER BY e NULLS FIRST/LAST
 
@@ -2487,7 +2487,7 @@ colunas, o `Pivot` usa os valores distintos encontrados, na ordem em que aparece
 
 O DML é funcional: a operação devolve um `DmlResult<T>` com a tabela nova (`Rows`), o que entrou (`Inserted`), o
 que saiu (`Deleted`) e os pares antes/depois (`Updated`, como `RETURNING OLD/NEW`). A lista de origem não muda; o
-analisador **FQ0003** avisa quando o resultado é descartado.
+analisador **MQ0003** avisa quando o resultado é descartado.
 
 ```sql
 INSERT INTO rubricas VALUES ('PREMIO', ...) RETURNING *;
@@ -3638,7 +3638,7 @@ Observações:
 - Para uma coleção própria, implemente `ICollectionMaterializer<T, TCollection>` e chame `query.To(materializador)`;
   o `MaterializationContext` traz `CountHint` (o tamanho, quando conhecido) e `Collation` (veja
   [Extensibilidade](#extensibilidade)).
-- O analisador **FQ0004** aponta materializações indiretas, como `new HashSet<T>(query)` ou
+- O analisador **MQ0004** aponta materializações indiretas, como `new HashSet<T>(query)` ou
   `query.ToList().ToDictionary(...)`, e oferece a correção para `ToSet` ou `ToMap`.
 
 ## Tratamento de erros
@@ -5175,7 +5175,7 @@ Porque, no SQL, `SUM` de um conjunto vazio (ou só de `NULL`) é `NULL`. Use `Su
 <details>
 <summary>Por que `Where(x => x.Campo).EqualTo(null)` não encontra nada?</summary>
 
-Porque `campo = NULL` é `UNKNOWN` em SQL. Use `IsNull()`. O analisador FQ0002 aponta esse erro na compilação.
+Porque `campo = NULL` é `UNKNOWN` em SQL. Use `IsNull()`. O analisador MQ0002 aponta esse erro na compilação.
 
 </details>
 
@@ -5184,7 +5184,7 @@ Porque `campo = NULL` é `UNKNOWN` em SQL. Use `IsNull()`. O analisador FQ0002 a
 
 Pode, com `Filter(x => x.Valor > 10)`, que recebe um predicado do C# (lógica de dois valores). `Where(...)` recebe
 uma coluna e espera um operador depois (`.GreaterThan(10)`); passar uma expressão booleana nele dispara o
-analisador FQ0001. Veja [WHERE: Filter, Predicate e Condition](#where-filter-predicate-e-condition).
+analisador MQ0001. Veja [WHERE: Filter, Predicate e Condition](#where-filter-predicate-e-condition).
 
 </details>
 
@@ -5285,7 +5285,7 @@ dotnet test
 | `FluentQuery.ParityTests` | mesmo resultado que o SQLite para cada recurso |
 | `FluentQuery.ArchitectureTests` | regras SOLID e de dependência |
 | `FluentQuery.DocTests` | todos os exemplos dos XML docs e os blocos `csharp` do Markdown compilam e rodam |
-| `FluentQuery.Analyzers.Tests` | diagnósticos e correções FQ0001 a FQ0004 |
+| `FluentQuery.Analyzers.Tests` | diagnósticos e correções MQ0001 a MQ0004 |
 | `FluentQuery.AotSmoke` | binário Native AOT que exercita a API (no CI) |
 | `FluentQuery.Docs.Samples` | cada exemplo deste README roda e devolve a tabela mostrada; a massa passa no XSD |
 

@@ -6,9 +6,9 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace MemQuery.Analyzers;
 
-/// <summary>Analisador dos usos incorretos mais comuns do MemQuery (FQ0001 a FQ0003).</summary>
+/// <summary>Analisador dos usos incorretos mais comuns do MemQuery (MQ0001 a MQ0003).</summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class FluentQueryAnalyzer : DiagnosticAnalyzer
+public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
 {
     private static readonly ImmutableHashSet<string> ColumnStarters = ImmutableHashSet.Create("Where", "And", "Or");
 
@@ -36,7 +36,7 @@ public sealed class FluentQueryAnalyzer : DiagnosticAnalyzer
     {
         var invocation = (IInvocationOperation)context.Operation;
         var method = invocation.TargetMethod;
-        if (!IsFluentQuery(method.ContainingType))
+        if (!IsMemQuery(method.ContainingType))
         {
             return;
         }
@@ -58,7 +58,7 @@ public sealed class FluentQueryAnalyzer : DiagnosticAnalyzer
         var statement = (IExpressionStatementOperation)context.Operation;
         if (statement.Operation is IInvocationOperation invocation
             && !invocation.TargetMethod.ReturnsVoid
-            && IsFluentQuery(invocation.TargetMethod.ContainingType)
+            && IsMemQuery(invocation.TargetMethod.ContainingType)
             && invocation.TargetMethod.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "System.Diagnostics.Contracts.PureAttribute"))
         {
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.DiscardedResult, statement.Syntax.GetLocation(), invocation.TargetMethod.Name));
@@ -107,7 +107,7 @@ public sealed class FluentQueryAnalyzer : DiagnosticAnalyzer
         return operation is IDelegateCreationOperation creation ? creation.Target : operation;
     }
 
-    private static bool IsFluentQuery(INamedTypeSymbol? type)
+    private static bool IsMemQuery(INamedTypeSymbol? type)
     {
         var ns = type?.ContainingNamespace;
         while (ns is { ContainingNamespace.IsGlobalNamespace: false })

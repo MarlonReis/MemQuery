@@ -2,7 +2,7 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-FQ0001 | FluentQuery | Warning | Expressão booleana passada como coluna em Where/And/Or
-FQ0002 | FluentQuery | Warning | Comparação com NULL (EqualTo(null)) é sempre UNKNOWN
-FQ0003 | FluentQuery | Warning | Resultado de consulta ou DML funcional descartado
-FQ0004 | FluentQuery | Info | Materialização indireta: use ToSet/ToMap
+MQ0001 | MemQuery | Warning | Expressão booleana passada como coluna em Where/And/Or
+MQ0002 | MemQuery | Warning | Comparação com NULL (EqualTo(null)) é sempre UNKNOWN
+MQ0003 | MemQuery | Warning | Resultado de consulta ou DML funcional descartado
+MQ0004 | MemQuery | Info | Materialização indireta: use ToSet/ToMap

@@ -257,5 +257,5 @@ public sealed class Concatenador : ICollectionMaterializer<string, string>
 }
 ```
 
-O analisador FQ0004 sugere a troca quando encontra `new HashSet<T>(q)`, `q.ToHashSet()` ou
+O analisador MQ0004 sugere a troca quando encontra `new HashSet<T>(q)`, `q.ToHashSet()` ou
 `q.ToList().ToDictionary(...)`.

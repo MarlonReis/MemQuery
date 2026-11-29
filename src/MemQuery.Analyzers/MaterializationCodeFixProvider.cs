@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace MemQuery.Analyzers;
 
 /// <summary>
-/// Correção do FQ0004: <c>new HashSet&lt;T&gt;(q)</c> e <c>q.ToList().ToHashSet()</c> viram <c>q.ToSet()</c>;
+/// Correção do MQ0004: <c>new HashSet&lt;T&gt;(q)</c> e <c>q.ToList().ToHashSet()</c> viram <c>q.ToSet()</c>;
 /// <c>q.ToList().ToDictionary(k, v)</c> vira <c>q.ToMap(k, v)</c>. Com comparador, o <c>ToMap</c> recebe também
 /// <c>DuplicateKeyPolicy.Throw</c>, que é o comportamento do <c>ToDictionary</c>.
 /// </summary>
@@ -41,7 +41,7 @@ public sealed class MaterializationCodeFixProvider : CodeFixProvider
             }
 
             context.RegisterCodeFix(
-                CodeAction.Create($"Usar {method}()", ct => Replace(context.Document, root, target, diagnostic, method, ct), "FQ0004-" + method),
+                CodeAction.Create($"Usar {method}()", ct => Replace(context.Document, root, target, diagnostic, method, ct), "MQ0004-" + method),
                 diagnostic);
         }
     }
@@ -65,11 +65,11 @@ public sealed class MaterializationCodeFixProvider : CodeFixProvider
                 SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList(arguments)))
             .WithTriviaFrom(target);
         var updated = root.ReplaceNode(target, replacement);
-        return Task.FromResult(document.WithSyntaxRoot(WithFluentQueryUsing(updated)));
+        return Task.FromResult(document.WithSyntaxRoot(WithMemQueryUsing(updated)));
     }
 
     /// <summary><c>ToSet</c>, <c>ToMap</c> e <c>DuplicateKeyPolicy</c> estão no namespace <c>MemQuery</c>.</summary>
-    private static SyntaxNode WithFluentQueryUsing(SyntaxNode root)
+    private static SyntaxNode WithMemQueryUsing(SyntaxNode root)
         => root is CompilationUnitSyntax unit && !unit.Usings.Any(u => u.Name?.ToString() == "MemQuery")
             ? unit.AddUsings(SyntaxFactory.UsingDirective(SyntaxFactory.ParseName("MemQuery")).NormalizeWhitespace().WithTrailingTrivia(SyntaxFactory.ElasticCarriageReturnLineFeed))
             : root;

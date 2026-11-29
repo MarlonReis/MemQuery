@@ -3,7 +3,7 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- [Pure] (System.Diagnostics.Contracts) só é gravado no assembly com CONTRACTS_FULL; o analisador FQ0003 e as IDEs o leem. -->
+    <!-- [Pure] (System.Diagnostics.Contracts) só é gravado no assembly com CONTRACTS_FULL; o analisador MQ0003 e as IDEs o leem. -->
     <DefineConstants>$(DefineConstants);CONTRACTS_FULL</DefineConstants>
   </PropertyGroup>
 

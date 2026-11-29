@@ -44,11 +44,11 @@ public class OverloadResolutionTests
     [InlineData("var r = q.ToDictionary(p => p.Idade);", "System.Linq.Enumerable")]
     [InlineData("var r = q.ToAsyncEnumerable();", "MemQuery.AsyncMaterializationExtensions")]
     [InlineData("var r = q.Where(p => p.Idade).GreaterThan(1).ToChannel();", "MemQuery.AsyncMaterializationExtensions")]
-    public async Task OnQuery_FluentQueryWins_ElsewhereLinqStays(string body, string expected)
+    public async Task OnQuery_MemQueryWins_ElsewhereLinqStays(string body, string expected)
         => Assert.Equal(expected, await ContainingTypeOf(body).ConfigureAwait(true));
 
     [Fact]
-    public async Task ImmutableArray_WithBothNamespaces_PicksFluentQueryOnQuery()
+    public async Task ImmutableArray_WithBothNamespaces_PicksMemQueryOnQuery()
     {
         const string body = "var r = System.Collections.Immutable.ImmutableArray.ToImmutableArray(pessoas); var s = q.ToImmutableArray();";
         Assert.Equal("MemQuery.ListMaterializationExtensions", await ContainingTypeOf(body).ConfigureAwait(true));
@@ -60,7 +60,7 @@ public class OverloadResolutionTests
     [Theory]
     [InlineData("var r = q.ToAsyncEnumerable();", "MemQuery.AsyncMaterializationExtensions")]
     [InlineData("var r = pessoas.ToAsyncEnumerable();", "System.Linq.AsyncEnumerable")]
-    public async Task OnNet10_ToAsyncEnumerable_QueryPicksFluentQuery(string body, string expected)
+    public async Task OnNet10_ToAsyncEnumerable_QueryPicksMemQuery(string body, string expected)
         => Assert.Equal(expected, await ContainingTypeOf(body).ConfigureAwait(true));
 #endif
 }

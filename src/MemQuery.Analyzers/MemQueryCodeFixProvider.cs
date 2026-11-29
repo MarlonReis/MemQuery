@@ -12,12 +12,12 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace MemQuery.Analyzers;
 
 /// <summary>
-/// Correções: FQ0001 troca <c>Where</c>/<c>And</c> por <c>Filter</c>; FQ0002 troca <c>EqualTo(null)</c> por
+/// Correções: MQ0001 troca <c>Where</c>/<c>And</c> por <c>Filter</c>; MQ0002 troca <c>EqualTo(null)</c> por
 /// <c>IsNull()</c> e <c>NotEqualTo(null)</c> por <c>IsNotNull()</c>.
 /// </summary>
-[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(FluentQueryCodeFixProvider))]
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(MemQueryCodeFixProvider))]
 [Shared]
-public sealed class FluentQueryCodeFixProvider : CodeFixProvider
+public sealed class MemQueryCodeFixProvider : CodeFixProvider
 {
     /// <inheritdoc/>
     public override ImmutableArray<string> FixableDiagnosticIds { get; } =
@@ -41,14 +41,14 @@ public sealed class FluentQueryCodeFixProvider : CodeFixProvider
             if (diagnostic.Id == DiagnosticIds.BooleanLambdaInWhere && name.Identifier.ValueText is "Where" or "And")
             {
                 context.RegisterCodeFix(
-                    CodeAction.Create("Usar Filter(...)", ct => Rename(context.Document, root, name, "Filter", ct), "FQ0001-Filter"),
+                    CodeAction.Create("Usar Filter(...)", ct => Rename(context.Document, root, name, "Filter", ct), "MQ0001-Filter"),
                     diagnostic);
             }
             else if (diagnostic.Id == DiagnosticIds.ComparisonWithNull)
             {
                 var replacement = name.Identifier.ValueText == "EqualTo" ? "IsNull" : "IsNotNull";
                 context.RegisterCodeFix(
-                    CodeAction.Create($"Usar {replacement}()", ct => ReplaceWithNullTest(context.Document, root, invocation, access, replacement, ct), "FQ0002-" + replacement),
+                    CodeAction.Create($"Usar {replacement}()", ct => ReplaceWithNullTest(context.Document, root, invocation, access, replacement, ct), "MQ0002-" + replacement),
                     diagnostic);
             }
         }

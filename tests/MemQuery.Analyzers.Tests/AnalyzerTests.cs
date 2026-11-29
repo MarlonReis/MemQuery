@@ -13,7 +13,7 @@ public class AnalyzerTests
     [InlineData("var r = q.Where(p => p.Nome!.StartsWith(\"A\"));", "Where")]
     public async Task FQ0001_BooleanExpressionAsColumn(string code, string method)
     {
-        var diagnostic = Assert.Single((await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true)).Where(d => d.Id == "FQ0001"));
+        var diagnostic = Assert.Single((await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true)).Where(d => d.Id == "MQ0001"));
         Assert.Contains($"'{method}'", diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture), System.StringComparison.Ordinal);
     }
 
@@ -25,12 +25,12 @@ public class AnalyzerTests
     [InlineData("var r = q.Filter(p => p.Idade > 18);")]
     [InlineData("var r = pessoas.Where(p => p.Idade > 18).ToList();")]
     public async Task FQ0001_NotReportedForValidUses(string code)
-        => Assert.DoesNotContain(await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true), d => d.Id == "FQ0001");
+        => Assert.DoesNotContain(await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true), d => d.Id == "MQ0001");
 
     [Fact]
     public async Task FQ0001_FixUsesFilter()
     {
-        var fixedCode = await AnalyzerHarness.FixAsync("var r = q.Where(p => p.Idade > 18).ToList();", "FQ0001").ConfigureAwait(true);
+        var fixedCode = await AnalyzerHarness.FixAsync("var r = q.Where(p => p.Idade > 18).ToList();", "MQ0001").ConfigureAwait(true);
         Assert.Equal("var r = q.Filter(p => p.Idade > 18).ToList();", fixedCode);
     }
 
@@ -38,7 +38,7 @@ public class AnalyzerTests
     public async Task FQ0001_OrHasNoAutomaticFix()
     {
         const string code = "var r = q.Where(p => p.Nome).EqualTo(\"a\").Or(p => p.Idade > 18);";
-        Assert.Equal(code, await AnalyzerHarness.FixAsync(code, "FQ0001").ConfigureAwait(true));
+        Assert.Equal(code, await AnalyzerHarness.FixAsync(code, "MQ0001").ConfigureAwait(true));
     }
 
     [Theory]
@@ -47,7 +47,7 @@ public class AnalyzerTests
     [InlineData("var r = q.Where(p => p.Nome).NotEqualTo(default);", "IsNotNull")]
     public async Task FQ0002_ComparisonWithNull(string code, string replacement)
     {
-        var diagnostic = Assert.Single((await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true)).Where(d => d.Id == "FQ0002"));
+        var diagnostic = Assert.Single((await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true)).Where(d => d.Id == "MQ0002"));
         Assert.Contains(replacement, diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture), System.StringComparison.Ordinal);
     }
 
@@ -55,13 +55,13 @@ public class AnalyzerTests
     [InlineData("var r = q.Where(p => p.Salario).EqualTo(null).ToList();", "var r = q.Where(p => p.Salario).IsNull().ToList();")]
     [InlineData("var r = q.Where(p => p.Nome).NotEqualTo(null);", "var r = q.Where(p => p.Nome).IsNotNull();")]
     public async Task FQ0002_FixUsesNullTest(string code, string expected)
-        => Assert.Equal(expected, await AnalyzerHarness.FixAsync(code, "FQ0002").ConfigureAwait(true));
+        => Assert.Equal(expected, await AnalyzerHarness.FixAsync(code, "MQ0002").ConfigureAwait(true));
 
     [Theory]
     [InlineData("var r = q.Where(p => p.Salario).EqualTo(0m);")]
     [InlineData("var r = q.Where(p => p.Salario).IsNull();")]
     public async Task FQ0002_NotReportedForValidUses(string code)
-        => Assert.DoesNotContain(await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true), d => d.Id == "FQ0002");
+        => Assert.DoesNotContain(await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true), d => d.Id == "MQ0002");
 
     [Theory]
     [InlineData("q.Update(p => p with { Idade = p.Idade + 1 });", "Update")]
@@ -70,7 +70,7 @@ public class AnalyzerTests
     [InlineData("q.Delete();", "Delete")]
     public async Task FQ0003_DiscardedResult(string code, string method)
     {
-        var diagnostic = Assert.Single((await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true)).Where(d => d.Id == "FQ0003"));
+        var diagnostic = Assert.Single((await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true)).Where(d => d.Id == "MQ0003"));
         Assert.Contains($"'{method}'", diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture), System.StringComparison.Ordinal);
     }
 
@@ -80,15 +80,15 @@ public class AnalyzerTests
     [InlineData("pessoas.Add(new Pessoa(null, 1, null, null));")]
     [InlineData("foreach (var p in q.Where(p => p.Idade).GreaterThan(18)) { }")]
     public async Task FQ0003_NotReportedWhenResultIsUsed(string code)
-        => Assert.DoesNotContain(await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true), d => d.Id == "FQ0003");
+        => Assert.DoesNotContain(await AnalyzerHarness.AnalyzeAsync(code).ConfigureAwait(true), d => d.Id == "MQ0003");
 
     [Fact]
     public void Descriptors_AreRegistered()
     {
-        var analyzer = new FluentQueryAnalyzer();
-        Assert.Equal(["FQ0001", "FQ0002", "FQ0003"], analyzer.SupportedDiagnostics.Select(d => d.Id).ToArray());
-        Assert.Equal(["FQ0001", "FQ0002"], new FluentQueryCodeFixProvider().FixableDiagnosticIds.ToArray());
-        Assert.NotNull(new FluentQueryCodeFixProvider().GetFixAllProvider());
+        var analyzer = new MemQueryAnalyzer();
+        Assert.Equal(["MQ0001", "MQ0002", "MQ0003"], analyzer.SupportedDiagnostics.Select(d => d.Id).ToArray());
+        Assert.Equal(["MQ0001", "MQ0002"], new MemQueryCodeFixProvider().FixableDiagnosticIds.ToArray());
+        Assert.NotNull(new MemQueryCodeFixProvider().GetFixAllProvider());
         Assert.Throws<System.ArgumentNullException>(() => analyzer.Initialize(null!));
     }
 }

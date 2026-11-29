@@ -25,7 +25,7 @@ var totais = itens.AsQuery()
 - **DML funcional:** `Insert`, `Update`, `Delete`, `Upsert` e `Merge` devolvem a tabela nova com `RETURNING`.
 - **Materialização:** `ToSet`, `ToMap`, `ToFrozenMap`, `ToLookup`, `ToPriorityQueue`, `ToChannel` e outras, com
   política de chave repetida.
-- **Analisadores incluídos:** FQ0001 a FQ0004.
+- **Analisadores incluídos:** MQ0001 a MQ0004.
 - **.NET 8, 9 e 10**, compatível com trimming e Native AOT.
 
 Pacotes complementares: `FluentQuery.Xml`, `FluentQuery.Json`, `FluentQuery.Csv`, `FluentQuery.InPlace` e
