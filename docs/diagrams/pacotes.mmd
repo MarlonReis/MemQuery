@@ -1,0 +1,13 @@
+graph LR
+    subgraph Núcleo
+        FQ["MemQuery<br/>Query&lt;T&gt;, Condition, Maybe, agregações,<br/>janelas, DML, materialização"]
+        AN["MemQuery.Analyzers<br/>MQ0001 a MQ0004"]
+    end
+    XML["MemQuery.Xml<br/>XmlQuery.FromXml"] --> FQ
+    JSON["MemQuery.Json<br/>JsonQuery.FromJson / FromJsonLines"] --> FQ
+    CSV["MemQuery.Csv<br/>CsvQuery.FromCsv / ToCsv"] --> FQ
+    INP["MemQuery.InPlace<br/>UpdateInPlace, MergeInPlace..."] --> FQ
+    DI["MemQuery.Extensions.DependencyInjection<br/>AddMemQuery"] --> FQ
+    AN -. "distribuído junto" .-> FQ
+    FQ --> BCL[".NET 8, 9 e 10 (BCL)"]
+    APP["Sua aplicação"] --> XML & JSON & CSV & INP & DI

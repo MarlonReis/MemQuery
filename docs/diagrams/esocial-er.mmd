@@ -1,0 +1,52 @@
+erDiagram
+    S1010_RUBRICA ||--o{ S1200_ITEM : "codRubr + ideTabRubr"
+    S1200_EVENTO ||--|{ S1200_DEMONSTRATIVO : "dmDev"
+    S1200_DEMONSTRATIVO ||--|{ S1200_ITEM : "infoPerApur e infoPerAnt"
+    S1200_DEMONSTRATIVO ||--o| S1210_PAGAMENTO : "cpf + ideDmDev"
+    S1210_EVENTO ||--|{ S1210_PAGAMENTO : "infoPgto"
+
+    S1010_RUBRICA {
+        string codRubr PK
+        string ideTabRubr PK
+        string iniValid PK
+        string fimValid
+        string dscRubr
+        int natRubr "Tabela 03"
+        int tpRubr "1 vencimento, 2 desconto, 3 e 4 informativa"
+        string codIncCP "Tabela 21 (INSS)"
+        int codIncIRRF "Tabela 21 (IRRF)"
+        string codIncFGTS
+    }
+    S1200_EVENTO {
+        string Id PK
+        string perApur "AAAA-MM"
+        string nrInsc "raiz do CNPJ"
+        string cpfTrab
+    }
+    S1200_DEMONSTRATIVO {
+        string ideDmDev PK
+        int codCateg
+    }
+    S1200_ITEM {
+        string perRef "período de referência"
+        string nrInsc "estabelecimento"
+        string codLotacao
+        string matricula
+        string codRubr FK
+        string ideTabRubr FK
+        decimal qtdRubr
+        decimal fatorRubr
+        decimal vrRubr
+    }
+    S1210_EVENTO {
+        string Id PK
+        string perApur
+        string cpfBenef
+    }
+    S1210_PAGAMENTO {
+        date dtPgto
+        int tpPgto
+        string perRef
+        string ideDmDev FK
+        decimal vrLiq
+    }

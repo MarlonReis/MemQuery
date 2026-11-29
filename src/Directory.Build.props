@@ -19,7 +19,8 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>icon.png</PackageIcon>
-    <PackageTags>sql;linq;query;fluent;null;three-valued-logic;window-functions;in-memory</PackageTags>
+    <PackageTags>sql;linq;query;in-memory;three-valued-logic;window-functions;esocial</PackageTags>
+    <PackageReleaseNotes>https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageProjectUrl>https://github.com/MarlonReis/MemQuery</PackageProjectUrl>
     <RepositoryUrl>https://github.com/MarlonReis/MemQuery</RepositoryUrl>

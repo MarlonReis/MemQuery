@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor App as Aplicação
+    participant X as XmlQuery
+    participant S as XmlSource
+    participant D as XmlSerializer ou Func<string, T>
+    participant Q as Query#lt;T#gt;
+
+    App->>X: FromXml(xml do S-1200)
+    X-->>App: XmlSource (nada foi lido)
+    App->>S: As#lt;ESocialS1200#gt;() ou As(desserializador)
+    S-->>App: XmlDocumentSource#lt;T#gt;
+    App->>S: FromItem()
+    S-->>Q: Query#lt;T#gt; com um documento
+    App->>Q: SelectMany, Where, InnerJoin com o S-1010...
+    App->>Q: ToList() / ToMap()
+    Q->>D: desserializa (DTD proibida, sem resolver externo)
+    alt XML válido
+        D-->>Q: ESocialS1200
+        Q-->>App: linhas do resultado
+    else malformado ou raiz errada
+        D-->>App: FormatException
+    end

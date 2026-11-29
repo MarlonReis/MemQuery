@@ -1,0 +1,78 @@
+classDiagram
+    class Query~T~ {
+        +Options MemQueryOptions
+        +Where(coluna) Condition~T,TProp~
+        +And(coluna) Condition~T,TProp~
+        +Or(coluna) Condition~T,TProp~
+        +Select(projecao) Query~TResult~
+        +GroupBy(chave) GroupedQuery~TKey,T~
+        +InnerJoin(...) Query~TResult~
+        +WithRowNumber(...) Query
+        +Update(set, where) DmlResult~T~
+        +To(materializador) TCollection
+    }
+    class Condition~T,TProp~ {
+        +EqualTo(valor) Query~T~
+        +Between(a, b) Query~T~
+        +In(valores) Query~T~
+        +IsNull() Query~T~
+        +Not() Condition~T,TProp~
+        +Satisfies(operador) Query~T~
+    }
+    class ICondition~T,TProp~ {
+        <<interface>>
+        +Satisfies(IValueOperator) Query~T~
+    }
+    class GroupedQuery~TKey,T~ {
+        +Having(predicado)
+        +Select(projecao) Query~TResult~
+    }
+    class DmlResult~T~ {
+        +Rows IReadOnlyList~T~
+        +Inserted / Deleted
+        +Updated RowChange~T~
+        +AsQuery() Query~T~
+    }
+    class Maybe~T~ {
+        <<struct>>
+        +HasValue / IsNull / IsMissing
+        +Value
+    }
+    class SqlBool {
+        <<struct>>
+        +IsTrue / IsFalse / IsUnknown
+    }
+    class MemQueryOptions {
+        +Collation
+        +TimeProvider
+        +RegexTimeout
+        +ExpressionCompiler
+    }
+    class IExpressionCompiler {
+        <<interface>>
+        +CompileColumn(expr) Func~T,Maybe~
+    }
+    class IAggregator~TValue,TResult~ {
+        <<interface>>
+        +CreateAccumulator()
+    }
+    class IWindowFunction~T,TResult~ {
+        <<interface>>
+        +Compute(WindowPartition)
+    }
+    class ICollectionMaterializer~T,TCollection~ {
+        <<interface>>
+        +Materialize(rows, context)
+    }
+    Query~T~ --> Condition~T,TProp~ : Where/And/Or
+    Condition~T,TProp~ ..|> ICondition~T,TProp~
+    Condition~T,TProp~ --> Query~T~ : operador
+    Condition~T,TProp~ ..> SqlBool : avalia
+    Condition~T,TProp~ ..> Maybe~T~ : lê a coluna
+    Query~T~ --> GroupedQuery~TKey,T~
+    Query~T~ --> DmlResult~T~
+    Query~T~ o-- MemQueryOptions
+    MemQueryOptions o-- IExpressionCompiler
+    Query~T~ ..> IAggregator~TValue,TResult~
+    Query~T~ ..> IWindowFunction~T,TResult~
+    Query~T~ ..> ICollectionMaterializer~T,TCollection~

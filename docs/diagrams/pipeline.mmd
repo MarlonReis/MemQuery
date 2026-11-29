@@ -1,0 +1,12 @@
+flowchart LR
+    F["Fonte<br/>IEnumerable&lt;T&gt;, XML, JSON, CSV"] --> Q["Query&lt;T&gt;<br/>(nada foi lido)"]
+    Q --> W["WHERE<br/>Condition → SqlBool"]
+    W --> J["JOIN / APPLY"]
+    J --> G["GROUP BY / HAVING<br/>ROLLUP, CUBE"]
+    G --> S["SELECT<br/>projeção, CASE, funções"]
+    S --> O["ORDER BY<br/>NULLS FIRST/LAST"]
+    O --> P["OFFSET / FETCH<br/>WITH TIES"]
+    P --> M{"Enumeração"}
+    M --> L["ToList, ToArray, ToMap,<br/>ToSet, ToLookup..."]
+    M --> A["ToAsyncEnumerable,<br/>ToChannel"]
+    M --> E["Count, Sum, Max,<br/>Aggregate, AsScalar"]
