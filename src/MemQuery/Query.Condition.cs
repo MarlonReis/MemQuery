@@ -18,21 +18,21 @@ public static partial class Query
     /// </example>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
     /// <param name="build">Monta a condição a partir de uma consulta vazia; só <c>Where</c>, <c>And</c>, <c>Or</c>, <c>Filter</c> e grupos são permitidos.</param>
-    /// <param name="options">Opções (comparação de texto etc.); padrão: <see cref="FluentQueryOptions.Default"/>.</param>
+    /// <param name="options">Opções (comparação de texto etc.); padrão: <see cref="MemQueryOptions.Default"/>.</param>
     /// <returns>Função que avalia a condição em uma linha. Sem nenhuma condição, devolve sempre <see cref="SqlBool.True"/>.</returns>
     /// <exception cref="ArgumentNullException">Quando <paramref name="build"/> é nulo.</exception>
     /// <exception cref="ArgumentException">Quando <paramref name="build"/> usa ORDER BY, paginação ou projeção.</exception>
     [Pure]
-    public static Func<T, SqlBool> Condition<T>(Func<Query<T>, Query<T>> build, FluentQueryOptions? options = null)
+    public static Func<T, SqlBool> Condition<T>(Func<Query<T>, Query<T>> build, MemQueryOptions? options = null)
     {
-        var predicate = new Query<T>([], options ?? FluentQueryOptions.Default).BuildCondition(build, nameof(build));
+        var predicate = new Query<T>([], options ?? MemQueryOptions.Default).BuildCondition(build, nameof(build));
         return predicate is null ? static _ => SqlBool.True : predicate.Evaluate;
     }
 
-    /// <summary>Como <see cref="Condition{T}(Func{Query{T}, Query{T}}, FluentQueryOptions?)"/>, devolvendo o teste do <c>WHERE</c> (só <c>TRUE</c> aprova).</summary>
+    /// <summary>Como <see cref="Condition{T}(Func{Query{T}, Query{T}}, MemQueryOptions?)"/>, devolvendo o teste do <c>WHERE</c> (só <c>TRUE</c> aprova).</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
     /// <param name="build">Monta a condição a partir de uma consulta vazia.</param>
-    /// <param name="options">Opções; padrão: <see cref="FluentQueryOptions.Default"/>.</param>
+    /// <param name="options">Opções; padrão: <see cref="MemQueryOptions.Default"/>.</param>
     /// <returns>Predicado em que <c>FALSE</c> e <c>UNKNOWN</c> reprovam a linha.</returns>
     /// <exception cref="ArgumentNullException">Quando <paramref name="build"/> é nulo.</exception>
     /// <exception cref="ArgumentException">Quando <paramref name="build"/> usa ORDER BY, paginação ou projeção.</exception>
@@ -43,6 +43,6 @@ public static partial class Query
     /// </code>
     /// </example>
     [Pure]
-    public static Func<T, bool> Predicate<T>(Func<Query<T>, Query<T>> build, FluentQueryOptions? options = null)
-        => PredicateCombiner.ToFunc(new Query<T>([], options ?? FluentQueryOptions.Default).BuildCondition(build, nameof(build)));
+    public static Func<T, bool> Predicate<T>(Func<Query<T>, Query<T>> build, MemQueryOptions? options = null)
+        => PredicateCombiner.ToFunc(new Query<T>([], options ?? MemQueryOptions.Default).BuildCondition(build, nameof(build)));
 }

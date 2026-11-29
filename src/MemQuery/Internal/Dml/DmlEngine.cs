@@ -10,13 +10,13 @@ namespace MemQuery.Internal.Dml;
 /// </summary>
 internal static class DmlEngine
 {
-    public static DmlResult<T> Insert<T>(IReadOnlyList<T> table, IEnumerable<T> rows, FluentQueryOptions options)
+    public static DmlResult<T> Insert<T>(IReadOnlyList<T> table, IEnumerable<T> rows, MemQueryOptions options)
     {
         T[] inserted = [.. rows];
         return new DmlResult<T>([.. table, .. inserted], inserted, [], [], options);
     }
 
-    public static DmlResult<T> Update<T>(IReadOnlyList<T> table, Func<T, T> set, Func<T, bool> where, FluentQueryOptions options)
+    public static DmlResult<T> Update<T>(IReadOnlyList<T> table, Func<T, T> set, Func<T, bool> where, MemQueryOptions options)
     {
         var rows = new T[table.Count];
         var updated = new List<RowChange<T>>();
@@ -30,7 +30,7 @@ internal static class DmlEngine
         return new DmlResult<T>(rows, [], updated, [], options);
     }
 
-    public static DmlResult<T> Delete<T>(IReadOnlyList<T> table, Func<T, bool> where, FluentQueryOptions options)
+    public static DmlResult<T> Delete<T>(IReadOnlyList<T> table, Func<T, bool> where, MemQueryOptions options)
     {
         var rows = new List<T>(table.Count);
         var deleted = new List<T>();
@@ -43,13 +43,13 @@ internal static class DmlEngine
         return new DmlResult<T>(rows, [], [], deleted, options);
     }
 
-    public static DmlResult<T> Truncate<T>(FluentQueryOptions options) => new([], [], [], [], options);
+    public static DmlResult<T> Truncate<T>(MemQueryOptions options) => new([], [], [], [], options);
 
     /// <summary>
     /// <c>INSERT ... ON CONFLICT (chave) DO UPDATE</c>. Chaves nulas nunca conflitam (como em uma restrição
     /// <c>UNIQUE</c>, em que <c>NULL</c>s são distintos); duas linhas de entrada com a mesma chave são erro.
     /// </summary>
-    public static DmlResult<T> Upsert<T, TKey>(IReadOnlyList<T> table, IEnumerable<T> rows, Func<T, TKey> key, Func<T, T, T> onConflict, IEqualityComparer<TKey> comparer, FluentQueryOptions options)
+    public static DmlResult<T> Upsert<T, TKey>(IReadOnlyList<T> table, IEnumerable<T> rows, Func<T, TKey> key, Func<T, T, T> onConflict, IEqualityComparer<TKey> comparer, MemQueryOptions options)
     {
         T[] incoming = [.. rows];
         var byKey = KeyIndex.Unique(incoming, key, comparer, "UPSERT");
@@ -81,7 +81,7 @@ internal static class DmlEngine
     /// <c>INSERT ... ON CONFLICT (chave) DO NOTHING</c>: insere só as linhas cuja chave ainda não existe
     /// (nem na tabela nem entre as já inseridas pelo mesmo comando).
     /// </summary>
-    public static DmlResult<T> InsertOrIgnore<T, TKey>(IReadOnlyList<T> table, IEnumerable<T> rows, Func<T, TKey> key, IEqualityComparer<TKey> comparer, FluentQueryOptions options)
+    public static DmlResult<T> InsertOrIgnore<T, TKey>(IReadOnlyList<T> table, IEnumerable<T> rows, Func<T, TKey> key, IEqualityComparer<TKey> comparer, MemQueryOptions options)
     {
         var seen = new HashSet<TKey>(table.Select(key).Where(k => k is not null), comparer);
         var inserted = rows.Where(row => key(row) is not { } k || seen.Add(k)).ToArray();

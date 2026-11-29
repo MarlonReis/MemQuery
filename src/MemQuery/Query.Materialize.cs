@@ -16,7 +16,7 @@ public sealed partial class Query<T>
     /// <exception cref="ArgumentNullException">Quando <paramref name="materializer"/> é nulo.</exception>
     /// <remarks>
     /// O contexto traz a contagem de linhas quando ela é conhecida sem enumerar (a fonte é uma coleção e as
-    /// operações não filtram, como <c>ORDER BY</c> sobre uma lista) e o COLLATE de <see cref="FluentQueryOptions.Collation"/>.
+    /// operações não filtram, como <c>ORDER BY</c> sobre uma lista) e o COLLATE de <see cref="MemQueryOptions.Collation"/>.
     /// </remarks>
     /// <example>
     /// <code>

@@ -24,7 +24,7 @@ namespace MemQuery.Csv;
 /// }
 /// </code>
 /// </example>
-public sealed class CsvFormatException : FluentQueryException
+public sealed class CsvFormatException : MemQueryException
 {
     /// <summary>Código SQLSTATE do erro: <c>22P04</c>.</summary>
     public const string Code = "22P04";

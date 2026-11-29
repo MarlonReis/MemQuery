@@ -16,7 +16,7 @@ internal sealed class ColumnAccessor<T, TProp> : IColumnAccessor<T, TProp>
 
     public string Name { get; }
 
-    public static ColumnAccessor<T, TProp> Create(Expression<Func<T, TProp>> column, FluentQueryOptions options)
+    public static ColumnAccessor<T, TProp> Create(Expression<Func<T, TProp>> column, MemQueryOptions options)
     {
         ArgumentNullException.ThrowIfNull(column);
         return new(ColumnName.Of(column), options.ExpressionCompiler.CompileColumn(column));

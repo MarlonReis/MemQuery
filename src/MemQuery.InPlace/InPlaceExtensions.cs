@@ -78,7 +78,7 @@ public static class InPlaceExtensions
     /// <param name="table">Lista alterada.</param>
     /// <param name="set">Nova linha a partir da atual.</param>
     /// <param name="where">Condição na linguagem do <c>WHERE</c>.</param>
-    /// <param name="options">Opções da condição; padrão: <see cref="FluentQueryOptions.Default"/>.</param>
+    /// <param name="options">Opções da condição; padrão: <see cref="MemQueryOptions.Default"/>.</param>
     /// <returns>Quantidade de linhas atualizadas.</returns>
     /// <exception cref="ArgumentNullException">Quando algum argumento obrigatório é nulo.</exception>
     /// <exception cref="ArgumentException">Quando <paramref name="where"/> usa algo além de condições.</exception>
@@ -91,7 +91,7 @@ public static class InPlaceExtensions
     ///     w =&gt; w.Where(f =&gt; f.Departamento!.Nome).EqualTo("TI"));   // UPDATE ... SET Salario = Salario * 1.1 WHERE Departamento.Nome = 'TI'
     /// </code>
     /// </example>
-    public static int UpdateInPlace<T>(this IList<T> table, Func<T, T> set, Func<Query<T>, Query<T>> where, FluentQueryOptions? options = null)
+    public static int UpdateInPlace<T>(this IList<T> table, Func<T, T> set, Func<Query<T>, Query<T>> where, MemQueryOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(set);
         return UpdateWhere(table, set, Query.Predicate(where, options));
@@ -115,7 +115,7 @@ public static class InPlaceExtensions
     /// <typeparam name="T">Tipo das linhas.</typeparam>
     /// <param name="table">Lista alterada.</param>
     /// <param name="where">Condição na linguagem do <c>WHERE</c>.</param>
-    /// <param name="options">Opções da condição; padrão: <see cref="FluentQueryOptions.Default"/>.</param>
+    /// <param name="options">Opções da condição; padrão: <see cref="MemQueryOptions.Default"/>.</param>
     /// <returns>Quantidade de linhas removidas.</returns>
     /// <exception cref="ArgumentNullException">Quando algum argumento obrigatório é nulo.</exception>
     /// <exception cref="ArgumentException">Quando <paramref name="where"/> usa algo além de condições.</exception>
@@ -126,7 +126,7 @@ public static class InPlaceExtensions
     /// int zerados = estoque.DeleteInPlace(w =&gt; w.Where(i =&gt; i.Quantidade).EqualTo(0));   // DELETE FROM estoque WHERE Quantidade = 0
     /// </code>
     /// </example>
-    public static int DeleteInPlace<T>(this IList<T> table, Func<Query<T>, Query<T>> where, FluentQueryOptions? options = null)
+    public static int DeleteInPlace<T>(this IList<T> table, Func<Query<T>, Query<T>> where, MemQueryOptions? options = null)
         => DeleteWhere(table, Query.Predicate(where, options));
 
     /// <summary><c>TRUNCATE</c>: esvazia a lista.</summary>

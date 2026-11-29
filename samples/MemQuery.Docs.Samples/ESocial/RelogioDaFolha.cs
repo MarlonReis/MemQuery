@@ -8,7 +8,7 @@ namespace MemQuery.Docs.Samples;
 /// </summary>
 /// <example>
 /// <code>
-/// var opcoes = new MemQuery.FluentQueryOptions { TimeProvider = new MemQuery.Docs.Samples.RelogioDaFolha() };
+/// var opcoes = new MemQuery.MemQueryOptions { TimeProvider = new MemQuery.Docs.Samples.RelogioDaFolha() };
 /// </code>
 /// </example>
 public sealed class RelogioDaFolha : TimeProvider

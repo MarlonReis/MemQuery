@@ -6,7 +6,7 @@ namespace MemQuery;
 /// <summary>Cria consultas com opções definidas na raiz de composição (por exemplo, via injeção de dependência).</summary>
 /// <example>
 /// <code>
-/// IQueryFactory queries = new QueryFactory(FluentQueryOptions.Default);   // em aplicações, injete via AddFluentQuery()
+/// IQueryFactory queries = new QueryFactory(MemQueryOptions.Default);   // em aplicações, injete via AddMemQuery()
 /// var rh = queries.From(funcionarios).Where(f =&gt; f.Departamento!.Nome).EqualTo("RH").ToList();
 /// </code>
 /// </example>
@@ -19,7 +19,7 @@ public interface IQueryFactory
     /// <exception cref="ArgumentNullException">Quando <paramref name="source"/> é nulo.</exception>
     /// <example>
     /// <code>
-    /// IQueryFactory queries = new QueryFactory(FluentQueryOptions.Default);
+    /// IQueryFactory queries = new QueryFactory(MemQueryOptions.Default);
     /// var vazios = queries.From(estoque).Where(i =&gt; i.Quantidade).EqualTo(0).ToList();   // B2
     /// </code>
     /// </example>

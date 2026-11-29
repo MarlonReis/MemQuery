@@ -30,7 +30,7 @@ internal sealed class MergeEngine<T, TSource, TKey>
         _sourceMatched = new bool[source.Count];
     }
 
-    public DmlResult<T> Execute(IReadOnlyList<T> target, FluentQueryOptions options)
+    public DmlResult<T> Execute(IReadOnlyList<T> target, MemQueryOptions options)
     {
         foreach (var row in target)
         {

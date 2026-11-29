@@ -28,9 +28,9 @@ namespace MemQuery;
 [DebuggerDisplay("{ToString(),nq}")]
 public sealed class DmlResult<T>
 {
-    private readonly FluentQueryOptions _options;
+    private readonly MemQueryOptions _options;
 
-    internal DmlResult(IReadOnlyList<T> rows, IReadOnlyList<T> inserted, IReadOnlyList<RowChange<T>> updated, IReadOnlyList<T> deleted, FluentQueryOptions options)
+    internal DmlResult(IReadOnlyList<T> rows, IReadOnlyList<T> inserted, IReadOnlyList<RowChange<T>> updated, IReadOnlyList<T> deleted, MemQueryOptions options)
     {
         Rows = rows;
         Inserted = inserted;

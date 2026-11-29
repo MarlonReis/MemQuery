@@ -20,7 +20,7 @@ public class ExtensibilityTests
     [Fact]
     public void TimeProvider_IsInjectedThroughOptions()
     {
-        var em2019 = new FluentQueryOptions { TimeProvider = new FixedClock(new DateTimeOffset(2019, 1, 1, 0, 0, 0, TimeSpan.Zero)) };
+        var em2019 = new MemQueryOptions { TimeProvider = new FixedClock(new DateTimeOffset(2019, 1, 1, 0, 0, 0, TimeSpan.Zero)) };
         var q = Dados.Funcionarios.AsQuery(em2019);
 
         Assert.Equal([1, 3], Ids(q.Where(f => f.Admissao).InThePast()));
@@ -30,7 +30,7 @@ public class ExtensibilityTests
     [Fact]
     public void Options_AreInheritedByDerivedQueries()
     {
-        var opcoes = new FluentQueryOptions();
+        var opcoes = new MemQueryOptions();
         var q = Dados.Funcionarios.AsQuery(opcoes);
 
         Assert.Same(opcoes, q.Select(f => f).Options);
@@ -38,12 +38,12 @@ public class ExtensibilityTests
         Assert.Same(opcoes, q.GroupBy(f => f.Idade).Select(g => g.Key).Options);
         Assert.Same(opcoes, q.Select(f => f.Telefones).Flatten().Options);
         Assert.Same(opcoes, new QueryFactory(opcoes).From(Dados.Vendas).Options);
-        Assert.Same(FluentQueryOptions.Default, Q.Options);
+        Assert.Same(MemQueryOptions.Default, Q.Options);
     }
 
     [Fact]
     public void RegexTimeout_MustBePositive()
-        => Assert.Throws<ArgumentOutOfRangeException>(() => new FluentQueryOptions { RegexTimeout = TimeSpan.Zero });
+        => Assert.Throws<ArgumentOutOfRangeException>(() => new MemQueryOptions { RegexTimeout = TimeSpan.Zero });
 
     [Fact]
     public void Cache_ReusesStructurallyEqualSelectors()

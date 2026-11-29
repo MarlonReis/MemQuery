@@ -97,7 +97,7 @@ public static class S10Extensibilidade
     {
         // begin-snippet: ext-compilador
         var cache = new CachingExpressionCompiler(NullSafeExpressionCompiler.Instance);       // decorator: cache sobre o null-safe
-        var opcoes = new FluentQueryOptions { ExpressionCompiler = cache };
+        var opcoes = new MemQueryOptions { ExpressionCompiler = cache };
         var itens = Eventos.S1200().Itens().ToList();
 
         for (var i = 0; i < 3; i++)
@@ -105,7 +105,7 @@ public static class S10Extensibilidade
             _ = itens.AsQuery(opcoes).Where(x => x.FatorRubr).GreaterThan(10m).Count();       // a mesma expressão 3 vezes
         }
 
-        var resultado = new { Consultas = 3, Compiladas = cache.Count, PadraoCompartilhado = FluentQueryOptions.Default.ExpressionCompiler == CachingExpressionCompiler.Shared };
+        var resultado = new { Consultas = 3, Compiladas = cache.Count, PadraoCompartilhado = MemQueryOptions.Default.ExpressionCompiler == CachingExpressionCompiler.Shared };
         // end-snippet
         return resultado;
     }

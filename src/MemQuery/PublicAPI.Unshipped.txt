@@ -50,7 +50,7 @@ MemQuery.Condition<T, TProp>.LessThanOrEqualTo(TProp value) -> MemQuery.Query<T>
 MemQuery.Condition<T, TProp>.Not() -> MemQuery.Condition<T, TProp>!
 MemQuery.Condition<T, TProp>.NotEqualTo(TProp value) -> MemQuery.Query<T>!
 MemQuery.Condition<T, TProp>.NotEqualToColumn(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! other) -> MemQuery.Query<T>!
-MemQuery.Condition<T, TProp>.Options.get -> MemQuery.FluentQueryOptions!
+MemQuery.Condition<T, TProp>.Options.get -> MemQuery.MemQueryOptions!
 MemQuery.Condition<T, TProp>.Satisfies(MemQuery.IValueOperator<TProp>! op) -> MemQuery.Query<T>!
 MemQuery.Condition<T, TProp>.Satisfies(System.Func<TProp, bool>! test) -> MemQuery.Query<T>!
 MemQuery.DateConditionExtensions
@@ -71,20 +71,20 @@ MemQuery.DuplicateKeyPolicy
 MemQuery.DuplicateKeyPolicy.KeepFirst = 1 -> MemQuery.DuplicateKeyPolicy
 MemQuery.DuplicateKeyPolicy.KeepLast = 2 -> MemQuery.DuplicateKeyPolicy
 MemQuery.DuplicateKeyPolicy.Throw = 0 -> MemQuery.DuplicateKeyPolicy
-MemQuery.FluentQueryException
-MemQuery.FluentQueryException.FluentQueryException() -> void
-MemQuery.FluentQueryException.FluentQueryException(string! message) -> void
-MemQuery.FluentQueryException.FluentQueryException(string! message, System.Exception! innerException) -> void
-MemQuery.FluentQueryOptions
-MemQuery.FluentQueryOptions.Collation.get -> System.StringComparer!
-MemQuery.FluentQueryOptions.Collation.init -> void
-MemQuery.FluentQueryOptions.ExpressionCompiler.get -> MemQuery.IExpressionCompiler!
-MemQuery.FluentQueryOptions.ExpressionCompiler.init -> void
-MemQuery.FluentQueryOptions.FluentQueryOptions() -> void
-MemQuery.FluentQueryOptions.RegexTimeout.get -> System.TimeSpan
-MemQuery.FluentQueryOptions.RegexTimeout.init -> void
-MemQuery.FluentQueryOptions.TimeProvider.get -> System.TimeProvider!
-MemQuery.FluentQueryOptions.TimeProvider.init -> void
+MemQuery.MemQueryException
+MemQuery.MemQueryException.MemQueryException() -> void
+MemQuery.MemQueryException.MemQueryException(string! message) -> void
+MemQuery.MemQueryException.MemQueryException(string! message, System.Exception! innerException) -> void
+MemQuery.MemQueryOptions
+MemQuery.MemQueryOptions.Collation.get -> System.StringComparer!
+MemQuery.MemQueryOptions.Collation.init -> void
+MemQuery.MemQueryOptions.ExpressionCompiler.get -> MemQuery.IExpressionCompiler!
+MemQuery.MemQueryOptions.ExpressionCompiler.init -> void
+MemQuery.MemQueryOptions.MemQueryOptions() -> void
+MemQuery.MemQueryOptions.RegexTimeout.get -> System.TimeSpan
+MemQuery.MemQueryOptions.RegexTimeout.init -> void
+MemQuery.MemQueryOptions.TimeProvider.get -> System.TimeProvider!
+MemQuery.MemQueryOptions.TimeProvider.init -> void
 MemQuery.FrameBound
 MemQuery.FrameBound.Equals(MemQuery.FrameBound other) -> bool
 MemQuery.FrameBound.FrameBound() -> void
@@ -148,7 +148,7 @@ MemQuery.IColumnAccessor<T, TProp>
 MemQuery.IColumnAccessor<T, TProp>.Get(T row) -> MemQuery.Maybe<TProp>
 MemQuery.IColumnAccessor<T, TProp>.Name.get -> string!
 MemQuery.ICondition<T, TProp>
-MemQuery.ICondition<T, TProp>.Options.get -> MemQuery.FluentQueryOptions!
+MemQuery.ICondition<T, TProp>.Options.get -> MemQuery.MemQueryOptions!
 MemQuery.ICondition<T, TProp>.Satisfies(MemQuery.IValueOperator<TProp>! op) -> MemQuery.Query<T>!
 MemQuery.ICondition<T, TProp>.Satisfies(System.Func<TProp, bool>! test) -> MemQuery.Query<T>!
 MemQuery.IExpressionCompiler
@@ -276,7 +276,7 @@ MemQuery.Query<T>.Merge<TSource, TKey>(System.Collections.Generic.IEnumerable<TS
 MemQuery.Query<T>.Min<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> MemQuery.Maybe<TProp>
 MemQuery.Query<T>.NaturalJoin<TOther, TResult>(System.Collections.Generic.IEnumerable<TOther>! other, System.Func<T, TOther, TResult>! result) -> MemQuery.Query<TResult>!
 MemQuery.Query<T>.OfType<TResult>() -> MemQuery.Query<TResult>!
-MemQuery.Query<T>.Options.get -> MemQuery.FluentQueryOptions!
+MemQuery.Query<T>.Options.get -> MemQuery.MemQueryOptions!
 MemQuery.Query<T>.Or<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> MemQuery.Condition<T, TProp>!
 MemQuery.Query<T>.OrderBy<TKey>(System.Linq.Expressions.Expression<System.Func<T, TKey>!>! column, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default, System.Collections.Generic.IComparer<TKey>? comparer = null) -> MemQuery.Query<T>!
 MemQuery.Query<T>.OrderByDescending<TKey>(System.Linq.Expressions.Expression<System.Func<T, TKey>!>! column, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default, System.Collections.Generic.IComparer<TKey>? comparer = null) -> MemQuery.Query<T>!
@@ -335,7 +335,7 @@ MemQuery.Query<T>.WithWindow<TOrder, TResult>(MemQuery.IWindowFunction<T, TResul
 MemQuery.QueryExtensions
 MemQuery.QueryFactory
 MemQuery.QueryFactory.From<T>(System.Collections.Generic.IEnumerable<T>! source) -> MemQuery.Query<T>!
-MemQuery.QueryFactory.QueryFactory(MemQuery.FluentQueryOptions! options) -> void
+MemQuery.QueryFactory.QueryFactory(MemQuery.MemQueryOptions! options) -> void
 MemQuery.QueryFlattenExtensions
 MemQuery.QueueMaterializationExtensions
 MemQuery.RecursionLimitExceededException
@@ -445,7 +445,7 @@ static MemQuery.DateConditionExtensions.InTheFuture<T>(this MemQuery.ICondition<
 static MemQuery.DateConditionExtensions.InThePast<T>(this MemQuery.ICondition<T, System.DateTime>! condition) -> MemQuery.Query<T>!
 static MemQuery.DateConditionExtensions.InYear<T>(this MemQuery.ICondition<T, System.DateTime>! condition, int year) -> MemQuery.Query<T>!
 static MemQuery.DateConditionExtensions.OnDate<T>(this MemQuery.ICondition<T, System.DateTime>! condition, System.DateTime date) -> MemQuery.Query<T>!
-static MemQuery.FluentQueryOptions.Default.get -> MemQuery.FluentQueryOptions!
+static MemQuery.MemQueryOptions.Default.get -> MemQuery.MemQueryOptions!
 static MemQuery.FrameBound.CurrentRow.get -> MemQuery.FrameBound
 static MemQuery.FrameBound.Following(double offset) -> MemQuery.FrameBound
 static MemQuery.FrameBound.operator !=(MemQuery.FrameBound left, MemQuery.FrameBound right) -> bool
@@ -564,16 +564,16 @@ static MemQuery.MultiMapMaterializationExtensions.ToMultiMap<T, TKey>(this MemQu
 static MemQuery.MultiMapMaterializationExtensions.ToMultiMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer) -> System.Collections.Generic.Dictionary<TKey, System.Collections.Generic.IReadOnlyList<T>!>!
 static MemQuery.NullSafeExpressionCompiler.Instance.get -> MemQuery.NullSafeExpressionCompiler!
 static MemQuery.Query.Coalesce<T, TProp>(T item, params System.Linq.Expressions.Expression<System.Func<T, TProp>!>![]! columns) -> MemQuery.Maybe<TProp>
-static MemQuery.Query.Condition<T>(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build, MemQuery.FluentQueryOptions? options = null) -> System.Func<T, MemQuery.SqlBool>!
-static MemQuery.Query.From<T>(System.Collections.Generic.IEnumerable<T>! source, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
-static MemQuery.Query.FromItem<T>(T item, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.Query.Condition<T>(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build, MemQuery.MemQueryOptions? options = null) -> System.Func<T, MemQuery.SqlBool>!
+static MemQuery.Query.From<T>(System.Collections.Generic.IEnumerable<T>! source, MemQuery.MemQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.Query.FromItem<T>(T item, MemQuery.MemQueryOptions? options = null) -> MemQuery.Query<T>!
 static MemQuery.Query.GenerateSeries(System.DateTime start, System.DateTime stop, System.TimeSpan step) -> MemQuery.Query<System.DateTime>!
 static MemQuery.Query.GenerateSeries<TNumber>(TNumber start, TNumber stop) -> MemQuery.Query<TNumber>!
 static MemQuery.Query.GenerateSeries<TNumber>(TNumber start, TNumber stop, TNumber step) -> MemQuery.Query<TNumber>!
-static MemQuery.Query.Predicate<T>(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build, MemQuery.FluentQueryOptions? options = null) -> System.Func<T, bool>!
-static MemQuery.Query.WithRecursive<T>(System.Collections.Generic.IEnumerable<T>! anchor, System.Func<MemQuery.Query<T>!, System.Collections.Generic.IEnumerable<T>!>! step, int maxRecursion = 1000, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
-static MemQuery.Query.WithRecursiveDistinct<T>(System.Collections.Generic.IEnumerable<T>! anchor, System.Func<MemQuery.Query<T>!, System.Collections.Generic.IEnumerable<T>!>! step, System.Collections.Generic.IEqualityComparer<T>? comparer = null, int maxRecursion = 1000, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
-static MemQuery.QueryExtensions.AsQuery<T>(this System.Collections.Generic.IEnumerable<T>! source, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.Query.Predicate<T>(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build, MemQuery.MemQueryOptions? options = null) -> System.Func<T, bool>!
+static MemQuery.Query.WithRecursive<T>(System.Collections.Generic.IEnumerable<T>! anchor, System.Func<MemQuery.Query<T>!, System.Collections.Generic.IEnumerable<T>!>! step, int maxRecursion = 1000, MemQuery.MemQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.Query.WithRecursiveDistinct<T>(System.Collections.Generic.IEnumerable<T>! anchor, System.Func<MemQuery.Query<T>!, System.Collections.Generic.IEnumerable<T>!>! step, System.Collections.Generic.IEqualityComparer<T>? comparer = null, int maxRecursion = 1000, MemQuery.MemQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.QueryExtensions.AsQuery<T>(this System.Collections.Generic.IEnumerable<T>! source, MemQuery.MemQueryOptions? options = null) -> MemQuery.Query<T>!
 static MemQuery.QueryFlattenExtensions.Flatten<T>(this System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<T>?>! source) -> MemQuery.Query<T>!
 static MemQuery.QueueMaterializationExtensions.ToConcurrentBag<T>(this MemQuery.Query<T>! query) -> System.Collections.Concurrent.ConcurrentBag<T>!
 static MemQuery.QueueMaterializationExtensions.ToConcurrentQueue<T>(this MemQuery.Query<T>! query) -> System.Collections.Concurrent.ConcurrentQueue<T>!
@@ -638,4 +638,4 @@ static MemQuery.WindowFunctions.PercentRank<T>() -> MemQuery.IWindowFunction<T, 
 static MemQuery.WindowFunctions.Rank<T>() -> MemQuery.IWindowFunction<T, int>!
 static MemQuery.WindowFunctions.RowNumber<T>() -> MemQuery.IWindowFunction<T, int>!
 static MemQuery.WindowFunctions.RunningTotal<T, TNumber>(System.Func<T, TNumber>! value) -> MemQuery.IWindowFunction<T, TNumber>!
-virtual MemQuery.FluentQueryException.SqlState.get -> string?
+virtual MemQuery.MemQueryException.SqlState.get -> string?

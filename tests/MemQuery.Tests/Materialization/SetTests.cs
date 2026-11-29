@@ -49,7 +49,7 @@ public class SetTests
     [MemberData(nameof(Metodos))]
     public void EverySet_WithoutAComparer_UsesTheCollationOfTheQuery(string metodo)
     {
-        var semCaixa = Query.From(Nomes, new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase });
+        var semCaixa = Query.From(Nomes, new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase });
 
         Assert.Equal(3, Materialize(metodo, semCaixa).Count);
     }

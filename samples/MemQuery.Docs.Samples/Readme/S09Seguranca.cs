@@ -17,7 +17,7 @@ public static class S09Seguranca
     public static object Regex()
     {
         // begin-snippet: seguranca-regex
-        var opcoes = new FluentQueryOptions { RegexTimeout = TimeSpan.FromMilliseconds(100) };   // padrão: 1 s
+        var opcoes = new MemQueryOptions { RegexTimeout = TimeSpan.FromMilliseconds(100) };   // padrão: 1 s
         var rubricas = Eventos.S1010().Rubricas().AsQuery(opcoes);
 
         var resultado = new

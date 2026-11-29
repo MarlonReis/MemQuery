@@ -139,7 +139,7 @@ public static class S05bWhere
     public static object Datas()
     {
         // begin-snippet: where-datas
-        var opcoes = new FluentQueryOptions { TimeProvider = new RelogioDaFolha() };       // "agora" = 03/11/2026
+        var opcoes = new MemQueryOptions { TimeProvider = new RelogioDaFolha() };       // "agora" = 03/11/2026
         var pagamentos = Eventos.S1210().Pagamentos().AsQuery(opcoes);
 
         var resultado = new

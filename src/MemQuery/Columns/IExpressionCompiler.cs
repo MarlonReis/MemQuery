@@ -9,12 +9,12 @@ namespace MemQuery;
 /// <remarks>
 /// É a abstração por trás de todo acesso a coluna (princípio da inversão de dependência):
 /// a implementação padrão, <see cref="CachingExpressionCompiler"/>, guarda as funções compiladas
-/// por igualdade estrutural da árvore. Substitua-a em <see cref="FluentQueryOptions.ExpressionCompiler"/>
+/// por igualdade estrutural da árvore. Substitua-a em <see cref="MemQueryOptions.ExpressionCompiler"/>
 /// para, por exemplo, usar um interpretador em ambientes AOT.
 /// </remarks>
 /// <example>
 /// <code>
-/// var opcoes = new FluentQueryOptions { ExpressionCompiler = new CachingExpressionCompiler(NullSafeExpressionCompiler.Instance) };
+/// var opcoes = new MemQueryOptions { ExpressionCompiler = new CachingExpressionCompiler(NullSafeExpressionCompiler.Instance) };
 /// var consulta = Query.From(funcionarios, opcoes).Where(f =&gt; f.Departamento!.Nome).EqualTo("TI");
 /// </code>
 /// </example>

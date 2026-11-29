@@ -177,7 +177,7 @@ public static class S08Erros
         return resultado;
     }
 
-    /// <summary>A hierarquia real: quatro exceções derivam de FluentQueryException e três de exceções da BCL.</summary>
+    /// <summary>A hierarquia real: quatro exceções derivam de MemQueryException e três de exceções da BCL.</summary>
     /// <returns>A hierarquia de cada exceção.</returns>
     [Exemplo("erro-hierarquia")]
     public static object Hierarquia()
@@ -194,7 +194,7 @@ public static class S08Erros
         {
             Excecao = t.Name,
             Base = t.BaseType!.Name,
-            DeFluentQuery = typeof(FluentQueryException).IsAssignableFrom(t),
+            DeMemQuery = typeof(MemQueryException).IsAssignableFrom(t),
             Pacote = t.Assembly.GetName().Name,
         });
         // end-snippet

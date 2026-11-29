@@ -30,9 +30,9 @@ public sealed class GroupedQuery<TKey, T> : IEnumerable<IGrouping<TKey, T>>
     private readonly IReadOnlyList<Comparison<IGrouping<TKey, T>>> _orderings;
     private readonly int _skip;
     private readonly int? _take;
-    private readonly FluentQueryOptions _options;
+    private readonly MemQueryOptions _options;
 
-    internal GroupedQuery(IEnumerable<IGrouping<TKey, T>> groups, FluentQueryOptions options)
+    internal GroupedQuery(IEnumerable<IGrouping<TKey, T>> groups, MemQueryOptions options)
         : this(groups, [], 0, null, options)
     {
     }
@@ -42,7 +42,7 @@ public sealed class GroupedQuery<TKey, T> : IEnumerable<IGrouping<TKey, T>>
         IReadOnlyList<Comparison<IGrouping<TKey, T>>> orderings,
         int skip,
         int? take,
-        FluentQueryOptions options)
+        MemQueryOptions options)
     {
         _options = options;
         _groups = groups;

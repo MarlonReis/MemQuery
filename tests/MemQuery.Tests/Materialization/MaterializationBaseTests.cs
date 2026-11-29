@@ -54,7 +54,7 @@ public class MaterializationBaseTests
         _ = Query.From(["a"]).To(espiao);
         Assert.Same(StringComparer.Ordinal, espiao.Context.Collation);
 
-        _ = Query.From(["a"], new FluentQueryOptions { Collation = StringComparer.InvariantCultureIgnoreCase }).Select(s => s).To(espiao);
+        _ = Query.From(["a"], new MemQueryOptions { Collation = StringComparer.InvariantCultureIgnoreCase }).Select(s => s).To(espiao);
         Assert.Same(StringComparer.InvariantCultureIgnoreCase, espiao.Context.Collation);
     }
 
@@ -64,7 +64,7 @@ public class MaterializationBaseTests
 
     [Fact]
     public void Collation_RejectsNull()
-        => Assert.Throws<ArgumentNullException>(() => new FluentQueryOptions { Collation = null! });
+        => Assert.Throws<ArgumentNullException>(() => new MemQueryOptions { Collation = null! });
 
     [Fact]
     public void Context_UsesTheGivenComparer_ThenTheCollationForText_ThenTheDefault()
@@ -93,7 +93,7 @@ public class MaterializationBaseTests
         Assert.Equal(4, erro.RowNumber);
         Assert.Contains("'TI'", erro.Message, StringComparison.Ordinal);
         Assert.Contains("KeepFirst", erro.Message, StringComparison.Ordinal);
-        Assert.IsAssignableFrom<FluentQueryException>(erro);
+        Assert.IsAssignableFrom<MemQueryException>(erro);
 
         Assert.Null(new DuplicateKeyException().KeyText);
         Assert.Null(new DuplicateKeyException("m").RowNumber);

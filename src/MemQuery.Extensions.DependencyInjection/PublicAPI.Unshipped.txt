@@ -1,5 +1,5 @@
 #nullable enable
-MemQuery.FluentQueryServiceCollectionExtensions
-static MemQuery.FluentQueryServiceCollectionExtensions.AddFluentQuery(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static MemQuery.FluentQueryServiceCollectionExtensions.AddFluentQuery(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, MemQuery.FluentQueryOptions! options) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static MemQuery.FluentQueryServiceCollectionExtensions.AddFluentQuery(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, MemQuery.FluentQueryOptions!>! optionsFactory) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+MemQuery.MemQueryServiceCollectionExtensions
+static MemQuery.MemQueryServiceCollectionExtensions.AddMemQuery(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static MemQuery.MemQueryServiceCollectionExtensions.AddMemQuery(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, MemQuery.MemQueryOptions! options) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static MemQuery.MemQueryServiceCollectionExtensions.AddMemQuery(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, MemQuery.MemQueryOptions!>! optionsFactory) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

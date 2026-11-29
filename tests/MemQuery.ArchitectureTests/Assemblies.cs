@@ -8,7 +8,7 @@ internal static class Assemblies
 {
     public static readonly Assembly Core = typeof(Query).Assembly;
     public static readonly Assembly Xml = typeof(MemQuery.Xml.XmlQuery).Assembly;
-    public static readonly Assembly DependencyInjection = typeof(FluentQueryServiceCollectionExtensions).Assembly;
+    public static readonly Assembly DependencyInjection = typeof(MemQueryServiceCollectionExtensions).Assembly;
     public static readonly Assembly InPlace = typeof(MemQuery.InPlace.InPlaceExtensions).Assembly;
     public static readonly Assembly Json = typeof(MemQuery.Json.JsonDeserializationException).Assembly;
     public static readonly Assembly Csv = typeof(MemQuery.Csv.CsvFormatException).Assembly;

@@ -33,12 +33,12 @@ var conferencia = new Consultas { N = 10_000 };
 conferencia.Setup();
 var pares = new (string Nome, int Base, int MemQuery)[]
 {
-    ("Where", conferencia.WhereLinq(), conferencia.WhereFluentQuery()),
-    ("AndOr", conferencia.AndOrLinq(), conferencia.AndOrFluentQuery()),
-    ("OrderByTake", conferencia.OrderByTakeLinq(), conferencia.OrderByTakeFluentQuery()),
-    ("Join", conferencia.JoinLinq(), conferencia.JoinFluentQuery()),
-    ("GroupBy", conferencia.GroupByLinq(), conferencia.GroupByFluentQuery()),
-    ("RowNumber", conferencia.RowNumberLinq(), conferencia.RowNumberFluentQuery()),
+    ("Where", conferencia.WhereLinq(), conferencia.WhereMemQuery()),
+    ("AndOr", conferencia.AndOrLinq(), conferencia.AndOrMemQuery()),
+    ("OrderByTake", conferencia.OrderByTakeLinq(), conferencia.OrderByTakeMemQuery()),
+    ("Join", conferencia.JoinLinq(), conferencia.JoinMemQuery()),
+    ("GroupBy", conferencia.GroupByLinq(), conferencia.GroupByMemQuery()),
+    ("RowNumber", conferencia.RowNumberLinq(), conferencia.RowNumberMemQuery()),
 };
 var formatos = new Formatos { N = 10_000 };
 formatos.Setup();

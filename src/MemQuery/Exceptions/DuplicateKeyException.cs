@@ -16,13 +16,13 @@ namespace MemQuery;
 /// {
 ///     throw new DuplicateKeyException("A chave 'TI' aparece em mais de uma linha.");
 /// }
-/// catch (FluentQueryException e) when (e.SqlState == "23505")
+/// catch (MemQueryException e) when (e.SqlState == "23505")
 /// {
 ///     // chave repetida: use DuplicateKeyPolicy.KeepFirst ou KeepLast se for esperado
 /// }
 /// </code>
 /// </example>
-public sealed class DuplicateKeyException : FluentQueryException
+public sealed class DuplicateKeyException : MemQueryException
 {
     /// <summary>Código SQLSTATE do erro: <c>23505</c>.</summary>
     public const string Code = "23505";

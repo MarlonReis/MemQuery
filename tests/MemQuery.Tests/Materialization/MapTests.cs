@@ -80,7 +80,7 @@ public class MapTests
     [MemberData(nameof(Nomes))]
     public void TextKeys_UseTheCollation_UnlessAComparerIsGiven(string mapa)
     {
-        var semCaixa = Query.From<Item>([new("TI", 1), new("ti", 2)], new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase });
+        var semCaixa = Query.From<Item>([new("TI", 1), new("ti", 2)], new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase });
 
         Assert.Throws<DuplicateKeyException>(() => Maps[mapa](semCaixa, null, DuplicateKeyPolicy.Throw));
         Assert.Equal(2, Maps[mapa](semCaixa, StringComparer.Ordinal, DuplicateKeyPolicy.Throw).Count);
@@ -179,7 +179,7 @@ public class MapTests
     [Fact]
     public void ConcurrentMap_PreallocatesAndUsesTheComparer()
     {
-        var mapa = Query.From<Item>([new("A", 1)], new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase }).ToConcurrentMap(i => i.Chave!);
+        var mapa = Query.From<Item>([new("A", 1)], new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase }).ToConcurrentMap(i => i.Chave!);
 
         Assert.True(mapa.ContainsKey("a"));
     }

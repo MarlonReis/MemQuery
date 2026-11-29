@@ -9,11 +9,11 @@ dependência os testes garantem e onde cada decisão está registrada. O funcion
 ```text
                         ┌──────────────────────────────┐
                         │ MemQuery (núcleo, só BCL) │  Query<T>, predicados, agregações, janelas, DML,
-                        │ + MemQuery.Analyzers      │  FluentQueryException, analisadores FQ0001–FQ0004
+                        │ + MemQuery.Analyzers      │  MemQueryException, analisadores FQ0001–FQ0004
                         └──────────────▲───────────────┘
         ┌──────────────┬───────────────┼───────────────┬──────────────────┬──────────────────────────┐
 MemQuery.InPlace  MemQuery.Xml  MemQuery.Json  MemQuery.Csv  MemQuery.Extensions.DependencyInjection
- DML na própria lista  XmlQuery        JsonQuery         CsvQuery, ToCsv   AddFluentQuery()
+ DML na própria lista  XmlQuery        JsonQuery         CsvQuery, ToCsv   AddMemQuery()
                         (System.Xml)   (System.Text.Json) (só BCL)         (DI Abstractions)
 ```
 

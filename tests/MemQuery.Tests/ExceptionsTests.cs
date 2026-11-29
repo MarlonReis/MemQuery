@@ -6,7 +6,7 @@ namespace MemQuery.Tests;
 
 public class ExceptionsTests
 {
-    private sealed class ErroDeTeste : FluentQueryException
+    private sealed class ErroDeTeste : MemQueryException
     {
         public ErroDeTeste() { }
 
@@ -16,7 +16,7 @@ public class ExceptionsTests
     }
 
     [Fact]
-    public void FluentQueryException_HasNoSqlStateByDefault_AndKeepsMessageAndCause()
+    public void MemQueryException_HasNoSqlStateByDefault_AndKeepsMessageAndCause()
     {
         var causa = new ArgumentException("causa");
 
@@ -27,12 +27,12 @@ public class ExceptionsTests
     }
 
     [Fact]
-    public void CoreExceptions_AreNotFluentQueryExceptions_ToKeepTheirBclBaseTypes()
+    public void CoreExceptions_AreNotMemQueryExceptions_ToKeepTheirBclBaseTypes()
     {
-        // ADR 0013: as três exceções do núcleo continuam derivando da BCL; FluentQueryException é para os pacotes de entrada.
-        Assert.False(typeof(FluentQueryException).IsAssignableFrom(typeof(CardinalityViolationException)));
-        Assert.False(typeof(FluentQueryException).IsAssignableFrom(typeof(RecursionLimitExceededException)));
-        Assert.False(typeof(FluentQueryException).IsAssignableFrom(typeof(InvalidPatternException)));
+        // ADR 0013: as três exceções do núcleo continuam derivando da BCL; MemQueryException é para os pacotes de entrada.
+        Assert.False(typeof(MemQueryException).IsAssignableFrom(typeof(CardinalityViolationException)));
+        Assert.False(typeof(MemQueryException).IsAssignableFrom(typeof(RecursionLimitExceededException)));
+        Assert.False(typeof(MemQueryException).IsAssignableFrom(typeof(InvalidPatternException)));
     }
 
     [Fact]

@@ -15,13 +15,13 @@ namespace MemQuery;
 /// {
 ///     throw new NullKeyException("A linha 3 tem chave NULL.");
 /// }
-/// catch (FluentQueryException e) when (e.SqlState == "23502")
+/// catch (MemQueryException e) when (e.SqlState == "23502")
 /// {
 ///     // filtre as chaves nulas antes de materializar
 /// }
 /// </code>
 /// </example>
-public sealed class NullKeyException : FluentQueryException
+public sealed class NullKeyException : MemQueryException
 {
     /// <summary>Código SQLSTATE do erro: <c>23502</c>.</summary>
     public const string Code = "23502";

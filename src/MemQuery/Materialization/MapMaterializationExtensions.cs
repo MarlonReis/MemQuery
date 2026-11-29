@@ -18,7 +18,7 @@ namespace MemQuery;
 /// antes com <c>.Where(chave).IsNotNull()</c>; para agrupá-las, use <c>ToLookup</c> (ADR 0019, D4).</item>
 /// <item>Chave repetida segue <see cref="DuplicateKeyPolicy"/>: por padrão lança <see cref="DuplicateKeyException"/>
 /// (SQLSTATE 23505), com a chave em texto seguro e a posição da linha (D3).</item>
-/// <item>Sem comparador informado, chaves de texto usam o COLLATE da consulta (<see cref="FluentQueryOptions.Collation"/>).</item>
+/// <item>Sem comparador informado, chaves de texto usam o COLLATE da consulta (<see cref="MemQueryOptions.Collation"/>).</item>
 /// <item>Só <c>ToSortedMap</c>, <c>ToSortedList</c> (pela chave) e <c>ToOrderedMap</c> (pela consulta, net9+) têm ordem garantida.</item>
 /// </list>
 /// </remarks>

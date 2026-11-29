@@ -25,7 +25,7 @@ namespace MemQuery.Json;
 /// }
 /// </code>
 /// </example>
-public sealed class JsonDeserializationException : FluentQueryException
+public sealed class JsonDeserializationException : MemQueryException
 {
     /// <summary>Código SQLSTATE do erro: <c>22032</c> (<i>invalid JSON text</i>, SQL:2016).</summary>
     public const string Code = "22032";

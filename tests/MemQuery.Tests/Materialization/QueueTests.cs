@@ -98,7 +98,7 @@ public class QueueTests
     [Fact]
     public void PriorityQueue_UsesTheCollationForTextPriorities()
     {
-        var fila = Query.From(["b", "B", "a"], new FluentQueryOptions { Collation = StringComparer.Ordinal }).ToPriorityQueue(s => s);
+        var fila = Query.From(["b", "B", "a"], new MemQueryOptions { Collation = StringComparer.Ordinal }).ToPriorityQueue(s => s);
 
         Assert.Equal("B", fila.Dequeue());
         Assert.Throws<ArgumentNullException>(() => Query.From([1]).ToPriorityQueue<int, int>(null!));

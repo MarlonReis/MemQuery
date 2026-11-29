@@ -117,14 +117,14 @@ public static class S04Conceitos
         return resultado;
     }
 
-    /// <summary><see cref="FluentQueryOptions"/>: COLLATE de texto para toda a consulta.</summary>
+    /// <summary><see cref="MemQueryOptions"/>: COLLATE de texto para toda a consulta.</summary>
     /// <returns>A mesma busca com a collation padrão e sem diferenciar maiúsculas.</returns>
     [Exemplo("conceito-opcoes")]
     public static object Opcoes()
     {
         // begin-snippet: conceito-opcoes
         var rubricas = Eventos.S1010().Rubricas().ToList();
-        var semCaixa = new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase };
+        var semCaixa = new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase };
 
         var padrao = rubricas.AsQuery().ToMap(r => r.CodRubr);           // COLLATE ordinal (padrão)
         var comCollation = rubricas.AsQuery(semCaixa).ToMap(r => r.CodRubr);  // as chaves herdam a Collation

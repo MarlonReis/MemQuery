@@ -23,9 +23,9 @@ internal sealed record QueryState<T>(
     IReadOnlyList<IOrderingSpecification<T>> Orderings,
     int Skip,
     int? Take,
-    FluentQueryOptions Options)
+    MemQueryOptions Options)
 {
-    public static QueryState<T> From(IEnumerable<T> source, string description, FluentQueryOptions options)
+    public static QueryState<T> From(IEnumerable<T> source, string description, MemQueryOptions options)
         => new(source, description, null, [], 0, null, options);
 
     public bool HasPaging => Skip > 0 || Take is not null;

@@ -7,9 +7,9 @@ namespace MemQuery.Csv.Tests;
 public class CsvFormatExceptionTests
 {
     [Fact]
-    public void DerivesFromFluentQueryException_WithSqlState22P04()
+    public void DerivesFromMemQueryException_WithSqlState22P04()
     {
-        FluentQueryException e = new CsvFormatException();
+        MemQueryException e = new CsvFormatException();
 
         Assert.Equal("22P04", e.SqlState);
         Assert.Equal(CsvFormatException.Code, e.SqlState);

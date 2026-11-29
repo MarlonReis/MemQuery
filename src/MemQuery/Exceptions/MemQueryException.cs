@@ -24,16 +24,16 @@ namespace MemQuery;
 /// {
 ///     throw new CsvFormatException("Aspas sem fechamento na linha 3.");
 /// }
-/// catch (FluentQueryException e)
+/// catch (MemQueryException e)
 /// {
 ///     var codigo = e.SqlState;   // "22P04" para CSV mal formado, "22032" para JSON inválido
 /// }
 /// </code>
 /// </example>
-public abstract class FluentQueryException : Exception
+public abstract class MemQueryException : Exception
 {
     /// <summary>Cria a exceção com a mensagem padrão.</summary>
-    protected FluentQueryException()
+    protected MemQueryException()
         : base("Erro de dados no MemQuery.")
     {
     }
@@ -42,7 +42,7 @@ public abstract class FluentQueryException : Exception
     /// <param name="message">Descrição do erro, sem o valor lido.</param>
     /// <example>
     /// <code>
-    /// public sealed class ErroDeLeitura : FluentQueryException
+    /// public sealed class ErroDeLeitura : MemQueryException
     /// {
     ///     public ErroDeLeitura(string mensagem) : base(mensagem) { }
     ///
@@ -50,7 +50,7 @@ public abstract class FluentQueryException : Exception
     /// }
     /// </code>
     /// </example>
-    protected FluentQueryException(string message)
+    protected MemQueryException(string message)
         : base(message)
     {
     }
@@ -60,13 +60,13 @@ public abstract class FluentQueryException : Exception
     /// <param name="innerException">Exceção que causou esta.</param>
     /// <example>
     /// <code>
-    /// public sealed class ErroDeConversao : FluentQueryException
+    /// public sealed class ErroDeConversao : MemQueryException
     /// {
     ///     public ErroDeConversao(string mensagem, Exception causa) : base(mensagem, causa) { }
     /// }
     /// </code>
     /// </example>
-    protected FluentQueryException(string message, Exception innerException)
+    protected MemQueryException(string message, Exception innerException)
         : base(message, innerException)
     {
     }

@@ -32,14 +32,14 @@ public static partial class Query
     /// <param name="anchor">Parte não recursiva.</param>
     /// <param name="step">Parte recursiva: recebe as linhas da iteração anterior (a "tabela de trabalho").</param>
     /// <param name="maxRecursion">Máximo de iterações do passo; padrão <see cref="DefaultMaxRecursion"/>.</param>
-    /// <param name="options">Opções das consultas criadas; padrão: <see cref="FluentQueryOptions.Default"/>.</param>
+    /// <param name="options">Opções das consultas criadas; padrão: <see cref="MemQueryOptions.Default"/>.</param>
     /// <returns>A consulta recursiva.</returns>
     /// <exception cref="ArgumentNullException">Quando <paramref name="anchor"/> ou <paramref name="step"/> é nulo.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Quando <paramref name="maxRecursion"/> é negativo.</exception>
     /// <exception cref="RecursionLimitExceededException">Na execução, quando o limite de iterações é ultrapassado.</exception>
     [Pure]
     public static Query<T> WithRecursive<T>(
-        IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, int maxRecursion = DefaultMaxRecursion, FluentQueryOptions? options = null)
+        IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, int maxRecursion = DefaultMaxRecursion, MemQueryOptions? options = null)
         => Recursive(anchor, step, maxRecursion, options, comparer: null, distinct: false);
 
     /// <summary>
@@ -67,22 +67,22 @@ public static partial class Query
     [Pure]
     public static Query<T> WithRecursiveDistinct<T>(
         IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, IEqualityComparer<T>? comparer = null,
-        int maxRecursion = DefaultMaxRecursion, FluentQueryOptions? options = null)
+        int maxRecursion = DefaultMaxRecursion, MemQueryOptions? options = null)
         => Recursive(anchor, step, maxRecursion, options, comparer ?? Comparers<T>.Equality, distinct: true);
 
     private static Query<T> Recursive<T>(
-        IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, int maxRecursion, FluentQueryOptions? options,
+        IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, int maxRecursion, MemQueryOptions? options,
         IEqualityComparer<T>? comparer, bool distinct)
     {
         ArgumentNullException.ThrowIfNull(anchor);
         ArgumentNullException.ThrowIfNull(step);
         ArgumentOutOfRangeException.ThrowIfNegative(maxRecursion);
-        var opts = options ?? FluentQueryOptions.Default;
+        var opts = options ?? MemQueryOptions.Default;
         return new Query<T>(RecursiveRows(anchor, step, maxRecursion, opts, distinct ? comparer : null), opts, distinct ? "WITH RECURSIVE ... UNION" : "WITH RECURSIVE ... UNION ALL");
     }
 
     private static IEnumerable<T> RecursiveRows<T>(
-        IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, int maxRecursion, FluentQueryOptions options, IEqualityComparer<T>? distinct)
+        IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, int maxRecursion, MemQueryOptions options, IEqualityComparer<T>? distinct)
     {
         var seen = distinct is null ? null : new HashSet<T>(distinct);
         var work = new List<T>();

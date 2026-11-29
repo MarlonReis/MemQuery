@@ -136,7 +136,7 @@ var algumElegivel = funcionarios.Any(teste);
 ## Datas relativas testáveis
 
 ```csharp
-var opcoes = new FluentQueryOptions { TimeProvider = new RelogioFixo() };   // em produção: TimeProvider.System
+var opcoes = new MemQueryOptions { TimeProvider = new RelogioFixo() };   // em produção: TimeProvider.System
 var veteranos = Query.From(funcionarios, opcoes)
     .Where(f => f.Admissao).InThePast()
     .And(f => f.Admissao).LessThan(new DateTime(2019, 1, 1))

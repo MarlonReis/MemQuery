@@ -5,7 +5,7 @@ namespace MemQuery;
 
 /// <summary>
 /// O que a consulta sabe no momento da materialização: a contagem de linhas, quando conhecida sem enumerar, e o
-/// comparador de texto (<see cref="FluentQueryOptions.Collation"/>).
+/// comparador de texto (<see cref="MemQueryOptions.Collation"/>).
 /// </summary>
 /// <param name="CountHint">Número de linhas quando conhecido sem enumerar (resultado ordenado, janela, lista); senão <see langword="null"/>.</param>
 /// <param name="Collation">Comparador de texto da consulta (COLLATE).</param>

@@ -13,7 +13,7 @@ namespace MemQuery;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Sem comparador informado, texto usa o COLLATE da consulta (<see cref="FluentQueryOptions.Collation"/>, ordinal
+/// Sem comparador informado, texto usa o COLLATE da consulta (<see cref="MemQueryOptions.Collation"/>, ordinal
 /// por padrão) e os demais tipos, o comparador padrão. Um comparador informado sempre vence.
 /// </para>
 /// <para>

@@ -48,7 +48,7 @@ public sealed partial class Query<T> : IEnumerable<T>, IHasOptions
 {
     private readonly QueryState<T> _state;
 
-    internal Query(IEnumerable<T> source, FluentQueryOptions options, string? description = null)
+    internal Query(IEnumerable<T> source, MemQueryOptions options, string? description = null)
         : this(QueryState<T>.From(source, description ?? typeof(T).Name, options))
     {
     }
@@ -56,7 +56,7 @@ public sealed partial class Query<T> : IEnumerable<T>, IHasOptions
     private Query(QueryState<T> state) => _state = state;
 
     /// <summary>Opções com que a consulta foi criada (herdadas pelas consultas derivadas).</summary>
-    public FluentQueryOptions Options => _state.Options;
+    public MemQueryOptions Options => _state.Options;
 
     // ------------------------------- WHERE -------------------------------
 

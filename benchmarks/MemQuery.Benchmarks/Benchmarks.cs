@@ -36,7 +36,7 @@ public class Consultas
     /// <summary>WHERE salario &gt; 10000 no MemQuery.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("Where")]
-    public int WhereFluentQuery() => _linhas.AsQuery().Where(l => l.Salario).GreaterThan(10000m).Count();
+    public int WhereMemQuery() => _linhas.AsQuery().Where(l => l.Salario).GreaterThan(10000m).Count();
 
     /// <summary>WHERE com AND/OR em LINQ.</summary>
     /// <returns>Quantidade.</returns>
@@ -46,7 +46,7 @@ public class Consultas
     /// <summary>WHERE com AND/OR no MemQuery.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("AndOr")]
-    public int AndOrFluentQuery() => _linhas.AsQuery()
+    public int AndOrMemQuery() => _linhas.AsQuery()
         .Where(l => l.Departamento).EqualTo(3).And(l => l.Salario).GreaterThan(5000m)
         .Or(l => l.Nome).EqualTo("Nome7")
         .Count();
@@ -59,7 +59,7 @@ public class Consultas
     /// <summary>ORDER BY + FETCH FIRST no MemQuery.</summary>
     /// <returns>Soma dos ids.</returns>
     [Benchmark, BenchmarkCategory("OrderByTake")]
-    public int OrderByTakeFluentQuery() => _linhas.AsQuery().OrderByDescending(l => l.Salario, NullOrdering.Last).Take(100).Sum(l => l.Id) ?? 0;
+    public int OrderByTakeMemQuery() => _linhas.AsQuery().OrderByDescending(l => l.Salario, NullOrdering.Last).Take(100).Sum(l => l.Id) ?? 0;
 
     /// <summary>JOIN em LINQ.</summary>
     /// <returns>Quantidade.</returns>
@@ -69,7 +69,7 @@ public class Consultas
     /// <summary>JOIN no MemQuery.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("Join")]
-    public int JoinFluentQuery() => _linhas.AsQuery().InnerJoin(_departamentos, l => l.Departamento, d => d.Id, (l, d) => d.Nome).Count();
+    public int JoinMemQuery() => _linhas.AsQuery().InnerJoin(_departamentos, l => l.Departamento, d => d.Id, (l, d) => d.Nome).Count();
 
     /// <summary>GROUP BY + SUM em LINQ.</summary>
     /// <returns>Número de grupos.</returns>
@@ -79,7 +79,7 @@ public class Consultas
     /// <summary>GROUP BY + SUM no MemQuery.</summary>
     /// <returns>Número de grupos.</returns>
     [Benchmark, BenchmarkCategory("GroupBy")]
-    public int GroupByFluentQuery() => _linhas.AsQuery().GroupBy(l => l.Departamento).Select(g => g.Sum(l => l.Salario)).Count();
+    public int GroupByMemQuery() => _linhas.AsQuery().GroupBy(l => l.Departamento).Select(g => g.Sum(l => l.Salario)).Count();
 
     /// <summary>ROW_NUMBER por departamento em LINQ.</summary>
     /// <returns>Soma das posições.</returns>
@@ -92,7 +92,7 @@ public class Consultas
     /// <summary>ROW_NUMBER por departamento no MemQuery.</summary>
     /// <returns>Soma das posições.</returns>
     [Benchmark, BenchmarkCategory("RowNumber")]
-    public int RowNumberFluentQuery() => _linhas.AsQuery()
+    public int RowNumberMemQuery() => _linhas.AsQuery()
         .WithRowNumber(l => l.Id, partitionBy: l => l.Departamento)
         .Sum(r => r.RowNumber) ?? 0;
 }

@@ -10,7 +10,7 @@ namespace MemQuery;
 /// <remarks>Útil como base para decoradores (como <see cref="CachingExpressionCompiler"/>) e em testes.</remarks>
 /// <example>
 /// <code>
-/// var semCache = new FluentQueryOptions { ExpressionCompiler = NullSafeExpressionCompiler.Instance };
+/// var semCache = new MemQueryOptions { ExpressionCompiler = NullSafeExpressionCompiler.Instance };
 /// var consulta = Query.From(funcionarios, semCache).Where(f =&gt; f.Departamento!.Nome).IsNull();
 /// </code>
 /// </example>

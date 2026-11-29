@@ -3,7 +3,7 @@
 Registra o [FluentQuery.Core](https://www.nuget.org/packages/FluentQuery.Core) na injeção de dependência do .NET.
 
 ```cs
-services.AddFluentQuery(new FluentQueryOptions { RegexTimeout = TimeSpan.FromMilliseconds(200) });
+services.AddMemQuery(new MemQueryOptions { RegexTimeout = TimeSpan.FromMilliseconds(200) });
 
 public sealed class Relatorio(IQueryFactory queries)
 {

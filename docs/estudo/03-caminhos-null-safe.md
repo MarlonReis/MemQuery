@@ -21,7 +21,7 @@ em junções externas e no XML, onde "elemento ausente" e "elemento vazio" são 
 
 ```csharp
 var semDepto = funcionarios.Single(f => f.Nome == "Carla");
-var acessor = FluentQueryOptions.Default.ExpressionCompiler.CompileColumn((Funcionario f) => f.Departamento!.Nome);
+var acessor = MemQueryOptions.Default.ExpressionCompiler.CompileColumn((Funcionario f) => f.Departamento!.Nome);
 var nome = acessor(semDepto);   // IsMissing: Departamento é nulo, nenhuma exceção
 ```
 

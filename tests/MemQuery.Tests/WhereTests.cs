@@ -185,7 +185,7 @@ public class WhereTests
     /// <summary>Implementação de terceiros de <see cref="ICondition{T, TProp}"/>, sem o teste booleano interno.</summary>
     private sealed class CondicaoExterna(ICondition<bool?, bool?> inner) : ICondition<bool?, bool?>
     {
-        public FluentQueryOptions Options => inner.Options;
+        public MemQueryOptions Options => inner.Options;
 
         public Query<bool?> Satisfies(IValueOperator<bool?> op) => inner.Satisfies(op);
 

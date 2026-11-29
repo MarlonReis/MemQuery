@@ -21,7 +21,7 @@ namespace MemQuery;
 public interface ICondition<T, out TProp>
 {
     /// <summary>Opções da consulta (relógio, timeout de Regex...), para operadores que dependem delas.</summary>
-    FluentQueryOptions Options { get; }
+    MemQueryOptions Options { get; }
 
     /// <summary>Aplica um operador ao valor não nulo da coluna; coluna nula resulta em <c>UNKNOWN</c>, também negada.</summary>
     /// <param name="op">Operador.</param>

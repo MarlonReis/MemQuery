@@ -64,14 +64,14 @@ public static class S05aFromSelect
         return porCompetencia;
     }
 
-    /// <summary>IQueryFactory e AddFluentQuery: opções da aplicação injetadas.</summary>
+    /// <summary>IQueryFactory e AddMemQuery: opções da aplicação injetadas.</summary>
     /// <returns>As rubricas encontradas por uma consulta criada pela fábrica.</returns>
     [Exemplo("from-fabrica")]
     public static object Fabrica()
     {
         // begin-snippet: from-fabrica
         using var servicos = new ServiceCollection()
-            .AddFluentQuery(new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase })
+            .AddMemQuery(new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase })
             .BuildServiceProvider();
 
         var fabrica = servicos.GetRequiredService<IQueryFactory>();          // singleton com as opções

@@ -14,7 +14,7 @@ dotnet add package MemQuery.InPlace                                  # opcional:
 dotnet add package MemQuery.Xml                                      # opcional: consultas sobre documentos XML
 dotnet add package MemQuery.Json                                     # opcional: FROM sobre JSON e JSON Lines
 dotnet add package MemQuery.Csv                                      # opcional: FROM sobre CSV e ToCsv
-dotnet add package MemQuery.Extensions.DependencyInjection           # opcional: AddFluentQuery()
+dotnet add package MemQuery.Extensions.DependencyInjection           # opcional: AddMemQuery()
 ```
 
 O pacote principal não tem dependências além da BCL e já traz os analisadores FQ0001 a FQ0004 (seção 12).
@@ -192,10 +192,10 @@ Para alterar a própria lista, o pacote `FluentQuery.InPlace` oferece `UpdateInP
 using Microsoft.Extensions.DependencyInjection;
 using MemQuery.Xml;
 
-var opcoes = new FluentQueryOptions { TimeProvider = new RelogioFixo(), RegexTimeout = TimeSpan.FromMilliseconds(200) };
+var opcoes = new MemQueryOptions { TimeProvider = new RelogioFixo(), RegexTimeout = TimeSpan.FromMilliseconds(200) };
 var admitidos = Query.From(funcionarios, opcoes).Where(f => f.Admissao).InThePast().Count();
 
-var queries = new ServiceCollection().AddFluentQuery(opcoes).BuildServiceProvider().GetRequiredService<IQueryFactory>();
+var queries = new ServiceCollection().AddMemQuery(opcoes).BuildServiceProvider().GetRequiredService<IQueryFactory>();
 var nota = XmlQuery.FromXml(notaXml).As<Nota>().FromItem().Single();
 ```
 

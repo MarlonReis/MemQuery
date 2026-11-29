@@ -235,7 +235,7 @@ public class DmlTests
     [Fact]
     public void Result_AsQuery_KeepsOptionsAndContinuesTheChain()
     {
-        var options = new FluentQueryOptions { RegexTimeout = TimeSpan.FromSeconds(3) };
+        var options = new MemQueryOptions { RegexTimeout = TimeSpan.FromSeconds(3) };
         var r = Query.From(Estoque(), options).Insert(new Item("a2", 1));
 
         var q = r.AsQuery();

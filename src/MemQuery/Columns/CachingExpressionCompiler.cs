@@ -21,7 +21,7 @@ namespace MemQuery;
 /// <example>
 /// <code>
 /// var cache = new CachingExpressionCompiler(NullSafeExpressionCompiler.Instance);
-/// var consulta = Query.From(funcionarios, new FluentQueryOptions { ExpressionCompiler = cache }).Where(f =&gt; f.Idade).GreaterThan(30);
+/// var consulta = Query.From(funcionarios, new MemQueryOptions { ExpressionCompiler = cache }).Where(f =&gt; f.Idade).GreaterThan(30);
 /// var compiladas = cache.Count;   // seletores compilados até agora
 /// </code>
 /// </example>
@@ -44,7 +44,7 @@ public sealed class CachingExpressionCompiler : IExpressionCompiler
         _inner = inner;
     }
 
-    /// <summary>Instância compartilhada sobre <see cref="NullSafeExpressionCompiler"/>; é a padrão de <see cref="FluentQueryOptions"/>.</summary>
+    /// <summary>Instância compartilhada sobre <see cref="NullSafeExpressionCompiler"/>; é a padrão de <see cref="MemQueryOptions"/>.</summary>
     public static CachingExpressionCompiler Shared { get; } = new(NullSafeExpressionCompiler.Instance);
 
     /// <summary>Quantidade de seletores distintos em cache.</summary>

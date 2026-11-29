@@ -9,15 +9,15 @@ namespace MemQuery;
 /// <code>
 /// using Microsoft.Extensions.DependencyInjection;
 ///
-/// var provider = new ServiceCollection().AddFluentQuery().BuildServiceProvider();
+/// var provider = new ServiceCollection().AddMemQuery().BuildServiceProvider();
 /// var queries = provider.GetRequiredService&lt;IQueryFactory&gt;();
 /// var ti = queries.From(funcionarios).Where(f =&gt; f.Departamento!.Nome).EqualTo("TI").ToList();
 /// </code>
 /// </example>
-public static class FluentQueryServiceCollectionExtensions
+public static class MemQueryServiceCollectionExtensions
 {
     /// <summary>
-    /// Registra o MemQuery com <see cref="FluentQueryOptions.Default"/>: <see cref="FluentQueryOptions"/>,
+    /// Registra o MemQuery com <see cref="MemQueryOptions.Default"/>: <see cref="MemQueryOptions"/>,
     /// <see cref="IExpressionCompiler"/> e <see cref="IQueryFactory"/> como singletons (<c>TryAdd</c>).
     /// </summary>
     /// <param name="services">Coleção de serviços.</param>
@@ -27,18 +27,18 @@ public static class FluentQueryServiceCollectionExtensions
     /// <code>
     /// using Microsoft.Extensions.DependencyInjection;
     ///
-    /// var queries = new ServiceCollection().AddFluentQuery().BuildServiceProvider().GetRequiredService&lt;IQueryFactory&gt;();
+    /// var queries = new ServiceCollection().AddMemQuery().BuildServiceProvider().GetRequiredService&lt;IQueryFactory&gt;();
     /// var total = queries.From(funcionarios).Count();   // 5
     /// </code>
     /// </example>
-    public static IServiceCollection AddFluentQuery(this IServiceCollection services)
+    public static IServiceCollection AddMemQuery(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        return services.AddFluentQuery(_ => FluentQueryOptions.Default);
+        return services.AddMemQuery(_ => MemQueryOptions.Default);
     }
 
     /// <summary>
-    /// Registra <see cref="FluentQueryOptions"/>, <see cref="IExpressionCompiler"/> e <see cref="IQueryFactory"/> como singletons.
+    /// Registra <see cref="MemQueryOptions"/>, <see cref="IExpressionCompiler"/> e <see cref="IQueryFactory"/> como singletons.
     /// Registros já existentes não são substituídos (<c>TryAdd</c>).
     /// </summary>
     /// <param name="services">Coleção de serviços.</param>
@@ -49,7 +49,7 @@ public static class FluentQueryServiceCollectionExtensions
     /// <code>
     /// using Microsoft.Extensions.DependencyInjection;
     ///
-    /// var services = new ServiceCollection().AddFluentQuery(new FluentQueryOptions { RegexTimeout = TimeSpan.FromMilliseconds(250) });
+    /// var services = new ServiceCollection().AddMemQuery(new MemQueryOptions { RegexTimeout = TimeSpan.FromMilliseconds(250) });
     /// services.AddSingleton&lt;Relatorio&gt;();
     /// var ativos = services.BuildServiceProvider().GetRequiredService&lt;Relatorio&gt;().Ativos(funcionarios);   // 3
     ///
@@ -59,11 +59,11 @@ public static class FluentQueryServiceCollectionExtensions
     /// }
     /// </code>
     /// </example>
-    public static IServiceCollection AddFluentQuery(this IServiceCollection services, FluentQueryOptions options)
+    public static IServiceCollection AddMemQuery(this IServiceCollection services, MemQueryOptions options)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(options);
-        return services.AddFluentQuery(_ => options);
+        return services.AddMemQuery(_ => options);
     }
 
     /// <summary>Registra o MemQuery com opções criadas a partir do contêiner (por exemplo, com um <see cref="TimeProvider"/> registrado).</summary>
@@ -77,19 +77,19 @@ public static class FluentQueryServiceCollectionExtensions
     ///
     /// var services = new ServiceCollection()
     ///     .AddSingleton&lt;TimeProvider&gt;(new RelogioFixo())
-    ///     .AddFluentQuery(sp =&gt; new FluentQueryOptions { TimeProvider = sp.GetRequiredService&lt;TimeProvider&gt;() });
+    ///     .AddMemQuery(sp =&gt; new MemQueryOptions { TimeProvider = sp.GetRequiredService&lt;TimeProvider&gt;() });
     /// var queries = services.BuildServiceProvider().GetRequiredService&lt;IQueryFactory&gt;();
     /// var admitidos = queries.From(funcionarios).Where(f =&gt; f.Admissao).InThePast().Count();   // 5
     /// </code>
     /// </example>
-    public static IServiceCollection AddFluentQuery(this IServiceCollection services, Func<IServiceProvider, FluentQueryOptions> optionsFactory)
+    public static IServiceCollection AddMemQuery(this IServiceCollection services, Func<IServiceProvider, MemQueryOptions> optionsFactory)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(optionsFactory);
 
         services.TryAddSingleton(optionsFactory);
-        services.TryAddSingleton(sp => sp.GetRequiredService<FluentQueryOptions>().ExpressionCompiler);
-        services.TryAddSingleton<IQueryFactory>(sp => new QueryFactory(sp.GetRequiredService<FluentQueryOptions>()));
+        services.TryAddSingleton(sp => sp.GetRequiredService<MemQueryOptions>().ExpressionCompiler);
+        services.TryAddSingleton<IQueryFactory>(sp => new QueryFactory(sp.GetRequiredService<MemQueryOptions>()));
         return services;
     }
 }

@@ -28,7 +28,7 @@ public class MultiMapTests
     [Fact]
     public void ToLookup_UsesTheCollationOrTheComparer()
     {
-        var semCaixa = Query.From(Itens, new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase });
+        var semCaixa = Query.From(Itens, new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase });
 
         Assert.Equal([2, 5], semCaixa.ToLookup(i => i.Chave, i => i.Valor)["a"]);
         Assert.Equal([2], semCaixa.ToLookup(i => i.Chave, i => i.Valor, StringComparer.Ordinal)["a"]);

@@ -67,7 +67,7 @@ public static class DateConditionExtensions
         return condition.Satisfies(new DelegateOperator<DateTime>(d => d.Date == date.Date, $"ON DATE {date:yyyy-MM-dd}"));
     }
 
-    /// <summary>Data anterior ao "agora" do <see cref="FluentQueryOptions.TimeProvider"/>, lido a cada execução.</summary>
+    /// <summary>Data anterior ao "agora" do <see cref="MemQueryOptions.TimeProvider"/>, lido a cada execução.</summary>
     /// <remarks>Compara pelo instante UTC; datas com <see cref="DateTimeKind.Unspecified"/> são tratadas como locais.</remarks>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
     /// <param name="condition">Condição sobre uma coluna de data.</param>
@@ -75,7 +75,7 @@ public static class DateConditionExtensions
     /// <exception cref="ArgumentNullException">Quando <paramref name="condition"/> é nulo.</exception>
     /// <example>
     /// <code>
-    /// var opcoes = new FluentQueryOptions { TimeProvider = new RelogioFixo() };
+    /// var opcoes = new MemQueryOptions { TimeProvider = new RelogioFixo() };
     /// var admitidos = Query.From(funcionarios, opcoes).Where(f =&gt; f.Admissao).InThePast();   // WHERE Admissao &lt; CURRENT_TIMESTAMP
     /// </code>
     /// </example>
@@ -87,7 +87,7 @@ public static class DateConditionExtensions
         return condition.Satisfies(new DelegateOperator<DateTime>(d => ToUtc(d) < clock.GetUtcNow().UtcDateTime, "< CURRENT_TIMESTAMP"));
     }
 
-    /// <summary>Data posterior ao "agora" do <see cref="FluentQueryOptions.TimeProvider"/>, lido a cada execução.</summary>
+    /// <summary>Data posterior ao "agora" do <see cref="MemQueryOptions.TimeProvider"/>, lido a cada execução.</summary>
     /// <remarks>Compara pelo instante UTC; datas com <see cref="DateTimeKind.Unspecified"/> são tratadas como locais.</remarks>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
     /// <param name="condition">Condição sobre uma coluna de data.</param>
@@ -95,7 +95,7 @@ public static class DateConditionExtensions
     /// <exception cref="ArgumentNullException">Quando <paramref name="condition"/> é nulo.</exception>
     /// <example>
     /// <code>
-    /// var opcoes = new FluentQueryOptions { TimeProvider = new RelogioFixo() };
+    /// var opcoes = new MemQueryOptions { TimeProvider = new RelogioFixo() };
     /// var futuros = Query.From(funcionarios, opcoes).Where(f =&gt; f.Admissao).InTheFuture();   // WHERE Admissao &gt; CURRENT_TIMESTAMP
     /// </code>
     /// </example>

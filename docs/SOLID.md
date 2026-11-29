@@ -71,7 +71,7 @@ flowchart LR
   Query --> Win["WindowEngine + IWindowFunction"]
   Query --> Join["JoinAlgorithms / JoinIndex / JoinKey"]
   Query --> Grp["GroupedQuery"]
-  Query --> Opt["FluentQueryOptions"]
+  Query --> Opt["MemQueryOptions"]
   Opt --> Comp
   Opt --> Clock["TimeProvider"]
 ```

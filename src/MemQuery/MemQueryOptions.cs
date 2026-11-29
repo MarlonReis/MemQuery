@@ -8,17 +8,17 @@ namespace MemQuery;
 /// </summary>
 /// <example>
 /// <code>
-/// var opcoes = new FluentQueryOptions { TimeProvider = new RelogioFixo(), RegexTimeout = TimeSpan.FromMilliseconds(200) };
+/// var opcoes = new MemQueryOptions { TimeProvider = new RelogioFixo(), RegexTimeout = TimeSpan.FromMilliseconds(200) };
 /// var q = Query.From(funcionarios, opcoes).Where(f =&gt; f.Admissao).InThePast();
 /// </code>
 /// </example>
-public sealed class FluentQueryOptions
+public sealed class MemQueryOptions
 {
     private readonly TimeSpan _regexTimeout = TimeSpan.FromSeconds(1);
     private readonly StringComparer _collation = StringComparer.Ordinal;
 
     /// <summary>Opções padrão: compilador com cache compartilhado, relógio do sistema, timeout de Regex de 1 segundo e COLLATE ordinal.</summary>
-    public static FluentQueryOptions Default { get; } = new();
+    public static MemQueryOptions Default { get; } = new();
 
     /// <summary>Compilador de seletores de coluna. Padrão: <see cref="CachingExpressionCompiler.Shared"/>.</summary>
     public IExpressionCompiler ExpressionCompiler { get; init; } = CachingExpressionCompiler.Shared;
@@ -49,7 +49,7 @@ public sealed class FluentQueryOptions
     /// <exception cref="ArgumentNullException">Quando o valor é nulo.</exception>
     /// <example>
     /// <code>
-    /// var opcoes = new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase };
+    /// var opcoes = new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase };
     /// var setores = Query.From(funcionarios, opcoes).Select(f =&gt; f.Departamento?.Nome).ToSet();   // "TI" e "ti" contam uma vez
     /// </code>
     /// </example>

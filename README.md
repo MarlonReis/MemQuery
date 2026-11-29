@@ -122,7 +122,7 @@ graph LR
     JSON["MemQuery.Json<br/>JsonQuery.FromJson / FromJsonLines"] --> FQ
     CSV["MemQuery.Csv<br/>CsvQuery.FromCsv / ToCsv"] --> FQ
     INP["MemQuery.InPlace<br/>UpdateInPlace, MergeInPlace..."] --> FQ
-    DI["MemQuery.Extensions.DependencyInjection<br/>AddFluentQuery"] --> FQ
+    DI["MemQuery.Extensions.DependencyInjection<br/>AddMemQuery"] --> FQ
     AN -. "distribuído junto" .-> FQ
     FQ --> BCL[".NET 8, 9 e 10 (BCL)"]
     APP["Sua aplicação"] --> XML & JSON & CSV & INP & DI
@@ -153,7 +153,7 @@ dotnet add package MemQuery.Xml                               # FROM sobre docum
 dotnet add package MemQuery.Json                              # FROM sobre JSON e JSON Lines
 dotnet add package MemQuery.Csv                               # FROM sobre CSV e ToCsv
 dotnet add package MemQuery.InPlace                           # DML que altera a própria lista
-dotnet add package MemQuery.Extensions.DependencyInjection    # services.AddFluentQuery()
+dotnet add package MemQuery.Extensions.DependencyInjection    # services.AddMemQuery()
 ```
 
 | Pacote | Para quê | Depende de |
@@ -486,7 +486,7 @@ As opções viajam com a consulta e são herdadas pelas consultas derivadas. Pas
 using MemQuery.Docs.Samples;
 
 var rubricas = Eventos.S1010().Rubricas().ToList();
-var semCaixa = new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase };
+var semCaixa = new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase };
 
 var padrao = rubricas.AsQuery().ToMap(r => r.CodRubr);           // COLLATE ordinal (padrão)
 var comCollation = rubricas.AsQuery(semCaixa).ToMap(r => r.CodRubr);  // as chaves herdam a Collation
@@ -510,7 +510,7 @@ ordinais, e recebem um comparador em cada operação quando necessário (ADR 001
 ```mermaid
 classDiagram
     class Query~T~ {
-        +Options FluentQueryOptions
+        +Options MemQueryOptions
         +Where(coluna) Condition~T,TProp~
         +And(coluna) Condition~T,TProp~
         +Or(coluna) Condition~T,TProp~
@@ -552,7 +552,7 @@ classDiagram
         <<struct>>
         +IsTrue / IsFalse / IsUnknown
     }
-    class FluentQueryOptions {
+    class MemQueryOptions {
         +Collation
         +TimeProvider
         +RegexTimeout
@@ -581,8 +581,8 @@ classDiagram
     Condition~T,TProp~ ..> Maybe~T~ : lê a coluna
     Query~T~ --> GroupedQuery~TKey,T~
     Query~T~ --> DmlResult~T~
-    Query~T~ o-- FluentQueryOptions
-    FluentQueryOptions o-- IExpressionCompiler
+    Query~T~ o-- MemQueryOptions
+    MemQueryOptions o-- IExpressionCompiler
     Query~T~ ..> IAggregator~TValue,TResult~
     Query~T~ ..> IWindowFunction~T,TResult~
     Query~T~ ..> ICollectionMaterializer~T,TCollection~
@@ -694,7 +694,7 @@ using MemQuery.Docs.Samples;
 using Microsoft.Extensions.DependencyInjection;
 
 using var servicos = new ServiceCollection()
-    .AddFluentQuery(new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase })
+    .AddMemQuery(new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase })
     .BuildServiceProvider();
 
 var fabrica = servicos.GetRequiredService<IQueryFactory>();          // singleton com as opções
@@ -1091,7 +1091,7 @@ SELECT COUNT(*) FROM rubricas WHERE (tpRubr = 2) IS TRUE;
 ```csharp
 using MemQuery.Docs.Samples;
 
-var opcoes = new FluentQueryOptions { TimeProvider = new RelogioDaFolha() };       // "agora" = 03/11/2026
+var opcoes = new MemQueryOptions { TimeProvider = new RelogioDaFolha() };       // "agora" = 03/11/2026
 var pagamentos = Eventos.S1210().Pagamentos().AsQuery(opcoes);
 
 var resultado = new
@@ -3657,7 +3657,7 @@ classDiagram
     class InvalidOperationException
     class FormatException
     class ArgumentException
-    class FluentQueryException {
+    class MemQueryException {
         <<abstract>>
         +string? SqlState
     }
@@ -3697,14 +3697,14 @@ classDiagram
     class RegexParseException {
         .NET, lançada por Matches
     }
-    Exception <|-- FluentQueryException
+    Exception <|-- MemQueryException
     Exception <|-- InvalidOperationException
     Exception <|-- FormatException
     Exception <|-- ArgumentException
-    FluentQueryException <|-- DuplicateKeyException
-    FluentQueryException <|-- NullKeyException
-    FluentQueryException <|-- JsonDeserializationException
-    FluentQueryException <|-- CsvFormatException
+    MemQueryException <|-- DuplicateKeyException
+    MemQueryException <|-- NullKeyException
+    MemQueryException <|-- JsonDeserializationException
+    MemQueryException <|-- CsvFormatException
     InvalidOperationException <|-- CardinalityViolationException
     InvalidOperationException <|-- RecursionLimitExceededException
     FormatException <|-- InvalidPatternException
@@ -3728,22 +3728,22 @@ var resultado = tipos.Select(t => new
 {
     Excecao = t.Name,
     Base = t.BaseType!.Name,
-    DeFluentQuery = typeof(FluentQueryException).IsAssignableFrom(t),
+    DeMemQuery = typeof(MemQueryException).IsAssignableFrom(t),
     Pacote = t.Assembly.GetName().Name,
 });
 ```
 
 <!-- result: erro-hierarquia -->
 
-| Excecao | Base | DeFluentQuery | Pacote |
+| Excecao | Base | DeMemQuery | Pacote |
 | --- | --- | --- | --- |
-| DuplicateKeyException | FluentQueryException | true | MemQuery |
-| NullKeyException | FluentQueryException | true | MemQuery |
+| DuplicateKeyException | MemQueryException | true | MemQuery |
+| NullKeyException | MemQueryException | true | MemQuery |
 | CardinalityViolationException | InvalidOperationException | false | MemQuery |
 | InvalidPatternException | FormatException | false | MemQuery |
 | RecursionLimitExceededException | InvalidOperationException | false | MemQuery |
-| JsonDeserializationException | FluentQueryException | true | MemQuery.Json |
-| CsvFormatException | FluentQueryException | true | MemQuery.Csv |
+| JsonDeserializationException | MemQueryException | true | MemQuery.Json |
+| CsvFormatException | MemQueryException | true | MemQuery.Csv |
 
 ### Exceções e mensagens
 
@@ -4026,7 +4026,7 @@ sempre de lambdas escritas pelo programador. O que vem dos dados é limitado:
 ```csharp
 using MemQuery.Docs.Samples;
 
-var opcoes = new FluentQueryOptions { RegexTimeout = TimeSpan.FromMilliseconds(100) };   // padrão: 1 s
+var opcoes = new MemQueryOptions { RegexTimeout = TimeSpan.FromMilliseconds(100) };   // padrão: 1 s
 var rubricas = Eventos.S1010().Rubricas().AsQuery(opcoes);
 
 var resultado = new
@@ -4330,7 +4330,7 @@ Os seletores (`x => x.FatorRubr`) são compilados por um `IExpressionCompiler`. 
 using MemQuery.Docs.Samples;
 
 var cache = new CachingExpressionCompiler(NullSafeExpressionCompiler.Instance);       // decorator: cache sobre o null-safe
-var opcoes = new FluentQueryOptions { ExpressionCompiler = cache };
+var opcoes = new MemQueryOptions { ExpressionCompiler = cache };
 var itens = Eventos.S1200().Itens().ToList();
 
 for (var i = 0; i < 3; i++)
@@ -4338,7 +4338,7 @@ for (var i = 0; i < 3; i++)
     _ = itens.AsQuery(opcoes).Where(x => x.FatorRubr).GreaterThan(10m).Count();       // a mesma expressão 3 vezes
 }
 
-var resultado = new { Consultas = 3, Compiladas = cache.Count, PadraoCompartilhado = FluentQueryOptions.Default.ExpressionCompiler == CachingExpressionCompiler.Shared };
+var resultado = new { Consultas = 3, Compiladas = cache.Count, PadraoCompartilhado = MemQueryOptions.Default.ExpressionCompiler == CachingExpressionCompiler.Shared };
 ```
 
 <!-- result: ext-compilador -->

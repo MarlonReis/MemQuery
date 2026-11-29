@@ -65,7 +65,7 @@ public class Formatos
     /// <summary>Array JSON item a item com <c>FromArray</c> e <c>WHERE</c>.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("JsonArray")]
-    public int JsonArrayFluentQuery() => JsonQuery.FromJson(_json).As(FormatosJson.Default.Medida).FromArray().Where(m => m.Valor).GreaterThan(50.0).Count();
+    public int JsonArrayMemQuery() => JsonQuery.FromJson(_json).As(FormatosJson.Default.Medida).FromArray().Where(m => m.Valor).GreaterThan(50.0).Count();
 
     /// <summary>JSON Lines linha a linha com <c>JsonSerializer</c> e filtro em LINQ.</summary>
     /// <returns>Quantidade.</returns>
@@ -85,7 +85,7 @@ public class Formatos
     /// <summary>JSON Lines com <c>FromJsonLines</c> e <c>WHERE</c>.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("JsonLines")]
-    public int JsonLinesFluentQuery() => JsonQuery.FromJsonLines(_jsonLines).As(FormatosJson.Default.Medida).Where(m => m.Valor).GreaterThan(50.0).Count();
+    public int JsonLinesMemQuery() => JsonQuery.FromJsonLines(_jsonLines).As(FormatosJson.Default.Medida).Where(m => m.Valor).GreaterThan(50.0).Count();
 
     /// <summary>CSV tipado com <c>CsvHelper.GetRecords</c> e filtro em LINQ.</summary>
     /// <returns>Quantidade.</returns>
@@ -100,7 +100,7 @@ public class Formatos
     /// <summary>CSV tipado por reflexão (<c>As&lt;T&gt;()</c>) e <c>WHERE</c>.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("CsvTyped")]
-    public int CsvTypedFluentQuery() => CsvQuery.FromCsv(_csv).As<Medida>().Where(m => m.Valor).GreaterThan(50.0).Count();
+    public int CsvTypedMemQuery() => CsvQuery.FromCsv(_csv).As<Medida>().Where(m => m.Valor).GreaterThan(50.0).Count();
 
     /// <summary>CSV campo a campo com <c>CsvHelper.GetField</c>.</summary>
     /// <returns>Quantidade.</returns>
@@ -123,15 +123,15 @@ public class Formatos
     /// <summary>CSV campo a campo com <c>As(Func&lt;CsvRecord, T&gt;)</c> e <c>WHERE</c>.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("CsvFields")]
-    public int CsvFieldsFluentQuery() => CsvQuery.FromCsv(_csv).As(r => r.Get<double>("Valor")).Where(v => v).GreaterThan(50.0).Count();
+    public int CsvFieldsMemQuery() => CsvQuery.FromCsv(_csv).As(r => r.Get<double>("Valor")).Where(v => v).GreaterThan(50.0).Count();
 
     /// <summary>Os pares, para conferir que cada lado devolve o mesmo resultado antes de medir.</summary>
     /// <returns>Nome, linha de base e MemQuery.</returns>
     public IEnumerable<(string Nome, int Base, int MemQuery)> Pares() =>
     [
-        ("JsonArray", JsonArraySystemTextJson(), JsonArrayFluentQuery()),
-        ("JsonLines", JsonLinesSystemTextJson(), JsonLinesFluentQuery()),
-        ("CsvTyped", CsvTypedCsvHelper(), CsvTypedFluentQuery()),
-        ("CsvFields", CsvFieldsCsvHelper(), CsvFieldsFluentQuery()),
+        ("JsonArray", JsonArraySystemTextJson(), JsonArrayMemQuery()),
+        ("JsonLines", JsonLinesSystemTextJson(), JsonLinesMemQuery()),
+        ("CsvTyped", CsvTypedCsvHelper(), CsvTypedMemQuery()),
+        ("CsvFields", CsvFieldsCsvHelper(), CsvFieldsMemQuery()),
     ];
 }

@@ -32,7 +32,7 @@ public static partial class Query
             throw new ArgumentException("O passo de GENERATE_SERIES não pode ser zero.", nameof(step));
         }
 
-        return new Query<TNumber>(Series(start, stop, step), FluentQueryOptions.Default, string.Create(CultureInfo.InvariantCulture, $"GENERATE_SERIES({start}, {stop}, {step})"));
+        return new Query<TNumber>(Series(start, stop, step), MemQueryOptions.Default, string.Create(CultureInfo.InvariantCulture, $"GENERATE_SERIES({start}, {stop}, {step})"));
     }
 
     /// <summary><c>GENERATE_SERIES(início, fim)</c> com passo 1.</summary>
@@ -69,7 +69,7 @@ public static partial class Query
             throw new ArgumentException("O passo de GENERATE_SERIES não pode ser zero.", nameof(step));
         }
 
-        return new Query<DateTime>(DateSeries(start, stop, step), FluentQueryOptions.Default, "GENERATE_SERIES(datas)");
+        return new Query<DateTime>(DateSeries(start, stop, step), MemQueryOptions.Default, "GENERATE_SERIES(datas)");
     }
 
     private static IEnumerable<TNumber> Series<TNumber>(TNumber start, TNumber stop, TNumber step) where TNumber : INumber<TNumber>

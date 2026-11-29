@@ -32,7 +32,7 @@ public class Colecoes
     /// <summary>Departamentos distintos com <c>ToSet</c>.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("ToSet")]
-    public int ToSetFluentQuery() => _linhas.AsQuery().Select(l => l.Departamento).ToSet().Count;
+    public int ToSetMemQuery() => _linhas.AsQuery().Select(l => l.Departamento).ToSet().Count;
 
     /// <summary>Índice por id com <c>ToDictionary</c>.</summary>
     /// <returns>Quantidade.</returns>
@@ -42,7 +42,7 @@ public class Colecoes
     /// <summary>Índice por id com <c>ToMap</c>.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("ToMap")]
-    public int ToMapFluentQuery() => _linhas.AsQuery().ToMap(l => l.Id).Count;
+    public int ToMapMemQuery() => _linhas.AsQuery().ToMap(l => l.Id).Count;
 
     /// <summary>Índice congelado por id com <c>ToFrozenDictionary</c>.</summary>
     /// <returns>Quantidade.</returns>
@@ -52,14 +52,14 @@ public class Colecoes
     /// <summary>Índice congelado por id com <c>ToFrozenMap</c>.</summary>
     /// <returns>Quantidade.</returns>
     [Benchmark, BenchmarkCategory("ToFrozenMap")]
-    public int ToFrozenMapFluentQuery() => _linhas.AsQuery().ToFrozenMap(l => l.Id).Count;
+    public int ToFrozenMapMemQuery() => _linhas.AsQuery().ToFrozenMap(l => l.Id).Count;
 
     /// <summary>Os pares que o modo <c>--budget</c> confere antes de medir.</summary>
     /// <returns>Nome, resultado da linha de base e do MemQuery.</returns>
     public IEnumerable<(string Nome, int Base, int MemQuery)> Pares() =>
     [
-        ("ToSet", ToSetLinq(), ToSetFluentQuery()),
-        ("ToMap", ToMapLinq(), ToMapFluentQuery()),
-        ("ToFrozenMap", ToFrozenMapBcl(), ToFrozenMapFluentQuery()),
+        ("ToSet", ToSetLinq(), ToSetMemQuery()),
+        ("ToMap", ToMapLinq(), ToMapMemQuery()),
+        ("ToFrozenMap", ToFrozenMapBcl(), ToFrozenMapMemQuery()),
     ];
 }

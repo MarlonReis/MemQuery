@@ -14,7 +14,7 @@ namespace MemQuery;
 /// </example>
 public static class TextConditionExtensions
 {
-    /// <summary><c>coluna REGEXP padrão</c>. O tempo de cada avaliação é limitado por <see cref="FluentQueryOptions.RegexTimeout"/> (anti-ReDoS).</summary>
+    /// <summary><c>coluna REGEXP padrão</c>. O tempo de cada avaliação é limitado por <see cref="MemQueryOptions.RegexTimeout"/> (anti-ReDoS).</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
     /// <param name="condition">Condição sobre uma coluna de texto.</param>
     /// <param name="pattern">Expressão regular (.NET).</param>

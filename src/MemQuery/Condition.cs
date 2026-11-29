@@ -45,7 +45,7 @@ public sealed class Condition<T, TProp> : ICondition<T, TProp>, IBooleanTest<T>
     }
 
     /// <inheritdoc/>
-    public FluentQueryOptions Options => _query.Options;
+    public MemQueryOptions Options => _query.Options;
 
     /// <summary>NOT: nega o operador seguinte (<c>.Not().EqualTo(x)</c> = <c>coluna &lt;&gt; x</c>). Nulos continuam <c>UNKNOWN</c>.</summary>
     /// <returns>A condição negada.</returns>

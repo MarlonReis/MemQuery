@@ -7,9 +7,9 @@ namespace MemQuery.Json.Tests;
 public class JsonDeserializationExceptionTests
 {
     [Fact]
-    public void DerivesFromFluentQueryException_WithSqlState22032()
+    public void DerivesFromMemQueryException_WithSqlState22032()
     {
-        FluentQueryException e = new JsonDeserializationException();
+        MemQueryException e = new JsonDeserializationException();
 
         Assert.Equal("22032", e.SqlState);
         Assert.Equal(JsonDeserializationException.Code, e.SqlState);
