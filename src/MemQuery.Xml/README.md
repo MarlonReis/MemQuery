@@ -1,20 +1,293 @@
 # MemQuery.Xml
 
-Entrada por XML para o [MemQuery](https://www.nuget.org/packages/MemQuery).
+[![NuGet](https://img.shields.io/nuget/v/MemQuery.Xml.svg?label=NuGet)](https://www.nuget.org/packages/MemQuery.Xml)
+[![Downloads](https://img.shields.io/nuget/dt/MemQuery.Xml.svg?label=downloads)](https://www.nuget.org/packages/MemQuery.Xml)
+[![CI](https://github.com/MarlonReis/MemQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/MarlonReis/MemQuery/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE)
 
-```cs
-using MemQuery.Xml;
+Leitura de documentos XML para o [MemQuery](https://www.nuget.org/packages/MemQuery): `XmlQuery.FromXml(xml)`
+desserializa o documento com segurança e entrega uma `Query<T>` pronta para `WHERE`, `JOIN` e `GROUP BY`.
 
-var evento = XmlQuery.FromXml(xml).As<ESocialS1200>().Deserialize();
+## Principais recursos
 
-var itens = documentos.AsQuery()
-    .SelectMany(x => XmlQuery.FromXml(x).As<ESocialS1200>().FromItem())   // um item por documento
-    .Where(e => e.EvtRemun.IdeEvento.PerApur).EqualTo("2026-10");
+- **Um documento, uma linha:** `XmlQuery.FromXml(xml).As<T>().FromItem()` devolve uma `Query<T>` com o documento;
+  com `SelectMany`, uma lista de documentos vira uma única consulta.
+- **Leitura segura por padrão:** DTD proibida, sem resolvedor de entidades externas (anti-XXE), sem expansão de
+  entidades e limite de 50 milhões de caracteres por documento.
+- **Desserializador à escolha:** `As<T>()` usa o método estático `T Deserialize(string)` do tipo, quando existe, ou o
+  `XmlSerializer`; `As(Func<string, T>)` aceita o seu, compatível com trimming e Native AOT.
+- **Erros claros:** XML malformado, com DTD ou de outro tipo lança `FormatException` com a causa e a dica de correção.
+- **Execução adiada:** nada é desserializado até a consulta ser enumerada.
+
+## Instalação
+
+```bash
+dotnet add package MemQuery.Xml
 ```
 
-- `As<T>()` usa o `XmlSerializer` (marcado com `[RequiresUnreferencedCode]`); `As(Func<string, T>)` aceita um
-  desserializador próprio, compatível com trimming e Native AOT.
-- Leitura segura: DTD proibido, sem resolvedor externo e sem expansão de entidades.
-- O documento é lido inteiro na memória.
+```xml
+<PackageReference Include="MemQuery.Xml" Version="0.1.0" />
+```
 
-Documentação completa: <https://github.com/MarlonReis/MemQuery>.
+| Framework | Suporte |
+| --- | --- |
+| .NET 8 (LTS) | sim |
+| .NET 9 | sim |
+| .NET 10 (LTS) | sim |
+
+O pacote instala o [MemQuery](https://www.nuget.org/packages/MemQuery) como dependência.
+
+## Início rápido
+
+Os eventos S-1200 (remuneração) e S-1210 (pagamentos) da competência 2026-10, lidos dos XML, com a contagem de
+itens e de pagamentos de cada trabalhador:
+
+[//]: # (snippet: pkg-xml-inicio)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1200;
+using MemQuery.Docs.Samples.ESocial.S1210;
+using MemQuery.Xml;
+
+var s1200 = Massa.XmlS1200.AsQuery()                                  // 6 documentos XML, um por trabalhador
+    .SelectMany(xml => XmlQuery.FromXml(xml).As<ESocialS1200>().FromItem());
+var s1210 = Massa.XmlS1210.AsQuery()                                  // 5 documentos XML de pagamento
+    .SelectMany(xml => XmlQuery.FromXml(xml).As<ESocialS1210>().FromItem());
+
+var pagamentos = s1210.Pagamentos().ToList();                         // visão achatada do S-1210
+var porTrabalhador = s1200.Itens()                                    // visão achatada do S-1200
+    .GroupBy(i => i.CpfTrab)
+    .OrderBy(g => g.Key)
+    .Select(g => new
+    {
+        Cpf = g.Key,
+        Itens = g.Count(),
+        Pagamentos = pagamentos.Count(p => p.CpfBenef == g.Key),
+    });
+```
+
+[//]: # (result: pkg-xml-inicio)
+
+| Cpf | Itens | Pagamentos |
+| --- | --- | --- |
+| 91234567016 | 6 | 1 |
+| 92345678119 | 5 | 1 |
+| 93456789211 | 6 | 1 |
+| 94567890396 | 4 | 1 |
+| 95678901451 | 9 | 1 |
+| 96789012508 | 3 | 0 |
+
+O trabalhador `96789012508` tem remuneração e nenhum pagamento: é a pendência que a conferência S-1200 × S-1210
+procura. O SQL equivalente, com os documentos já carregados em tabelas:
+
+```sql
+SELECT i.cpfTrab AS cpf, COUNT(*) AS itens,
+       (SELECT COUNT(*) FROM pagamentos p WHERE p.cpfBenef = i.cpfTrab) AS pagamentos
+FROM itens i
+GROUP BY i.cpfTrab
+ORDER BY i.cpfTrab;
+```
+
+## Como o pacote se encaixa
+
+O núcleo não conhece XML. Este pacote transforma o texto em objetos, e o núcleo faz a consulta:
+
+![Sequência de leitura: FromXml, As, FromItem, consulta e desserialização](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/xml-sequencia.svg)
+
+Os três eventos do eSocial usados nos exemplos e como eles se ligam:
+
+![Relação entre S-1010, S-1200 e S-1210](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/esocial-er.svg)
+
+## Guia dos recursos
+
+### Os dados dos exemplos
+
+Os exemplos usam uma massa fictícia do eSocial, leiaute S-1.3, na competência 2026-10:
+
+- 15 eventos **S-1010** (tabela de rubricas do empregador);
+- 6 eventos **S-1200** (remuneração de 6 trabalhadores, um deles com férias e diferenças de período anterior);
+- 5 eventos **S-1210** (pagamentos; um trabalhador ficou sem pagamento de propósito).
+
+`Eventos.S1010()`, `Eventos.S1200()` e `Eventos.S1210()` leem os XML com o MemQuery.Xml, e `Rubricas()`, `Itens()`
+e `Pagamentos()` achatam os eventos nos records abaixo. Os modelos completos dos três eventos foram gerados dos XSDs
+oficiais. O código das visões está em
+[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/samples/MemQuery.Docs.Samples/ESocial/Visoes.cs).
+
+### FromXml, As e FromItem
+
+`XmlQuery.FromXml(xml)` guarda o texto. `As<T>()` escolhe o tipo do documento, e `FromItem()` cria a consulta de
+uma linha. `Deserialize()` devolve o documento sem consulta. Os tipos do exemplo foram gerados dos XSDs do eSocial
+por `samples/tools/gerar_modelos.py` e usam os atributos do `XmlSerializer`.
+
+```sql
+-- FROM item: o documento é uma tabela de uma linha
+SELECT * FROM (VALUES (:documento)) AS s1200(evtRemun);
+```
+
+[//]: # (snippet: xml-documento)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1200;
+using MemQuery.Xml;
+
+string xml = Massa.XmlS1200[4];                                        // S-1200 da Elisa
+
+ESocialS1200 documento = XmlQuery.FromXml(xml).As<ESocialS1200>().Deserialize();
+var itens = XmlQuery.FromXml(xml).As<ESocialS1200>().FromItem()        // uma linha: o documento
+    .Itens()                                                           // achatado (seção 11)
+    .Count();
+
+var resultado = new { documento.EvtRemun.Id, documento.EvtRemun.IdeEvento.PerApur, documento.EvtRemun.IdeTrabalhador.CpfTrab, Itens = itens };
+```
+
+[//]: # (result: xml-documento)
+
+| Id | PerApur | CpfTrab | Itens |
+| --- | --- | --- | --- |
+| ID1973164820000002026110109000000005 | 2026-10 | 95678901451 | 9 |
+
+### Vários documentos numa consulta
+
+Cada evento do eSocial é um XML próprio. `SelectMany` junta todos numa única `Query<T>`, e as visões achatadas
+(`Rubricas()`, `Itens()`, `Pagamentos()`) seguem como em qualquer outra fonte. As 15 rubricas do S-1010, filtradas
+pelas de vencimento:
+
+```sql
+SELECT codRubr, dscRubr, natRubr FROM rubricas WHERE tpRubr = 1 ORDER BY codRubr;
+```
+
+[//]: # (snippet: inicio-ler)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1010;
+using MemQuery.Xml;
+
+var rubricas = Massa.XmlS1010.AsQuery()                               // FROM: os 15 documentos XML
+    .SelectMany(xml => XmlQuery.FromXml(xml).As<ESocialS1010>().FromItem())
+    .Rubricas();                                                       // visão achatada (seção 11)
+
+var proventos = rubricas
+    .Where(r => r.TpRubr).EqualTo(1)                                   // WHERE tpRubr = 1 (vencimento)
+    .OrderBy(r => r.CodRubr)
+    .Select(r => new { r.CodRubr, r.DscRubr, r.NatRubr });
+```
+
+[//]: # (result: inicio-ler)
+
+| CodRubr | DscRubr | NatRubr |
+| --- | --- | --- |
+| ADNOT | Adicional noturno | 1205 |
+| D13 | 13º salário | 5001 |
+| DSR | Descanso semanal remunerado | 1002 |
+| FER | Férias | 1016 |
+| HE50 | Horas extras 50% (acordo 2026) | 1003 |
+| INSAL | Adicional de insalubridade | 1202 |
+| SAL | Salário base | 1000 |
+
+### Desserializador próprio
+
+`As(Func<string, T>)` recebe qualquer função que converta o texto. Use quando o tipo não tem atributos de XML,
+quando quer ler só alguns elementos ou quando a aplicação usa trimming ou Native AOT. Com `XDocument`, os itens
+acima de R$ 1.000,00 do S-1200 da Elisa:
+
+```sql
+SELECT codRubr, vrRubr FROM itensRemun WHERE vrRubr > 1000;
+```
+
+[//]: # (snippet: xml-desserializador)
+
+```csharp
+using System.Xml.Linq;
+using MemQuery.Docs.Samples;
+using MemQuery.Xml;
+
+XNamespace ns = "http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00";
+
+var itens = XmlQuery.FromXml(Massa.XmlS1200[4])
+    .As(texto => XDocument.Parse(texto))                              // As<T>(Func<string, T>): sem reflexão
+    .FromItem()
+    .SelectMany(doc => doc.Descendants(ns + "itensRemun"))
+    .Select(e => new { CodRubr = (string?)e.Element(ns + "codRubr"), VrRubr = (decimal?)e.Element(ns + "vrRubr") })
+    .Where(i => i.VrRubr).GreaterThan(1000m);
+```
+
+[//]: # (result: xml-desserializador)
+
+| CodRubr | VrRubr |
+| --- | --- |
+| SAL | 9800.00 |
+| FER | 13066.67 |
+| IRRF | 1589.80 |
+| IRRFFER | 2618.22 |
+| PENS | 1470.00 |
+
+## Desempenho, AOT e segurança
+
+- O documento é lido inteiro na memória a cada enumeração. Se a consulta for enumerada mais de uma vez, materialize
+  o resultado (`ToList()`) ou guarde o documento desserializado.
+- `As<T>()` usa reflexão (`XmlSerializer` ou o método `Deserialize` do tipo) e está marcado com
+  `[RequiresUnreferencedCode]` e `[RequiresDynamicCode]`. Com trimming ou Native AOT, o compilador avisa; use
+  `As(Func<string, T>)`, que não tem essas marcas.
+- O leitor usa `DtdProcessing.Prohibit`, `XmlResolver = null`, `MaxCharactersFromEntities = 0` e
+  `MaxCharactersInDocument = 50_000_000`. Um XML com `<!DOCTYPE>` é recusado, o que bloqueia XXE e a expansão
+  exponencial de entidades.
+- Esse leitor seguro vale para o `XmlSerializer`. Num desserializador próprio, a segurança é do código que você
+  passa: `XDocument.Parse` também proíbe DTD por padrão.
+
+## Tratamento de erros
+
+`Deserialize()` e a enumeração da consulta lançam `FormatException` quando o XML está malformado, tem DTD ou não
+corresponde ao tipo (raiz ou namespace diferentes). A exceção original fica em `InnerException`. `FromXml(null)` e
+`As(null)` lançam `ArgumentNullException`.
+
+[//]: # (snippet: pkg-xml-erro)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1200;
+using MemQuery.Xml;
+
+var casos = new[]
+{
+    ("XML cortado", "<eSocial><evtRemun>"),
+    ("raiz de outro evento", "<evtPgtos/>"),
+};
+var resultado = casos.AsQuery().Select(c =>
+{
+    try
+    {
+        _ = XmlQuery.FromXml(c.Item2).As<ESocialS1200>().Deserialize();
+        return new { Caso = c.Item1, Excecao = "(nenhuma)" };
+    }
+    catch (FormatException e)
+    {
+        return new { Caso = c.Item1, Excecao = e.GetType().Name };
+    }
+});
+```
+
+[//]: # (result: pkg-xml-erro)
+
+| Caso | Excecao |
+| --- | --- |
+| XML cortado | FormatException |
+| raiz de outro evento | FormatException |
+
+## Pacotes relacionados e links
+
+- [MemQuery](https://www.nuget.org/packages/MemQuery):
+  o núcleo: consultas com a semântica do SQL sobre qualquer coleção.
+- [MemQuery.Json](https://www.nuget.org/packages/MemQuery.Json):
+  a mesma ideia para JSON e NDJSON, sem reflexão.
+- [MemQuery.Csv](https://www.nuget.org/packages/MemQuery.Csv):
+  leitura e escrita de CSV, inclusive no padrão brasileiro.
+
+- Documentação completa, com todos os recursos: [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
+- Mudanças de cada versão: [CHANGELOG](https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md).
+- Código e testes dos exemplos deste README:
+  [samples/MemQuery.Docs.Samples](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Docs.Samples).
+
+Dúvidas, erros e sugestões: [issues no GitHub](https://github.com/MarlonReis/MemQuery/issues). Licença [MIT](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE).

@@ -2,7 +2,8 @@
   <PropertyGroup>
     <RootNamespace>MemQuery</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Description>Consultas fluentes em memória com semântica SQL (WHERE, JOIN, GROUP BY, janelas, CASE...) sobre coleções .NET.</Description>
+    <Description>Consultas em memória com a semântica do SQL sobre coleções .NET: WHERE, JOIN, GROUP BY, janelas, CASE e subconsultas, com a lógica de três valores do NULL e caminhos null-safe. Materializa direto em ToSet, ToMap, ToLookup e afins. Só a BCL, compatível com Native AOT, com os analisadores MQ0001 a MQ0004.</Description>
+    <PackageTags>$(PackageTags);nulls;join;group-by;analyzers</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="MemQuery.Tests" />

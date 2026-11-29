@@ -1,0 +1,5 @@
+flowchart LR
+    SC["IServiceCollection"] -->|"AddMemQuery(options)"| QF["IQueryFactory<br/>singleton"]
+    OPT["MemQueryOptions<br/>Collation, TimeProvider,<br/>RegexTimeout"] --> QF
+    QF --> SV["Seu serviço<br/>ConferenciaDaFolha"]
+    SV -->|"From(itens)"| Q["Query#lt;T#gt;<br/>com as opções da aplicação"]

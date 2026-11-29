@@ -1,0 +1,14 @@
+flowchart TB
+    S1["string, ReadOnlyMemory#lt;byte#gt;<br/>ou Stream"] --> FJ["JsonQuery.FromJson"]
+    S2["Stream NDJSON<br/>um objeto por linha"] --> FL["JsonQuery.FromJsonLines"]
+    FJ --> AS{"Como desserializar"}
+    FL --> AS
+    AS -->|"Native AOT"| TI["As(JsonTypeInfo#lt;T#gt;)<br/>JsonSerializerContext"]
+    AS -->|"Native AOT"| DS["AsDeserializable#lt;T#gt;()<br/>IJsonDeserializable#lt;T#gt;"]
+    AS -->|"reflexão"| RF["As#lt;T#gt;()"]
+    TI --> SEL["FromArray(caminho) / FromItem()"]
+    DS --> SEL
+    RF --> SEL
+    SEL --> LIM["Limites: MaxDepth, MaxBytes, MaxItems"]
+    LIM --> Q["Query#lt;T#gt;"]
+    LIM -.->|"JSON inválido ou limite"| ERR["JsonDeserializationException<br/>SQLSTATE 22032"]

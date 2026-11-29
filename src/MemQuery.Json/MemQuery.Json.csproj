@@ -2,7 +2,7 @@
   <PropertyGroup>
     <RootNamespace>MemQuery.Json</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Description>Entrada por JSON e JSON Lines para o MemQuery com System.Text.Json: JsonQuery.FromJson(json).As&lt;T&gt;().FromArray(). Caminho principal compatível com Native AOT via JsonTypeInfo&lt;T&gt;.</Description>
+    <Description>Leitura de JSON e JSON Lines (NDJSON) para o MemQuery com System.Text.Json: JsonQuery.FromJson(json).As(contexto).FromArray() vira uma Query&lt;T&gt; lida em streaming. Caminho completo para Native AOT, limites seguros por padrão e erros com caminho e linha.</Description>
     <PackageTags>$(PackageTags);json;ndjson;jsonl;system-text-json</PackageTags>
   </PropertyGroup>
   <ItemGroup>

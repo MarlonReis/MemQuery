@@ -1,0 +1,22 @@
+flowchart TD
+    A{Precisa buscar por chave?} -->|sim| B{Uma linha por chave?}
+    A -->|não| C{Precisa testar se um valor existe?}
+    B -->|sim| D{Muda depois de montado?}
+    B -->|não, várias| E[ToLookup ou ToMultiMap]
+    D -->|não| F[ToFrozenMap]
+    D -->|sim, uma thread| G{Em ordem de chave?}
+    D -->|sim, várias threads| H[ToConcurrentMap ou ToImmutableMap]
+    G -->|sim| I[ToSortedMap ou ToSortedList]
+    G -->|ordem da consulta| J[ToOrderedMap .NET 9+]
+    G -->|não| K[ToMap]
+    C -->|sim| L{Muda depois de montado?}
+    L -->|não| M[ToFrozenSet]
+    L -->|sim| N{Em ordem?}
+    N -->|sim| O[ToSortedSet]
+    N -->|não| P[ToSet]
+    C -->|não| Q{Como vai consumir?}
+    Q -->|lista que vai alterar| R[ToList]
+    Q -->|só ler| S[ToArray ou ToReadOnlyList]
+    Q -->|FIFO, LIFO ou prioridade| T[ToQueue, ToStack ou ToPriorityQueue]
+    Q -->|assíncrono| U[ToAsyncEnumerable ou ToChannel]
+    Q -->|buffer sem alocar| V[CopyTo Span]

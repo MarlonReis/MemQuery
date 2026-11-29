@@ -1,0 +1,13 @@
+flowchart TB
+    SRC["string, Stream<br/>ou TextReader"] --> FC["CsvQuery.FromCsv(csv, CsvOptions)<br/>Delimiter, HasHeader, Culture"]
+    FC --> MAP{"Mapeamento"}
+    MAP -->|"por nome"| AT["As#lt;T#gt;()<br/>[CsvColumn]"]
+    MAP -->|"sem reflexão"| CM["As(CsvMap#lt;T#gt;)<br/>AsRecord#lt;T#gt;()"]
+    MAP -->|"dinâmico"| RW["AsRows()<br/>CsvRow"]
+    AT --> INV{"Linha inválida?"}
+    CM --> INV
+    RW --> INV
+    INV -->|"OnInvalidRow = Throw"| ERR["CsvFormatException<br/>SQLSTATE 22P04"]
+    INV -->|"OnInvalidRow = Skip"| REP["CsvReport<br/>linhas descartadas"]
+    INV -->|"válida"| Q["Query#lt;T#gt;"]
+    Q --> OUT["ToCsv(...)<br/>EscapeFormulas"]

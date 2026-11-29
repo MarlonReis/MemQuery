@@ -4,6 +4,36 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Documentação: README de cada pacote para o nuget.org
+
+Decisões no ADR 0024.
+
+#### Adicionado
+
+- README completo para cada um dos seis pacotes (`PackageReadmeFile`), com recursos, instalação, início rápido,
+  diagramas, guia, desempenho, AOT, segurança, erros e links. Os exemplos usam os eventos S-1010, S-1200 e S-1210 e
+  são testados em net8, net9 e net10, com a tabela de resultado conferida.
+- Diagramas em `docs/diagrams/*.mmd`, renderizados para SVG por `samples/tools/gerar_diagramas.py` (mermaid-cli) e
+  referenciados por `raw.githubusercontent.com`, porque o nuget.org não exibe Mermaid.
+- Testes: `PackageReadmeTests` recusa Mermaid, HTML, links relativos e imagens fora dos domínios aceitos;
+  `DiagramsTests` falha quando um SVG está desatualizado em relação ao `.mmd`; `ReadmeTests` cobre todos os READMEs.
+- `check_packages.py` confere que o README dentro do `.nupkg` é o de `src/<pacote>/README.md`.
+
+#### Alterado
+
+- `Description` e `PackageTags` revistas nos seis pacotes; a do MemQuery.Xml citava `Query.FromXml`, que não existe
+  (o ponto de entrada é `XmlQuery.FromXml`). `PackageReleaseNotes` aponta para este CHANGELOG.
+- markdownlint passa a cobrir `src/*/README.md` e aceita o logotipo (HTML `picture`) antes do título do README.
+
+### Identidade visual: logo do MemQuery
+
+#### Adicionado
+
+- Logo em `assets/logo/`: ícone (`icon.svg` e `icon.png` 128x128) e logotipo com o nome em duas versões, para fundo
+  claro e para fundo escuro. O texto está convertido em curvas e não depende de fonte instalada.
+- Todos os pacotes levam o ícone (`PackageIcon`), e o `check_packages.py` passa a exigi-lo no `.nupkg` e no nuspec.
+- README abre com o logotipo, que acompanha o tema claro ou escuro do GitHub.
+
 ### Renomeação: FluentQuery passa a se chamar MemQuery
 
 Decisões no ADR 0023, que substitui a decisão do ADR 0022 sobre o id `FluentQuery.Core`. Nenhum pacote tinha sido

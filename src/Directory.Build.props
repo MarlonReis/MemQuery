@@ -18,7 +18,9 @@
     <PackageId>$(MSBuildProjectName)</PackageId>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>sql;linq;query;fluent;null;three-valued-logic;window-functions;in-memory</PackageTags>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageTags>sql;linq;query;in-memory;three-valued-logic;window-functions;esocial</PackageTags>
+    <PackageReleaseNotes>https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md</PackageReleaseNotes>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageProjectUrl>https://github.com/MarlonReis/MemQuery</PackageProjectUrl>
     <RepositoryUrl>https://github.com/MarlonReis/MemQuery</RepositoryUrl>
@@ -41,6 +43,7 @@
     <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" Condition="Exists('$(MSBuildProjectDirectory)/README.md')" />
     <None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="/" Condition="!Exists('$(MSBuildProjectDirectory)/README.md')" />
     <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)../assets/logo/icon.png" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(MSBuildProjectName)' != 'MemQuery.Analyzers'">

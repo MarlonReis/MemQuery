@@ -1,0 +1,58 @@
+classDiagram
+    direction TB
+    class Exception
+    class InvalidOperationException
+    class FormatException
+    class ArgumentException
+    class MemQueryException {
+        <<abstract>>
+        +string? SqlState
+    }
+    class DuplicateKeyException {
+        +string SqlState = "23505"
+        +string? KeyText
+        +long? RowNumber
+    }
+    class NullKeyException {
+        +string SqlState = "23502"
+        +long? RowNumber
+    }
+    class JsonDeserializationException {
+        +string SqlState = "22032"
+        +string? Path
+        +long? LineNumber
+        +long? BytePositionInLine
+        +Type? TargetType
+    }
+    class CsvFormatException {
+        +string SqlState = "22P04"
+        +long? LineNumber
+        +long? RecordNumber
+        +int? ColumnIndex
+        +string? ColumnName
+        +string? Field
+    }
+    class CardinalityViolationException {
+        +string SqlState = "21000"
+    }
+    class RecursionLimitExceededException {
+        +string SqlState = "54001"
+    }
+    class InvalidPatternException {
+        +string SqlState = "22025 ou 2201B"
+    }
+    class RegexParseException {
+        .NET, lançada por Matches
+    }
+    Exception <|-- MemQueryException
+    Exception <|-- InvalidOperationException
+    Exception <|-- FormatException
+    Exception <|-- ArgumentException
+    MemQueryException <|-- DuplicateKeyException
+    MemQueryException <|-- NullKeyException
+    MemQueryException <|-- JsonDeserializationException
+    MemQueryException <|-- CsvFormatException
+    InvalidOperationException <|-- CardinalityViolationException
+    InvalidOperationException <|-- RecursionLimitExceededException
+    FormatException <|-- InvalidPatternException
+    ArgumentException <|-- RegexParseException

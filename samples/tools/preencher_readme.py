@@ -5,7 +5,10 @@ fontes de samples/MemQuery.Docs.Samples. Blocos csharp ganham as diretivas using
 trecho usa (os doc-tests já importam System, System.Collections.Generic, System.Linq, MemQuery e
 MemQuery.Functions). As tabelas de resultado são preenchidas pelo teste ReadmeTests com MQ_ATUALIZAR_README=1.
 
-Uso: python3 samples/tools/preencher_readme.py README.md
+Os READMEs de pacote (src/<pacote>/README.md, página do nuget.org) usam o marcador "[//]: # (snippet: id)",
+que é Markdown puro, seguido de uma linha em branco; o README do repositório usa o comentário HTML. Os dois formatos são mantidos como estão.
+
+Uso: python3 samples/tools/preencher_readme.py README.md [src/MemQuery/README.md ...]
 """
 import re
 import sys
@@ -56,14 +59,12 @@ def trechos() -> dict[str, tuple[str, list[str]]]:
     return achados
 
 
-def main() -> None:
-    caminho = Path(sys.argv[1])
+def preencher(caminho: Path, todos: dict[str, tuple[str, list[str]]]) -> None:
     texto = caminho.read_text(encoding="utf-8")
-    todos = trechos()
     faltando = []
 
     def trocar(m: re.Match) -> str:
-        ident, lang = m.group(1), m.group(2)
+        marcador, ident, lang = m.group("marcador"), m.group("id") or m.group("id2"), m.group("lang")
         if ident not in todos:
             faltando.append(ident)
             return m.group(0)
@@ -72,13 +73,22 @@ def main() -> None:
             usados = [u for u in usings if u not in PADRAO and u in USO and re.search(USO[u], codigo)]
             if usados:
                 codigo = "\n".join(f"using {u};" for u in usados) + "\n\n" + codigo
-        return f"<!-- snippet: {ident} -->\n```{lang}\n{codigo}\n```"
+        separador = "\n" if marcador.startswith("<!--") else "\n\n"
+        return f"{marcador}{separador}```{lang}\n{codigo}\n```"
 
-    novo = re.sub(r"^<!-- snippet: ([a-z0-9-]+) -->\n```([a-z]+)\n.*?^```", trocar, texto, flags=re.M | re.S)
+    padrao = r"^(?P<marcador><!-- snippet: (?P<id>[a-z0-9-]+) -->|\[//\]: # \(snippet: (?P<id2>[a-z0-9-]+)\))\n\n?```(?P<lang>[a-z]+)\n.*?^```"
+    novo = re.sub(padrao, trocar, texto, flags=re.M | re.S)
     if faltando:
-        raise SystemExit("trechos inexistentes: " + ", ".join(faltando))
+        raise SystemExit(f"{caminho}: trechos inexistentes: " + ", ".join(faltando))
     caminho.write_text(novo, encoding="utf-8")
-    print(len(re.findall(r"^<!-- snippet: ", novo, re.M)), "blocos preenchidos")
+    quantos = len(re.findall(r"^(<!-- snippet: |\[//\]: # \(snippet: )", novo, re.M))
+    print(caminho, quantos, "blocos preenchidos")
+
+
+def main() -> None:
+    todos = trechos()
+    for arquivo in sys.argv[1:]:
+        preencher(Path(arquivo), todos)
 
 
 if __name__ == "__main__":

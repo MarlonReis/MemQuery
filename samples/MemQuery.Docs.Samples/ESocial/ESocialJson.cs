@@ -24,8 +24,10 @@ namespace MemQuery.Docs.Samples.ESocial.S1200
     /// var info = MemQuery.Docs.Samples.ESocial.S1200.S1200Json.Default.ESocialS1200;
     /// </code>
     /// </example>
+    // begin-snippet: json-contexto
     [JsonSerializable(typeof(ESocialS1200))]
     public sealed partial class S1200Json : JsonSerializerContext;
+    // end-snippet
 }
 
 namespace MemQuery.Docs.Samples.ESocial.S1210

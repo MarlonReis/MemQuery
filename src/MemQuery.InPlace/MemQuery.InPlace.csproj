@@ -2,7 +2,8 @@
   <PropertyGroup>
     <RootNamespace>MemQuery.InPlace</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Description>DML no lugar para o MemQuery: InsertInPlace, UpdateInPlace, DeleteInPlace, UpsertInPlace e MergeInPlace alteram a própria IList&lt;T&gt;, com a mesma semântica SQL do núcleo.</Description>
+    <Description>DML no lugar para o MemQuery: InsertInPlace, UpdateInPlace, DeleteInPlace, UpsertInPlace, MergeInPlace e TruncateInPlace alteram a própria IList&lt;T&gt;, com o mesmo WHERE e a mesma semântica SQL do núcleo.</Description>
+    <PackageTags>$(PackageTags);dml;upsert;merge</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MemQuery\MemQuery.csproj" />

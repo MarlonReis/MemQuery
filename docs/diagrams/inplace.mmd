@@ -1,0 +1,5 @@
+flowchart LR
+    L["IList#lt;T#gt;<br/>tabela em memória"] --> F["Núcleo: Update, Delete, Upsert, Merge"]
+    F --> R["DmlResult#lt;T#gt;<br/>lista nova; a original não muda"]
+    L --> I["MemQuery.InPlace:<br/>UpdateInPlace, DeleteInPlace,<br/>UpsertInPlace, MergeInPlace"]
+    I --> M["a própria lista muda<br/>e o método devolve as contagens"]

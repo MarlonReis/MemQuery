@@ -1,36 +1,959 @@
 # MemQuery
 
-Consultas fluentes em memória com a semântica do SQL sobre coleções .NET. `NULL` segue a lógica de três valores,
-caminhos como `e.Trabalhador.Endereco.Cidade` não lançam `NullReferenceException`, e cada recurso é conferido contra
-o SQLite. Depende só da BCL.
+[![NuGet](https://img.shields.io/nuget/v/MemQuery.svg?label=NuGet)](https://www.nuget.org/packages/MemQuery)
+[![Downloads](https://img.shields.io/nuget/dt/MemQuery.svg?label=downloads)](https://www.nuget.org/packages/MemQuery)
+[![CI](https://github.com/MarlonReis/MemQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/MarlonReis/MemQuery/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE)
 
-```cs
-using MemQuery;
+Consultas em memória com a semântica do SQL sobre coleções .NET: `WHERE`, `JOIN`, `GROUP BY`, janelas e `CASE`
+escritos em C#, com a lógica de três valores do `NULL` e o resultado conferido linha a linha contra o SQLite.
 
-var vencimentos = rubricas.AsQuery()
-    .Where(r => r.TpRubr).EqualTo(1)
-    .And(r => r.NatRubr).Between(1000, 1999)
-    .OrderBy(r => r.CodRubr)
-    .ToList();
+## Principais recursos
 
-var totais = itens.AsQuery()
-    .LeftJoin(rubricas, i => i.CodRubr, r => r.CodRubr, (i, r) => new { i.Matricula, i.VrRubr, Cadastrada = r.HasValue })
-    .GroupBy(x => x.Matricula)
-    .Select(g => new { Matricula = g.Key, Total = g.Sum(x => x.VrRubr) });
+- **Semântica SQL de verdade:** comparação com `NULL` é `UNKNOWN`, `NOT IN` com `NULL` não devolve nada, `SUM` de
+  conjunto vazio é `NULL` e `ORDER BY` aceita `NULLS FIRST/LAST`.
+- **Caminhos null-safe:** `e.Trabalhador.Endereco.Cidade` com um elo nulo vira `NULL`, sem `NullReferenceException`.
+- **SQL completo:** `JOIN` (inner, left, right, full, cross, apply), `GROUP BY` com `ROLLUP`/`CUBE`, subconsultas,
+  operações de conjunto, `CASE`, funções de janela, CTE recursiva, `PIVOT` e DML funcional.
+- **Materialização direta:** `ToSet`, `ToMap`, `ToLookup`, `ToFrozenMap`, filas, pilhas, `ToAsyncEnumerable` e
+  `ToChannel`, com política de chave repetida.
+- **Só a BCL:** nenhuma dependência externa, compatível com trimming e Native AOT.
+- **Analisadores incluídos:** MQ0001 a MQ0004 avisam sobre os erros mais comuns ao escrever consultas.
+
+## Instalação
+
+```bash
+dotnet add package MemQuery
 ```
 
-- **SQL completo:** `WHERE` com `BETWEEN`, `IN`, `LIKE`, `SIMILAR TO` e `IS DISTINCT FROM`; `INNER`, `LEFT`, `RIGHT`,
-  `FULL`, `CROSS JOIN` e `APPLY`; `GROUP BY`, `HAVING`, `ROLLUP`, `CUBE` e `GROUPING SETS`; funções de janela; `CASE`;
-  CTE recursiva; `PIVOT`/`UNPIVOT`; `UNION`, `INTERSECT` e `EXCEPT`.
-- **DML funcional:** `Insert`, `Update`, `Delete`, `Upsert` e `Merge` devolvem a tabela nova com `RETURNING`.
-- **Materialização:** `ToSet`, `ToMap`, `ToFrozenMap`, `ToLookup`, `ToPriorityQueue`, `ToChannel` e outras, com
-  política de chave repetida.
-- **Analisadores incluídos:** MQ0001 a MQ0004.
-- **.NET 8, 9 e 10**, compatível com trimming e Native AOT.
+```xml
+<PackageReference Include="MemQuery" Version="0.1.0" />
+```
 
-Pacotes complementares: `MemQuery.Xml`, `MemQuery.Json`, `MemQuery.Csv`, `MemQuery.InPlace` e
-`MemQuery.Extensions.DependencyInjection`.
+| Framework | Suporte |
+| --- | --- |
+| .NET 8 (LTS) | sim |
+| .NET 9 | sim |
+| .NET 10 (LTS) | sim |
 
-Antes este pacote se chamava `FluentQuery.Core`; o namespace era `FluentQuery`. Troque o pacote e os `using` por `MemQuery`.
+Para ler XML, JSON ou CSV, instale também o pacote do formato (lista no fim desta página).
 
-Documentação completa: <https://github.com/MarlonReis/MemQuery>.
+## Início rápido
+
+As três rubricas de maior total na folha de outubro (S-1200), com a descrição da tabela de rubricas (S-1010):
+
+[//]: # (snippet: pkg-inicio)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var maiores = itens
+    .Where(i => i.PerRef).EqualTo("2026-10")                          // WHERE perRef = '2026-10'
+    .InnerJoin(rubricas, i => i.CodRubr, r => r.CodRubr,               // JOIN S-1010 ON codRubr
+        (i, r) => new { i.CodRubr, r.DscRubr, r.TpRubr, i.VrRubr })
+    .GroupBy(x => (x.CodRubr, x.DscRubr, x.TpRubr))                    // GROUP BY
+    .OrderByDescending(g => g.Sum(x => x.VrRubr))                      // ORDER BY SUM(vrRubr) DESC
+    .Take(3)                                                           // FETCH FIRST 3 ROWS
+    .Select(g => new { g.Key.CodRubr, g.Key.DscRubr, g.Key.TpRubr, Total = g.Sum(x => x.VrRubr) })
+    .ToList();
+```
+
+[//]: # (result: pkg-inicio)
+
+| CodRubr | DscRubr | TpRubr | Total |
+| --- | --- | --- | --- |
+| SAL | Salário base | 1 | 29050.00 |
+| FER | Férias | 1 | 13066.67 |
+| INSS | INSS do empregado | 2 | 2983.61 |
+
+O SQL equivalente:
+
+```sql
+SELECT i.codRubr, r.dscRubr, r.tpRubr, SUM(i.vrRubr) AS total
+FROM itens i JOIN rubricas r ON r.codRubr = i.codRubr
+WHERE i.perRef = '2026-10'
+GROUP BY i.codRubr, r.dscRubr, r.tpRubr
+ORDER BY total DESC
+FETCH FIRST 3 ROWS ONLY;
+```
+
+## Como o pacote se encaixa
+
+O núcleo não lê formatos: recebe qualquer `IEnumerable<T>`. Os pacotes de formato e de integração dependem dele.
+
+![Os pacotes de formato e de integração dependem do núcleo](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/pacotes.svg)
+
+Uma consulta é uma sequência de operadores adiados. Nada é lido até a materialização:
+
+![Pipeline da consulta, da fonte à materialização](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/pipeline.svg)
+
+As classes principais do núcleo:
+
+![Classes do núcleo: Query, Condition, Maybe, SqlBool e MemQueryOptions](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/nucleo-classes.svg)
+
+## Guia dos recursos
+
+### Os dados dos exemplos
+
+Os exemplos usam uma massa fictícia do eSocial, leiaute S-1.3, na competência 2026-10:
+
+- 15 eventos **S-1010** (tabela de rubricas do empregador);
+- 6 eventos **S-1200** (remuneração de 6 trabalhadores, um deles com férias e diferenças de período anterior);
+- 5 eventos **S-1210** (pagamentos; um trabalhador ficou sem pagamento de propósito).
+
+`Eventos.S1010()`, `Eventos.S1200()` e `Eventos.S1210()` leem os XML com o MemQuery.Xml, e `Rubricas()`, `Itens()`
+e `Pagamentos()` achatam os eventos nos records abaixo. Os modelos completos dos três eventos foram gerados dos XSDs
+oficiais. O código das visões está em
+[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/samples/MemQuery.Docs.Samples/ESocial/Visoes.cs).
+
+[//]: # (snippet: visao-rubrica)
+
+```csharp
+public sealed record Rubrica(
+    string CodRubr, string IdeTabRubr, string IniValid, string DscRubr,
+    int NatRubr, int TpRubr, string CodIncCP, int CodIncIRRF, string CodIncFGTS);
+```
+
+[//]: # (snippet: visao-item)
+
+```csharp
+public sealed record ItemRemuneracao(
+    string CpfTrab, string PerApur, string IdeDmDev, string PerRef, string NrInscEstab, string CodLotacao,
+    string? Matricula, string CodRubr, string IdeTabRubr, decimal? QtdRubr, decimal? FatorRubr, decimal VrRubr);
+```
+
+[//]: # (snippet: visao-pagamento)
+
+```csharp
+public sealed record Pagamento(
+    string CpfBenef, string PerApur, DateTime DtPgto, int TpPgto, string PerRef, string IdeDmDev, decimal VrLiq);
+```
+
+### Query&lt;T&gt; e execução adiada
+
+`AsQuery()` ou `Query.From(...)` criam uma `Query<T>`, que só guarda os operadores. A fonte é lida quando a consulta
+é enumerada, e cada enumeração lê de novo. A consulta é imutável: cada operador devolve uma consulta nova.
+
+```sql
+-- uma view: nada é lido até o SELECT que a usa
+CREATE VIEW documentos AS SELECT * FROM s1200;
+```
+
+[//]: # (snippet: conceito-adiado)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var lidos = 0;
+var documentos = Massa.XmlS1200.AsQuery().Select(xml => { lidos++; return xml; });
+
+var antes = lidos;                       // 0: montar a consulta não lê nada
+var dois = documentos.Take(2).ToList();  // enumera: lê só o necessário
+var depois = lidos;                      // 2
+var deNovo = documentos.Count();         // cada enumeração lê de novo: +6
+
+var resultado = new { Antes = antes, DepoisDoTake = depois, DepoisDoCount = lidos };
+```
+
+[//]: # (result: conceito-adiado)
+
+| Antes | DepoisDoTake | DepoisDoCount |
+| --- | --- | --- |
+| 0 | 2 | 8 |
+
+### Condition e a lógica de três valores
+
+`Where(coluna)` devolve uma `Condition`, e o operador escolhido (`EqualTo`, `Between`, `In`, `IsNull`...) volta para
+a consulta. A condição é avaliada como no SQL: `TRUE`, `FALSE` ou `UNKNOWN`, e só `TRUE` passa.
+
+```sql
+SELECT COUNT(*) FROM itens WHERE fatorRubr <> 50;                   -- NULL fica de fora
+SELECT COUNT(*) FROM itens WHERE fatorRubr IS DISTINCT FROM 50;     -- NULL entra
+```
+
+[//]: # (snippet: conceito-tres-valores)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var itens = Eventos.S1200().Itens();
+
+var diferente = itens.Where(i => i.FatorRubr).NotEqualTo(50m).Count();     // fatorRubr <> 50: NULL fica de fora
+var distinto = itens.Where(i => i.FatorRubr).IsDistinctFrom(50m).Count();  // IS DISTINCT FROM 50: NULL entra
+var nulos = itens.Where(i => i.FatorRubr).IsNull().Count();
+
+var resultado = new { Total = itens.Count(), Diferente = diferente, Distinto = distinto, Nulos = nulos };
+```
+
+[//]: # (result: conceito-tres-valores)
+
+| Total | Diferente | Distinto | Nulos |
+| --- | --- | --- | --- |
+| 33 | 18 | 32 | 14 |
+
+### WHERE
+
+Comparações, `BETWEEN`, `IN`, texto (`Like`, `ILike`, `SimilarTo`, `Matches`), datas e booleanos, encadeados com
+`And` e `Or`.
+
+```sql
+SELECT matricula, codRubr, vrRubr FROM itens
+WHERE vrRubr BETWEEN 1000 AND 5000 AND codLotacao <> 'DIR' AND perRef >= '2026-10';
+```
+
+[//]: # (snippet: where-comparacoes)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var itens = Eventos.S1200().Itens()
+    .Where(i => i.VrRubr).Between(1000m, 5000m)          // vrRubr BETWEEN 1000 AND 5000
+    .And(i => i.CodLotacao).NotEqualTo("DIR")            // AND codLotacao <> 'DIR'
+    .And(i => i.PerRef).GreaterThanOrEqualTo("2026-10")  // AND perRef >= '2026-10'
+    .Select(i => new { i.Matricula, i.CodRubr, i.VrRubr });
+```
+
+[//]: # (result: where-comparacoes)
+
+| Matricula | CodRubr | VrRubr |
+| --- | --- | --- |
+| 1002 | SAL | 4200.00 |
+| 2001 | SAL | 3100.00 |
+| 2002 | SAL | 2800.00 |
+| 2003 | SAL | 2650.00 |
+
+Com `IN` e `NOT IN`, um `NULL` na coluna nunca é contado como fora da lista:
+
+```sql
+SELECT COUNT(*) FROM itens WHERE fatorRubr NOT IN (14, 27.5);   -- linhas com fatorRubr NULL não entram
+```
+
+[//]: # (snippet: where-in)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var itens = Eventos.S1200().Itens();
+
+var tributos = itens.Where(i => i.CodRubr).In("INSS", "IRRF", "IRRFFER").Count();         // IN (...)
+var foraDaLoja = itens.Where(i => i.CodLotacao).Not().In("LOJA").Count();                 // NOT IN ('LOJA')
+var semFator = itens.Where(i => i.FatorRubr).Not().In(14m, 27.5m).Count();                // NULL NOT IN (...) é UNKNOWN
+
+var resultado = new { Tributos = tributos, ForaDaLoja = foraDaLoja, FatorForaDe14e27 = semFator };
+```
+
+[//]: # (result: where-in)
+
+| Tributos | ForaDaLoja | FatorForaDe14e27 |
+| --- | --- | --- |
+| 11 | 20 | 13 |
+
+### ORDER BY com NULLS FIRST/LAST
+
+`OrderBy`, `OrderByDescending`, `ThenBy` e `ThenByDescending` aceitam `NullOrdering`. O padrão segue o ANSI e o
+PostgreSQL: `NULL` no fim do `ASC` e no começo do `DESC`.
+
+```sql
+SELECT codRubr, qtdRubr FROM itens WHERE matricula = '1001'
+ORDER BY qtdRubr DESC NULLS LAST, codRubr;
+```
+
+[//]: # (snippet: order-nulls)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var itensDaAna = Eventos.S1200().Itens()
+    .Where(i => i.Matricula).EqualTo("1001")
+    .OrderByDescending(i => i.QtdRubr, NullOrdering.Last)   // ORDER BY qtdRubr DESC NULLS LAST
+    .ThenBy(i => i.CodRubr)                                 //        , codRubr
+    .Select(i => new { i.CodRubr, i.QtdRubr });
+```
+
+[//]: # (result: order-nulls)
+
+| CodRubr | QtdRubr |
+| --- | --- |
+| SAL | 220.00 |
+| HE50 | 10.00 |
+| DSR | NULL |
+| INSS | NULL |
+| IRRF | NULL |
+| PLSAU | NULL |
+
+### Paginação
+
+`Skip`/`Take` (`OFFSET`/`FETCH`), `TakeLast`, `SkipWhile`/`TakeWhile` e `TakeWithTies`, que traz os empates da
+última posição.
+
+```sql
+SELECT codRubr FROM rubricas ORDER BY codRubr OFFSET 5 ROWS FETCH NEXT 5 ROWS ONLY;
+SELECT * FROM itens WHERE codRubr = 'INSS' ORDER BY fatorRubr DESC FETCH FIRST 2 ROWS WITH TIES;
+```
+
+[//]: # (snippet: paginacao)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var porCodigo = Eventos.S1010().Rubricas().OrderBy(r => r.CodRubr).Select(r => r.CodRubr);
+var inss = Eventos.S1200().Itens().Where(i => i.CodRubr).EqualTo("INSS").OrderByDescending(i => i.FatorRubr);
+
+var resultado = new[]
+{
+    new { Operador = "Skip(5).Take(5)", Codigos = string.Join(", ", porCodigo.Skip(5).Take(5)) },     // OFFSET 5 FETCH NEXT 5
+    new { Operador = "TakeLast(2)", Codigos = string.Join(", ", porCodigo.TakeLast(2)) },
+    new { Operador = "SkipLast(12)", Codigos = string.Join(", ", porCodigo.SkipLast(12)) },
+    new { Operador = "TakeWhile(< 'F')", Codigos = string.Join(", ", porCodigo.TakeWhile(c => string.CompareOrdinal(c, "F") < 0)) },
+    new { Operador = "SkipWhile(< 'P')", Codigos = string.Join(", ", porCodigo.SkipWhile(c => string.CompareOrdinal(c, "P") < 0)) },
+    new { Operador = "INSS: Take(2)", Codigos = string.Join(", ", inss.Take(2).Select(i => $"{i.Matricula}:{i.FatorRubr}")) },
+    new { Operador = "INSS: TakeWithTies(2)", Codigos = string.Join(", ", inss.TakeWithTies(2).Select(i => $"{i.Matricula}:{i.FatorRubr}")) },
+};
+```
+
+[//]: # (result: paginacao)
+
+| Operador | Codigos |
+| --- | --- |
+| Skip(5).Take(5) | HE50, INSAL, INSS, IRRF, IRRFFER |
+| TakeLast(2) | SAL, VT |
+| SkipLast(12) | ADNOT, ALIM |
+| TakeWhile(< 'F') | ADNOT, ALIM, D13, DSR |
+| SkipWhile(< 'P') | PENS, PLSAU, SAL, VT |
+| INSS: Take(2) | 1001:14.00, 1003:14.00 |
+| INSS: TakeWithTies(2) | 1001:14.00, 1003:14.00, 1003:14.00 |
+
+### GROUP BY e HAVING
+
+`GroupBy` devolve grupos com `Key`; `Having` filtra os grupos antes do `Select`.
+
+```sql
+SELECT codLotacao, COUNT(DISTINCT cpfTrab), SUM(vrRubr) FROM vencimentos
+GROUP BY codLotacao HAVING SUM(vrRubr) > 10000 ORDER BY SUM(vrRubr) DESC;
+```
+
+[//]: # (snippet: group-having)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var vencimentos = Eventos.S1200().Itens()
+    .InnerJoin(Eventos.S1010().Rubricas(), i => i.CodRubr, r => r.CodRubr, (i, r) => new { i.CodLotacao, i.CpfTrab, r.TpRubr, i.VrRubr })
+    .Where(x => x.TpRubr).EqualTo(1);
+
+var porLotacao = vencimentos
+    .GroupBy(x => x.CodLotacao)
+    .Having(g => g.Sum(x => x.VrRubr) > 10000m)                       // HAVING SUM(vrRubr) > 10000
+    .OrderByDescending(g => g.Sum(x => x.VrRubr))
+    .Select(g => new { Lotacao = g.Key, Trabalhadores = g.Select(x => x.CpfTrab).Distinct().Count(), Total = g.Sum(x => x.VrRubr) });
+```
+
+[//]: # (result: group-having)
+
+| Lotacao | Trabalhadores | Total |
+| --- | --- | --- |
+| DIR | 1 | 23258.67 |
+| ADM | 2 | 11231.82 |
+
+### Agregações
+
+Além de `Count`, `Sum`, `Min`, `Max` e `Average` (que ignoram `NULL`), `AggregateWith` aceita os agregadores de
+`Aggregators`: `StringAgg`, `Median`, `Percentile`, `Mode`, `BoolAnd`, `Distinct()` e outros.
+
+```sql
+SELECT codLotacao, STRING_AGG(DISTINCT codRubr, ','), PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY vrRubr)
+FROM itens GROUP BY codLotacao;
+```
+
+[//]: # (snippet: agregacoes-grupo)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var porLotacao = Eventos.S1200().Itens()
+    .GroupBy(i => i.CodLotacao)
+    .OrderBy(g => g.Key)
+    .Select(g => new
+    {
+        Lotacao = g.Key,
+        Rubricas = g.AggregateWith(i => i.CodRubr, Aggregators.StringAgg(",", StringComparer.Ordinal).Distinct()),  // STRING_AGG(DISTINCT ...)
+        Mediana = g.AggregateWith(i => i.VrRubr, Aggregators.Median<decimal>()),
+    });
+```
+
+[//]: # (result: agregacoes-grupo)
+
+| Lotacao | Rubricas | Mediana |
+| --- | --- | --- |
+| ADM | ALIM,DSR,HE50,INSS,IRRF,PLSAU,SAL,VT | 426.15 |
+| DIR | FER,INSS,IRRF,IRRFFER,PENS,PLSAU,SAL | 1470 |
+| LOJA | ADNOT,DSR,INSAL,INSS,PREMIO,SAL,VT | 244.52 |
+
+### JOINs e Maybe&lt;T&gt;
+
+`InnerJoin`, `LeftJoin`, `RightJoin`, `FullJoin`, `CrossJoin`, `CrossApply` e `OuterApply`. No lado que pode faltar
+de uma junção externa, o valor chega como `Maybe<T>`: `HasValue` diz se a linha existe, e `Select(...)` com
+`GetValueOrDefault()` lê o valor sem risco de `NullReferenceException`.
+
+```sql
+SELECT i.codRubr, r.dscRubr, r.natRubr, r.tpRubr, i.vrRubr
+FROM itens i JOIN rubricas r ON i.codRubr = r.codRubr WHERE i.matricula = '2001';
+```
+
+[//]: # (snippet: join-inner)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var itensDaCarla = Eventos.S1200().Itens()
+    .Where(i => i.Matricula).EqualTo("2001")
+    .InnerJoin(Eventos.S1010().Rubricas(),
+        i => i.CodRubr,                                  // ON i.codRubr = r.codRubr
+        r => r.CodRubr,
+        (i, r) => new { i.CodRubr, r.DscRubr, r.NatRubr, r.TpRubr, i.VrRubr });
+```
+
+[//]: # (result: join-inner)
+
+| CodRubr | DscRubr | NatRubr | TpRubr | VrRubr |
+| --- | --- | --- | --- | --- |
+| SAL | Salário base | 1000 | 1 | 3100.00 |
+| ADNOT | Adicional noturno | 1205 | 1 | 112.73 |
+| DSR | Descanso semanal remunerado | 1002 | 1 | 22.55 |
+| INSAL | Adicional de insalubridade | 1202 | 1 | 303.60 |
+| INSS | INSS do empregado | 9201 | 2 | 306.89 |
+| VT | Desconto de vale-transporte | 9216 | 2 | 186.00 |
+
+```sql
+SELECT i.codRubr, i.vrRubr, r.codRubr IS NOT NULL AS cadastrada, r.natRubr
+FROM itens i LEFT JOIN rubricas r ON i.codRubr = r.codRubr WHERE i.matricula = '2002';
+```
+
+[//]: # (snippet: join-left)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var itensDoDiego = Eventos.S1200().Itens()
+    .Where(i => i.Matricula).EqualTo("2002")
+    .LeftJoin(Eventos.S1010().Rubricas(), i => i.CodRubr, r => r.CodRubr,
+        (i, r) => new { i.CodRubr, i.VrRubr, Cadastrada = r.HasValue, Natureza = r.Select(x => (int?)x.NatRubr).GetValueOrDefault() });
+```
+
+[//]: # (result: join-left)
+
+| CodRubr | VrRubr | Cadastrada | Natureza |
+| --- | --- | --- | --- |
+| SAL | 2800.00 | true | 1000 |
+| PREMIO | 350.00 | false | NULL |
+| INSS | 244.52 | true | 9201 |
+| VT | 168.00 | true | 9216 |
+
+### UNION, INTERSECT e EXCEPT
+
+As versões sem `ALL` removem repetições; `UnionAll`, `IntersectAll` e `ExceptAll` mantêm a multiplicidade.
+
+```sql
+SELECT cpfTrab FROM s1200 EXCEPT SELECT cpfBenef FROM s1210;   -- remunerados sem pagamento
+```
+
+[//]: # (snippet: conjuntos)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var remunerados = Eventos.S1200().Select(e => e.EvtRemun.IdeTrabalhador.CpfTrab);
+var pagos = Eventos.S1210().Select(e => e.EvtPgtos.IdeBenef.CpfBenef);
+var codigosUsados = Eventos.S1200().Itens().Select(i => i.CodRubr);           // com repetição
+var codigosCadastrados = Eventos.S1010().Rubricas().Select(r => r.CodRubr);
+
+var resultado = new[]
+{
+    new { Operacao = "UNION", Linhas = remunerados.Union(pagos).Count() },
+    new { Operacao = "UNION ALL", Linhas = remunerados.UnionAll(pagos).Count() },
+    new { Operacao = "INTERSECT", Linhas = remunerados.Intersect(pagos).Count() },
+    new { Operacao = "EXCEPT (sem S-1210)", Linhas = remunerados.Except(pagos).Count() },
+    new { Operacao = "INTERSECT ALL (códigos)", Linhas = codigosUsados.IntersectAll(codigosCadastrados).Count() },
+    new { Operacao = "EXCEPT ALL (códigos)", Linhas = codigosUsados.ExceptAll(codigosCadastrados).Count() },
+    new { Operacao = "EXCEPT (códigos sem cadastro)", Linhas = codigosUsados.Except(codigosCadastrados).Count() },
+    new { Operacao = "Append + Prepend", Linhas = pagos.Prepend("00000000000").Append("99999999999").Count() },
+};
+```
+
+[//]: # (result: conjuntos)
+
+| Operacao | Linhas |
+| --- | --- |
+| UNION | 6 |
+| UNION ALL | 11 |
+| INTERSECT | 5 |
+| EXCEPT (sem S-1210) | 1 |
+| INTERSECT ALL (códigos) | 13 |
+| EXCEPT ALL (códigos) | 20 |
+| EXCEPT (códigos sem cadastro) | 1 |
+| Append + Prepend | 7 |
+
+### Subconsultas
+
+`WhereExists`, `WhereNotExists`, `OrExists`, `In(subconsulta)`, `Any`/`All` com `SqlComparison` e `AsScalar()`
+para uma subconsulta escalar.
+
+```sql
+SELECT * FROM rubricas r WHERE EXISTS (SELECT 1 FROM itens i WHERE i.codRubr = r.codRubr);
+SELECT * FROM rubricas r WHERE NOT EXISTS (SELECT 1 FROM itens i WHERE i.codRubr = r.codRubr);
+```
+
+[//]: # (snippet: subconsulta-exists)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var itens = Eventos.S1200().Itens().ToList();
+var rubricas = Eventos.S1010().Rubricas();
+
+var usadas = rubricas.WhereExists(r => itens.Where(i => i.CodRubr == r.CodRubr));          // WHERE EXISTS (SELECT ...)
+var semUso = rubricas.WhereNotExists(r => itens.Where(i => i.CodRubr == r.CodRubr));       // WHERE NOT EXISTS (...)
+var descontoOuSemUso = rubricas.Where(r => r.TpRubr).EqualTo(2)
+    .OrNotExists(r => itens.Where(i => i.CodRubr == r.CodRubr));                            // ... OR NOT EXISTS (...)
+var vencimentoOuUsada = rubricas.Where(r => r.TpRubr).EqualTo(1)
+    .OrExists(r => itens.Where(i => i.CodRubr == r.CodRubr));
+
+var resultado = new
+{
+    Usadas = usadas.Count(),
+    SemUso = string.Join(", ", semUso.Select(r => r.CodRubr)),
+    DescontoOuSemUso = descontoOuSemUso.Count(),
+    VencimentoOuUsada = vencimentoOuUsada.Count(),
+};
+```
+
+[//]: # (result: subconsulta-exists)
+
+| Usadas | SemUso | DescontoOuSemUso | VencimentoOuUsada |
+| --- | --- | --- | --- |
+| 13 | D13 | 8 | 14 |
+
+### CASE
+
+`Case.Of<T, TResult>()` monta um `CASE WHEN ... THEN ... ELSE ... END`. `WhenQuery` usa a mesma condição de um
+`Where`, com a lógica de três valores; sem `Else`, o resultado é `Maybe<TResult>` (`NULL`).
+
+```sql
+SELECT codRubr,
+       CASE WHEN tpRubr = 1 THEN 'Vencimento' WHEN tpRubr = 2 THEN 'Desconto' ELSE 'Informativa' END,
+       CASE WHEN codIncIRRF IN (31, 32, 33) THEN 'Retenção de IRRF'
+            WHEN natRubr = 9203 THEN 'IRRF sem incidência de retenção' END
+FROM rubricas WHERE codRubr IN ('SAL', 'INSS', 'IRRF', 'IRRFFER', 'VT');
+```
+
+[//]: # (snippet: case)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+Func<Rubrica, string> tipo = Case.Of<Rubrica, string>()
+    .When(r => r.TpRubr == 1, "Vencimento")
+    .When(r => r.TpRubr == 2, "Desconto")
+    .Else("Informativa");                                                           // CASE ... ELSE ... END
+
+Func<Rubrica, Maybe<string>> retencao = Case.Of<Rubrica, string>()
+    .WhenQuery(w => w.Where(r => r.CodIncIRRF).In(31, 32, 33), "Retenção de IRRF")  // WHEN codIncIRRF IN (31, 32, 33)
+    .WhenQuery(w => w.Where(r => r.NatRubr).EqualTo(9203), "IRRF sem incidência de retenção")
+    .End();                                                                         // sem ELSE: NULL
+
+var resultado = Eventos.S1010().Rubricas()
+    .Where(r => r.CodRubr).In("SAL", "INSS", "IRRF", "IRRFFER", "VT")
+    .Select(r => new { r.CodRubr, Tipo = tipo(r), Retencao = retencao(r) });
+```
+
+[//]: # (result: case)
+
+| CodRubr | Tipo | Retencao |
+| --- | --- | --- |
+| INSS | Desconto | NULL |
+| IRRF | Desconto | Retenção de IRRF |
+| IRRFFER | Desconto | IRRF sem incidência de retenção |
+| SAL | Vencimento | NULL |
+| VT | Desconto | NULL |
+
+### Funções de janela
+
+`WithRowNumber`, `WithRank`, `WithDenseRank`, `WithLag`, `WithLead`, `WithRunningTotal`, `WithAggregate` com
+`WindowFrame` (`ROWS`, `RANGE`, `GROUPS`) e `WithWindow` para várias funções na mesma partição.
+
+```sql
+SELECT codRubr, matricula, fatorRubr, vrRubr,
+       ROW_NUMBER() OVER (PARTITION BY codRubr ORDER BY vrRubr DESC),
+       RANK()       OVER (PARTITION BY codRubr ORDER BY fatorRubr DESC),
+       DENSE_RANK() OVER (PARTITION BY codRubr ORDER BY fatorRubr DESC)
+FROM itens WHERE codRubr IN ('INSS', 'IRRF') AND perRef = '2026-10';
+```
+
+[//]: # (snippet: janela-ranking)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var tributos = Eventos.S1200().Itens()
+    .Where(i => i.CodRubr).In("INSS", "IRRF")
+    .And(i => i.PerRef).EqualTo("2026-10");
+
+var posicao = tributos.WithRowNumber(i => i.VrRubr, partitionBy: i => i.CodRubr, descending: true)
+    .ToMap(x => (x.Item.CodRubr, x.Item.Matricula), x => x.RowNumber);
+var rank = tributos.WithRank(i => i.FatorRubr, partitionBy: i => i.CodRubr, descending: true)
+    .ToMap(x => (x.Item.CodRubr, x.Item.Matricula), x => x.Rank);
+var denso = tributos.WithDenseRank(i => i.FatorRubr, partitionBy: i => i.CodRubr, descending: true)
+    .ToMap(x => (x.Item.CodRubr, x.Item.Matricula), x => x.DenseRank);
+
+var resultado = tributos.OrderBy(i => i.CodRubr).ThenByDescending(i => i.VrRubr).Select(i => new
+{
+    i.CodRubr,
+    i.Matricula,
+    i.FatorRubr,
+    i.VrRubr,
+    RowNumber = posicao[(i.CodRubr, i.Matricula)],       // ROW_NUMBER() OVER (PARTITION BY codRubr ORDER BY vrRubr DESC)
+    Rank = rank[(i.CodRubr, i.Matricula)],               // RANK() OVER (PARTITION BY codRubr ORDER BY fatorRubr DESC)
+    DenseRank = denso[(i.CodRubr, i.Matricula)],
+});
+```
+
+[//]: # (result: janela-ranking)
+
+| CodRubr | Matricula | FatorRubr | VrRubr | RowNumber | Rank | DenseRank |
+| --- | --- | --- | --- | --- | --- | --- |
+| INSS | 1003 | 14.00 | 951.63 | 1 | 1 | 1 |
+| INSS | 1001 | 14.00 | 828.39 | 2 | 1 | 1 |
+| INSS | 1002 | 12.00 | 426.15 | 3 | 3 | 2 |
+| INSS | 2001 | 12.00 | 306.89 | 4 | 3 | 2 |
+| INSS | 2002 | 9.00 | 244.52 | 5 | 5 | 3 |
+| INSS | 2003 | 9.00 | 226.03 | 6 | 5 | 3 |
+| IRRF | 1003 | 27.50 | 1589.80 | 1 | 1 | 1 |
+| IRRF | 1001 | 27.50 | 912.47 | 2 | 1 | 1 |
+| IRRF | 1002 | 22.50 | 212.66 | 3 | 3 | 2 |
+
+### Materialização em coleções .NET
+
+Cada coleção tem o seu `To...`, que materializa direto, com a capacidade já calculada e a política de chave
+repetida escolhida (`Throw`, `KeepFirst`, `KeepLast`). Para escolher a coleção:
+
+![Qual método To... usar](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/qual-colecao.svg)
+
+[//]: # (snippet: mat-mapas)
+
+```csharp
+using System.Collections.Concurrent;
+using System.Collections.Frozen;
+using System.Collections.Immutable;
+using System.Collections.ObjectModel;
+using MemQuery.Docs.Samples;
+
+var rubricas = Eventos.S1010().Rubricas();
+var itens = Eventos.S1200().Itens();
+
+Dictionary<string, Rubrica> porCodigo = rubricas.ToMap(r => r.CodRubr);                   // chave repetida: DuplicateKeyException
+FrozenDictionary<string, string> descricao = rubricas.ToFrozenMap(r => r.CodRubr, r => r.DscRubr);
+SortedDictionary<int, Rubrica> porNatureza = rubricas.ToSortedMap(r => r.NatRubr, DuplicateKeyPolicy.KeepFirst);
+SortedList<string, int> naturezas = rubricas.ToSortedList(r => r.CodRubr, r => r.NatRubr);
+ReadOnlyDictionary<string, decimal> primeiroSal = itens.Where(i => i.CodRubr).EqualTo("SAL")
+    .ToReadOnlyMap(i => i.Matricula!, i => i.VrRubr, DuplicateKeyPolicy.KeepFirst);        // INSERT ... ON CONFLICT DO NOTHING
+ImmutableDictionary<string, decimal> ultimoSal = itens.Where(i => i.CodRubr).EqualTo("SAL")
+    .ToImmutableMap(i => i.Matricula!, i => i.VrRubr, DuplicateKeyPolicy.KeepLast);        // ... DO UPDATE (a última vence)
+ConcurrentDictionary<string, Rubrica> concorrente = rubricas.ToConcurrentMap(r => r.CodRubr, StringComparer.OrdinalIgnoreCase, DuplicateKeyPolicy.Throw);
+
+var resultado = new
+{
+    ToMap = porCodigo["IRRF"].DscRubr,
+    ToFrozenMap = descricao["IRRF"],
+    ToSortedMap = porNatureza.First().Value.CodRubr,
+    ToSortedList = naturezas.Keys[0],
+    KeepFirst = primeiroSal["1003"],                 // SAL de 2026-10 vem antes do período anterior
+    KeepLast = ultimoSal["1003"],
+    ToConcurrentMap = concorrente["irrf"].CodRubr,
+};
+```
+
+[//]: # (result: mat-mapas)
+
+| ToMap | ToFrozenMap | ToSortedMap | ToSortedList | KeepFirst | KeepLast | ToConcurrentMap |
+| --- | --- | --- | --- | --- | --- | --- |
+| IRRF mensal | IRRF mensal | SAL | ADNOT | 9800.00 | 392.00 | IRRF |
+
+## Receitas eSocial
+
+Como os três eventos se relacionam:
+
+![Relação entre S-1010, S-1200 e S-1210](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/esocial-er.svg)
+
+### Totais por rubrica (S-1010 × S-1200)
+
+[//]: # (snippet: receita-totais-rubrica)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+Func<Rubrica, string> tipo = Case.Of<Rubrica, string>()
+    .When(r => r.TpRubr == 1, "Vencimento").When(r => r.TpRubr == 2, "Desconto").Else("Informativa");
+
+var totais = Eventos.S1200().Itens()
+    .LeftJoin(Eventos.S1010().Rubricas(), i => i.CodRubr, r => r.CodRubr, (i, r) => new { Item = i, Rubrica = r })
+    .GroupBy(x => x.Item.CodRubr)
+    .Select(g => new
+    {
+        CodRubr = g.Key,
+        Descricao = g.First().Rubrica.Select(r => r.DscRubr).GetValueOrDefault() ?? "(sem S-1010)",
+        Tipo = g.First().Rubrica.Select(tipo).GetValueOrDefault() ?? "?",
+        Trabalhadores = g.Select(x => x.Item.CpfTrab).Distinct().Count(),
+        Total = g.Sum(x => x.Item.VrRubr),
+    })
+    .OrderByDescending(x => x.Tipo)
+    .ThenByDescending(x => x.Total);
+```
+
+[//]: # (result: receita-totais-rubrica)
+
+| CodRubr | Descricao | Tipo | Trabalhadores | Total |
+| --- | --- | --- | --- | --- |
+| SAL | Salário base | Vencimento | 6 | 29442.00 |
+| FER | Férias | Vencimento | 1 | 13066.67 |
+| HE50 | Horas extras 50% (acordo 2026) | Vencimento | 1 | 443.18 |
+| INSAL | Adicional de insalubridade | Vencimento | 1 | 303.60 |
+| ADNOT | Adicional noturno | Vencimento | 1 | 112.73 |
+| DSR | Descanso semanal remunerado | Vencimento | 2 | 111.19 |
+| INSS | INSS do empregado | Desconto | 6 | 3038.49 |
+| IRRF | IRRF mensal | Desconto | 3 | 2714.93 |
+| IRRFFER | IRRF sobre férias | Desconto | 1 | 2618.22 |
+| PENS | Pensão alimentícia | Desconto | 1 | 1470.00 |
+| PLSAU | Plano de saúde | Desconto | 2 | 790.00 |
+| VT | Desconto de vale-transporte | Desconto | 4 | 765.00 |
+| ALIM | Desconto de alimentação | Desconto | 1 | 84.00 |
+| PREMIO | (sem S-1010) | ? | 1 | 350.00 |
+
+### Conferência remuneração × pagamento (S-1200 × S-1210)
+
+O líquido de cada demonstrativo (vencimentos menos descontos) contra o valor pago no S-1210:
+
+[//]: # (snippet: receita-conferencia)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var tipos = Eventos.S1010().Rubricas().ToMap(r => r.CodRubr, r => r.TpRubr);
+
+// líquido apurado no S-1200: vencimentos (tpRubr 1) menos descontos (tpRubr 2); rubrica sem cadastro não entra
+var apurado = Eventos.S1200().Itens()
+    .GroupBy(i => i.IdeDmDev)
+    .Select(g => new
+    {
+        IdeDmDev = g.Key,
+        g.First().CpfTrab,
+        Liquido = g.Sum(i => tipos.GetValueOrDefault(i.CodRubr) switch { 1 => i.VrRubr, 2 => -i.VrRubr, _ => 0m }),
+        SemCadastro = g.Where(i => !tipos.ContainsKey(i.CodRubr)).Sum(i => i.VrRubr),
+    });
+
+var conferencia = apurado
+    .FullJoin(Eventos.S1210().Pagamentos(), a => a.IdeDmDev, p => p.IdeDmDev, (a, p) => new
+    {
+        IdeDmDev = a.Select(x => x.IdeDmDev).Or(p.Select(x => x.IdeDmDev)).Value,
+        Apurado = a.Select(x => (decimal?)x.Liquido).GetValueOrDefault(),
+        Pago = p.Select(x => (decimal?)x.VrLiq).GetValueOrDefault(),
+        SemCadastro = a.Select(x => x.SemCadastro).GetValueOrDefault(),
+    })
+    .Select(c => new
+    {
+        c.IdeDmDev,
+        c.Apurado,
+        c.Pago,
+        Diferenca = c.Pago - c.Apurado,                               // NULL quando falta um dos lados
+        Situacao = c.Pago is null ? "Sem S-1210"
+            : c.Apurado is null ? "Pagamento sem S-1200"
+            : c.Pago == c.Apurado ? "OK"
+            : c.SemCadastro != 0 && c.Pago - c.Apurado == c.SemCadastro ? "Rubrica sem S-1010"
+            : "Divergente",
+    })
+    .OrderBy(c => c.Situacao)
+    .ThenBy(c => c.IdeDmDev);
+```
+
+[//]: # (result: receita-conferencia)
+
+| IdeDmDev | Apurado | Pago | Diferenca | Situacao |
+| --- | --- | --- | --- | --- |
+| FOL202610-2001 | 3045.99 | 2945.99 | -100.00 | Divergente |
+| FOL202610-1001 | 4980.96 | 4980.96 | 0.00 | OK |
+| FOL202610-1002 | 3225.19 | 3225.19 | 0.00 | OK |
+| FOL202610-1003 | 16094.14 | 16094.14 | 0.00 | OK |
+| FOL202610-2002 | 2387.48 | 2737.48 | 350.00 | Rubrica sem S-1010 |
+| FOL202610-2003 | 2264.97 | NULL | NULL | Sem S-1210 |
+
+### Divergências de IRRF
+
+IRRF descontado com incidência que não é de retenção, e férias tributáveis sem retenção no mesmo demonstrativo:
+
+[//]: # (snippet: receita-irrf)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var rubricas = Eventos.S1010().Rubricas();
+var itens = Eventos.S1200().Itens()
+    .InnerJoin(rubricas, i => i.CodRubr, r => r.CodRubr, (i, r) => new { i.IdeDmDev, i.Matricula, i.CodRubr, r.NatRubr, r.CodIncIRRF, i.VrRubr });
+
+// 1. desconto de IRRF (natRubr 9203) cuja incidência não é de retenção (Tabela 21: 31, 32 ou 33)
+var irrfSemRetencao = itens
+    .Where(x => x.NatRubr).EqualTo(9203)
+    .And(x => x.CodIncIRRF).Not().In(31, 32, 33)
+    .Select(x => new { x.Matricula, x.CodRubr, x.CodIncIRRF, x.VrRubr, Problema = "IRRF com codIncIRRF fora de 31/32/33" });
+
+// 2. férias tributáveis (codIncIRRF 13) sem retenção sobre férias (33) no mesmo demonstrativo
+var feriasSemRetencao = itens
+    .Where(x => x.CodIncIRRF).EqualTo(13)
+    .WhereNotExists(f => itens.Where(x => x.IdeDmDev).EqualTo(f.IdeDmDev).And(x => x.CodIncIRRF).EqualTo(33))
+    .Select(x => new { x.Matricula, x.CodRubr, x.CodIncIRRF, x.VrRubr, Problema = "Férias sem retenção 33 no demonstrativo" });
+
+var divergencias = irrfSemRetencao.UnionAll(feriasSemRetencao);
+```
+
+[//]: # (result: receita-irrf)
+
+| Matricula | CodRubr | CodIncIRRF | VrRubr | Problema |
+| --- | --- | --- | --- | --- |
+| 1003 | IRRFFER | 9 | 2618.22 | IRRF com codIncIRRF fora de 31/32/33 |
+| 1003 | FER | 13 | 13066.67 | Férias sem retenção 33 no demonstrativo |
+
+### Trabalhadores sem pagamento
+
+[//]: # (snippet: receita-sem-pagamento)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+
+var pagamentos = Eventos.S1210().Pagamentos().ToList();
+var cadastro = CsvQuery.FromCsv(Massa.CsvTrabalhadores).As<Trabalhador>();
+var tipos = Eventos.S1010().Rubricas().ToMap(r => r.CodRubr, r => r.TpRubr);
+
+var semPagamento = Eventos.S1200().Select(e => e.EvtRemun)
+    .WhereNotExists(e => pagamentos.Where(p => p.CpfBenef == e.IdeTrabalhador.CpfTrab))      // NOT EXISTS no S-1210
+    .Select(e => new { e.IdeTrabalhador.CpfTrab, Competencia = e.IdeEvento.PerApur, Demonstrativos = e.DmDev.Count })
+    .LeftJoin(cadastro, s => s.CpfTrab, t => t.Cpf, (s, t) => new
+    {
+        Nome = t.Select(x => x.Nome).GetValueOrDefault(),
+        s.CpfTrab,
+        s.Competencia,
+        s.Demonstrativos,
+        Liquido = Eventos.S1200().Itens().Where(i => i.CpfTrab).EqualTo(s.CpfTrab)
+            .Sum(i => tipos[i.CodRubr] == 2 ? -i.VrRubr : i.VrRubr),
+    });
+```
+
+[//]: # (result: receita-sem-pagamento)
+
+| Nome | CpfTrab | Competencia | Demonstrativos | Liquido |
+| --- | --- | --- | --- | --- |
+| Fábio Nunes | 96789012508 | 2026-10 | 1 | 2264.97 |
+
+### Rubricas não cadastradas
+
+Itens do S-1200 cuja rubrica (código e tabela) não existe no S-1010:
+
+[//]: # (snippet: receita-nao-cadastradas)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+var naoCadastradas = Eventos.S1200().Itens()
+    .LeftJoin(Eventos.S1010().Rubricas(),
+        i => (i.CodRubr, i.IdeTabRubr),                      // chave composta: código e tabela
+        r => (r.CodRubr, r.IdeTabRubr),
+        (i, r) => new { Item = i, Cadastrada = r.HasValue })
+    .Where(x => x.Cadastrada).IsFalse()
+    .Select(x => new { x.Item.CodRubr, x.Item.IdeTabRubr, x.Item.Matricula, x.Item.IdeDmDev, x.Item.VrRubr });
+```
+
+[//]: # (result: receita-nao-cadastradas)
+
+| CodRubr | IdeTabRubr | Matricula | IdeDmDev | VrRubr |
+| --- | --- | --- | --- | --- |
+| PREMIO | TAB01 | 2002 | FOL202610-2002 | 350.00 |
+
+## Desempenho, AOT e segurança
+
+O MemQuery troca um pouco de velocidade pela semântica de SQL. Com 10 mil linhas (BenchmarkDotNet, .NET 8), a razão
+de tempo frente ao equivalente em LINQ é:
+
+| Operação | Referência | Razão medida |
+| --- | --- | --- |
+| Where | LINQ `Where` | 3,03 |
+| Join | LINQ `Join` | 2,76 |
+| GroupBy | LINQ `GroupBy` | 0,90 |
+| RowNumber | LINQ com índice por partição | 1,98 |
+| ToMap | `ToDictionary` | 1,05 |
+| ToFrozenMap | `ToFrozenDictionary` | 0,99 |
+
+- `WHERE` aloca de 10 a 25 KB por consulta, valor que não cresce com o número de linhas; o `JOIN` aloca cerca de
+  490 KB para 10 mil linhas, porque o índice guarda a posição de cada linha para `RIGHT` e `FULL JOIN`.
+- Monte a consulta uma vez e reutilize: `Query<T>` é imutável e os seletores compilados ficam em cache.
+- O pacote é marcado com `IsAotCompatible` e `IsTrimmable`; o build falha com qualquer aviso de trimming ou AOT.
+- O núcleo não lê arquivos nem executa código vindo dos dados. `Matches` (expressão regular do usuário) tem tempo
+  limite em `MemQueryOptions.RegexTimeout`, 1 segundo por padrão.
+
+Os números completos e o orçamento do CI estão no
+[README do repositório](https://github.com/MarlonReis/MemQuery#desempenho-e-segurança).
+
+## Tratamento de erros
+
+As exceções têm a propriedade `SqlState` com o código SQLSTATE equivalente. As de dados derivam de
+`MemQueryException`; as demais mantêm a base da BCL para que um `catch` existente continue funcionando:
+
+| Exceção | Base | SQLSTATE | Quando |
+| --- | --- | --- | --- |
+| `DuplicateKeyException` | `MemQueryException` | `23505` | `ToMap` e afins com chave repetida e `DuplicateKeyPolicy.Throw` |
+| `NullKeyException` | `MemQueryException` | `23502` | chave `null` num dicionário |
+| `CardinalityViolationException` | `InvalidOperationException` | `21000` | `AsScalar()` com mais de uma linha |
+| `RecursionLimitExceededException` | `InvalidOperationException` | `54001` | CTE recursiva passou de `maxRecursion` |
+| `InvalidPatternException` | `FormatException` | `22025`, `2201B` | padrão inválido em `Like` ou `SimilarTo` |
+
+![Hierarquia das exceções do MemQuery](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/excecoes.svg)
+
+[//]: # (snippet: erro-chave-duplicada)
+
+```csharp
+using MemQuery.Docs.Samples;
+
+object resultado;
+try
+{
+    var porRubrica = Eventos.S1200().Itens().ToMap(i => i.CodRubr);         // SAL aparece 7 vezes
+    resultado = porRubrica.Count;
+}
+catch (DuplicateKeyException e)
+{
+    resultado = new { Excecao = e.GetType().Name, e.SqlState, e.KeyText, e.RowNumber, e.Message };
+}
+```
+
+[//]: # (result: erro-chave-duplicada)
+
+| Excecao | SqlState | KeyText | RowNumber | Message |
+| --- | --- | --- | --- | --- |
+| DuplicateKeyException | 23505 | SAL | 7 | Chave duplicada: 'SAL' já apareceu antes da linha 7. Use DuplicateKeyPolicy.KeepFirst ou KeepLast se repetições são esperadas, ou ToLookup/ToMultiMap para agrupar. |
+
+## Pacotes relacionados e links
+
+- [MemQuery.Xml](https://www.nuget.org/packages/MemQuery.Xml):
+  lê XML (XmlSerializer ou desserializador próprio)
+- [MemQuery.Json](https://www.nuget.org/packages/MemQuery.Json):
+  lê JSON e NDJSON em streaming, com caminho compatível com Native AOT
+- [MemQuery.Csv](https://www.nuget.org/packages/MemQuery.Csv):
+  lê e grava CSV RFC 4180 e pt-BR
+- [MemQuery.InPlace](https://www.nuget.org/packages/MemQuery.InPlace):
+  DML que altera a própria lista
+- [MemQuery.Extensions.DependencyInjection](https://www.nuget.org/packages/MemQuery.Extensions.DependencyInjection):
+  registra a fábrica de consultas no container
+
+- Documentação completa, com todos os recursos: [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
+- Mudanças de cada versão: [CHANGELOG](https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md).
+- Código e testes dos exemplos deste README:
+  [samples/MemQuery.Docs.Samples](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Docs.Samples).
+
+Dúvidas, erros e sugestões: [issues no GitHub](https://github.com/MarlonReis/MemQuery/issues). Licença [MIT](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE).
