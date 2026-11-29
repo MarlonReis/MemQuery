@@ -1,22 +1,66 @@
+# Tudo o que não é necessário para build e testes fica fora do repositório.
+
+# Saídas de build do .NET
 bin/
 obj/
-.idea/
-.vs/
-*.user
-TestResults/
-coverage/
 artifacts/
 *.nupkg
 *.snupkg
-.DS_Store
+publish/
+aot/
+
+# Testes e cobertura
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+StrykerOutput/
+BenchmarkDotNet.Artifacts/
 
 # DocFX
 docs/_site/
 docs/api/*.yml
 docs/api/.manifest
 docs/obj/
-StrykerOutput/
-BenchmarkDotNet.Artifacts/
+
+# IDEs e editores
+.idea/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+*.swp
+*~
+
+# Sistema operacional
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
 
 # Python (scripts de samples/tools)
 __pycache__/
+*.pyc
+.venv/
+
+# Node (ferramentas de lint e validação do Mermaid)
+node_modules/
+
+# Material de trabalho local: código legado, arquivos de entrega e backups
+legacy-original/
+*.bundle
+*.patch
+*.diff
+*.orig
+*.rej
+*.tar.gz
+*.tgz
+*.zip
+*.bak
+*.tmp
+*.log
