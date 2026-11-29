@@ -4,10 +4,12 @@
     "default": true,
     // Linhas de prosa quebram em 120 colunas; tabelas, código e diagramas podem passar.
     "MD013": { "line_length": 120, "tables": false, "code_blocks": false, "headings": false },
-    // HTML permitido: blocos recolhíveis e quebras de linha nos diagramas.
-    "MD033": { "allowed_elements": ["details", "summary", "br"] },
+    // HTML permitido: blocos recolhíveis, quebras de linha nos diagramas e o logotipo (claro/escuro) no topo.
+    "MD033": { "allowed_elements": ["details", "summary", "br", "p", "picture", "source", "img"] },
+    // O logotipo vem antes do título principal.
+    "MD041": { "allow_preamble": true },
     // Títulos repetidos só são problema entre irmãos ("Observações", "Exemplos").
     "MD024": { "siblings_only": true }
   },
-  "globs": ["README.md"]
+  "globs": ["README.md", "src/*/README.md"]
 }
