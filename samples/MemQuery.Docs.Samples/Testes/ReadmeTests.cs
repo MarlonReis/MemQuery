@@ -10,7 +10,7 @@ namespace MemQuery.Docs.Samples.Tests;
 
 /// <summary>
 /// O README e os samples dizem a mesma coisa: cada bloco marcado é igual ao trecho do sample, e cada tabela de
-/// resultado é o que o método do exemplo devolve. Com <c>FQ_ATUALIZAR_README=1</c>, as tabelas do README são
+/// resultado é o que o método do exemplo devolve. Com <c>MQ_ATUALIZAR_README=1</c>, as tabelas do README são
 /// reescritas a partir dos resultados (e o teste continua falhando se um bloco divergir).
 /// </summary>
 public partial class ReadmeTests
@@ -78,7 +78,7 @@ public partial class ReadmeTests
             return;
         }
 
-        if (Environment.GetEnvironmentVariable("FQ_ATUALIZAR_README") == "1")
+        if (Environment.GetEnvironmentVariable("MQ_ATUALIZAR_README") == "1")
         {
             File.WriteAllText(Documentos.CaminhoReadme, Documentos.ComResultados(Readme.Value, calculadas));
             return;

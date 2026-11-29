@@ -5316,7 +5316,7 @@ e um trecho entre `// begin-snippet: id` e `// end-snippet`; no README, o bloco 
 1. Edite o trecho no projeto de exemplos.
 2. Copie os trechos para o README: `python3 samples/tools/preencher_readme.py README.md`.
 3. Atualize as tabelas de resultado:
-   `FQ_ATUALIZAR_README=1 dotnet test samples/MemQuery.Docs.Samples --filter Resultados_SaoOsDoReadme`.
+   `MQ_ATUALIZAR_README=1 dotnet test samples/MemQuery.Docs.Samples --filter Resultados_SaoOsDoReadme`.
 4. Rode `dotnet test`: `ReadmeTests` falha se um bloco ou uma tabela não bater com o código.
 5. Rode as verificações do Markdown: `npx markdownlint-cli2 README.md`,
    `python3 -I samples/tools/verificar_links.py README.md`, `python3 -I samples/tools/cobertura_api.py .` e

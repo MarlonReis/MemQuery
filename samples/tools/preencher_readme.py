@@ -3,7 +3,7 @@
 Cada bloco precedido de <!-- snippet: id --> recebe o trecho entre "// begin-snippet: id" e "// end-snippet" dos
 fontes de samples/MemQuery.Docs.Samples. Blocos csharp ganham as diretivas using do arquivo de origem que o
 trecho usa (os doc-tests já importam System, System.Collections.Generic, System.Linq, MemQuery e
-MemQuery.Functions). As tabelas de resultado são preenchidas pelo teste ReadmeTests com FQ_ATUALIZAR_README=1.
+MemQuery.Functions). As tabelas de resultado são preenchidas pelo teste ReadmeTests com MQ_ATUALIZAR_README=1.
 
 Uso: python3 samples/tools/preencher_readme.py README.md
 """

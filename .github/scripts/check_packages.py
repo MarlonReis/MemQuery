@@ -28,7 +28,7 @@ for pacote in pacotes:
     with zipfile.ZipFile(pacote) as z:
         arquivos = set(z.namelist())
         nuspec = z.read(f"{nome}.nuspec").decode("utf-8")
-    assembly = "MemQuery" if nome == "MemQuery" else nome     # o id do núcleo difere do nome do assembly
+    assembly = nome     # id do pacote = nome do assembly
     exigidos = {"README.md", "LICENSE", f"lib/net8.0/{assembly}.dll", f"lib/net8.0/{assembly}.xml"}
     if nome == "MemQuery":
         exigidos.add("analyzers/dotnet/cs/MemQuery.Analyzers.dll")

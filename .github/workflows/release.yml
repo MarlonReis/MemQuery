@@ -35,8 +35,15 @@ jobs:
         uses: NuGet/login@v1
         with:
           user: marlonreis
-      - name: publica no nuget.org
-        run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - name: publica no nuget.org (MemQuery primeiro, depois os pacotes que dependem dele)
+        run: |
+          set -euo pipefail
+          publicar() { dotnet nuget push "$1" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate; }
+          nucleo=$(ls artifacts/MemQuery.[0-9]*.nupkg)
+          publicar "$nucleo"
+          for pacote in artifacts/MemQuery.*.nupkg; do
+            [ "$pacote" = "$nucleo" ] || publicar "$pacote"
+          done
         env:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
       - name: GitHub Release
