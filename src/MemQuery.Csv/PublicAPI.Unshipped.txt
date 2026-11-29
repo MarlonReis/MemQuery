@@ -1,0 +1,111 @@
+#nullable enable
+const MemQuery.Csv.CsvFormatException.Code = "22P04" -> string!
+MemQuery.Csv.CsvColumnAttribute
+MemQuery.Csv.CsvColumnAttribute.CsvColumnAttribute() -> void
+MemQuery.Csv.CsvColumnAttribute.CsvColumnAttribute(string! name) -> void
+MemQuery.Csv.CsvColumnAttribute.Index.get -> int
+MemQuery.Csv.CsvColumnAttribute.Index.init -> void
+MemQuery.Csv.CsvColumnAttribute.Name.get -> string?
+MemQuery.Csv.CsvFormatException
+MemQuery.Csv.CsvFormatException.ColumnIndex.get -> int?
+MemQuery.Csv.CsvFormatException.ColumnName.get -> string?
+MemQuery.Csv.CsvFormatException.CsvFormatException() -> void
+MemQuery.Csv.CsvFormatException.CsvFormatException(string! message) -> void
+MemQuery.Csv.CsvFormatException.CsvFormatException(string! message, System.Exception! innerException) -> void
+MemQuery.Csv.CsvFormatException.Field.get -> string?
+MemQuery.Csv.CsvFormatException.LineNumber.get -> long?
+MemQuery.Csv.CsvFormatException.RecordNumber.get -> long?
+MemQuery.Csv.CsvInvalidRowHandling
+MemQuery.Csv.CsvInvalidRowHandling.Skip = 1 -> MemQuery.Csv.CsvInvalidRowHandling
+MemQuery.Csv.CsvInvalidRowHandling.Throw = 0 -> MemQuery.Csv.CsvInvalidRowHandling
+MemQuery.Csv.CsvMap
+MemQuery.Csv.CsvMap<T>
+MemQuery.Csv.CsvMap<T>.Column<TValue>(string! name, System.Func<T, TValue>! value) -> MemQuery.Csv.CsvMap<T>!
+MemQuery.Csv.CsvMap<T>.Columns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+MemQuery.Csv.CsvMap<T>.Reads(System.Func<MemQuery.Csv.CsvRecord!, T>! read) -> MemQuery.Csv.CsvMap<T>!
+MemQuery.Csv.CsvOptions
+MemQuery.Csv.CsvOptions.CommentPrefix.get -> char?
+MemQuery.Csv.CsvOptions.CommentPrefix.init -> void
+MemQuery.Csv.CsvOptions.CsvOptions() -> void
+MemQuery.Csv.CsvOptions.Culture.get -> System.Globalization.CultureInfo!
+MemQuery.Csv.CsvOptions.Culture.init -> void
+MemQuery.Csv.CsvOptions.Delimiter.get -> char
+MemQuery.Csv.CsvOptions.Delimiter.init -> void
+MemQuery.Csv.CsvOptions.EmptyAsNull.get -> bool
+MemQuery.Csv.CsvOptions.EmptyAsNull.init -> void
+MemQuery.Csv.CsvOptions.EscapeFormulas.get -> bool
+MemQuery.Csv.CsvOptions.EscapeFormulas.init -> void
+MemQuery.Csv.CsvOptions.HasHeader.get -> bool
+MemQuery.Csv.CsvOptions.HasHeader.init -> void
+MemQuery.Csv.CsvOptions.IncludeFieldInErrors.get -> bool
+MemQuery.Csv.CsvOptions.IncludeFieldInErrors.init -> void
+MemQuery.Csv.CsvOptions.MaxColumns.get -> int
+MemQuery.Csv.CsvOptions.MaxColumns.init -> void
+MemQuery.Csv.CsvOptions.MaxFieldLength.get -> int
+MemQuery.Csv.CsvOptions.MaxFieldLength.init -> void
+MemQuery.Csv.CsvOptions.MaxRecordLength.get -> int
+MemQuery.Csv.CsvOptions.MaxRecordLength.init -> void
+MemQuery.Csv.CsvOptions.MaxRecords.get -> long
+MemQuery.Csv.CsvOptions.MaxRecords.init -> void
+MemQuery.Csv.CsvOptions.NewLine.get -> string!
+MemQuery.Csv.CsvOptions.NewLine.init -> void
+MemQuery.Csv.CsvOptions.OnInvalidRow.get -> MemQuery.Csv.CsvInvalidRowHandling
+MemQuery.Csv.CsvOptions.OnInvalidRow.init -> void
+MemQuery.Csv.CsvOptions.Quote.get -> char
+MemQuery.Csv.CsvOptions.Quote.init -> void
+MemQuery.Csv.CsvOptions.Report.get -> MemQuery.Csv.CsvReport?
+MemQuery.Csv.CsvOptions.Report.init -> void
+MemQuery.Csv.CsvOptions.Trim.get -> bool
+MemQuery.Csv.CsvOptions.Trim.init -> void
+MemQuery.Csv.CsvQuery
+MemQuery.Csv.CsvRecord
+MemQuery.Csv.CsvRecord.Count.get -> int
+MemQuery.Csv.CsvRecord.Get<T>(int index) -> T
+MemQuery.Csv.CsvRecord.Get<T>(string! column) -> T
+MemQuery.Csv.CsvRecord.GetSpan(int index) -> System.ReadOnlySpan<char>
+MemQuery.Csv.CsvRecord.HasColumn(string! column) -> bool
+MemQuery.Csv.CsvRecord.LineNumber.get -> long
+MemQuery.Csv.CsvRecord.RecordNumber.get -> long
+MemQuery.Csv.CsvRecord.this[int index].get -> string?
+MemQuery.Csv.CsvRecord.this[string! column].get -> string?
+MemQuery.Csv.CsvReport
+MemQuery.Csv.CsvReport.CsvReport() -> void
+MemQuery.Csv.CsvReport.Errors.get -> System.Collections.Generic.IReadOnlyList<MemQuery.Csv.CsvFormatException!>!
+MemQuery.Csv.CsvReport.SkippedRows.get -> int
+MemQuery.Csv.CsvRow
+MemQuery.Csv.CsvRow.ContainsKey(string! key) -> bool
+MemQuery.Csv.CsvRow.Count.get -> int
+MemQuery.Csv.CsvRow.Get<T>(int index) -> T
+MemQuery.Csv.CsvRow.Get<T>(string! column) -> T
+MemQuery.Csv.CsvRow.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<string!, string?>>!
+MemQuery.Csv.CsvRow.Keys.get -> System.Collections.Generic.IEnumerable<string!>!
+MemQuery.Csv.CsvRow.LineNumber.get -> long
+MemQuery.Csv.CsvRow.RecordNumber.get -> long
+MemQuery.Csv.CsvRow.this[int index].get -> string?
+MemQuery.Csv.CsvRow.this[string! column].get -> string?
+MemQuery.Csv.CsvRow.TryGetValue(string! key, out string? value) -> bool
+MemQuery.Csv.CsvRow.Values.get -> System.Collections.Generic.IEnumerable<string?>!
+MemQuery.Csv.CsvSource
+MemQuery.Csv.CsvSource.As<T>() -> MemQuery.Query<T>!
+MemQuery.Csv.CsvSource.As<T>(MemQuery.Csv.CsvMap<T>! map) -> MemQuery.Query<T>!
+MemQuery.Csv.CsvSource.As<T>(System.Func<MemQuery.Csv.CsvRecord!, T>! read) -> MemQuery.Query<T>!
+MemQuery.Csv.CsvSource.AsRecord<T>() -> MemQuery.Query<T>!
+MemQuery.Csv.CsvSource.AsRows() -> MemQuery.Query<MemQuery.Csv.CsvRow!>!
+MemQuery.Csv.CsvWriting
+MemQuery.Csv.ICsvRecord<TSelf>
+MemQuery.Csv.ICsvRecord<TSelf>.Read(MemQuery.Csv.CsvRecord! record) -> TSelf
+override MemQuery.Csv.CsvFormatException.SqlState.get -> string!
+static MemQuery.Csv.CsvMap.For<T>(System.Func<MemQuery.Csv.CsvMap<T>!, MemQuery.Csv.CsvMap<T>!>! configure) -> MemQuery.Csv.CsvMap<T>!
+static MemQuery.Csv.CsvOptions.Default.get -> MemQuery.Csv.CsvOptions!
+static MemQuery.Csv.CsvOptions.PtBr.get -> MemQuery.Csv.CsvOptions!
+static MemQuery.Csv.CsvOptions.Rfc4180.get -> MemQuery.Csv.CsvOptions!
+static MemQuery.Csv.CsvQuery.FromCsv(string! csv) -> MemQuery.Csv.CsvSource!
+static MemQuery.Csv.CsvQuery.FromCsv(string! csv, MemQuery.Csv.CsvOptions! options) -> MemQuery.Csv.CsvSource!
+static MemQuery.Csv.CsvQuery.FromCsv(System.IO.Stream! stream) -> MemQuery.Csv.CsvSource!
+static MemQuery.Csv.CsvQuery.FromCsv(System.IO.Stream! stream, MemQuery.Csv.CsvOptions! options) -> MemQuery.Csv.CsvSource!
+static MemQuery.Csv.CsvQuery.FromCsv(System.IO.TextReader! reader) -> MemQuery.Csv.CsvSource!
+static MemQuery.Csv.CsvQuery.FromCsv(System.IO.TextReader! reader, MemQuery.Csv.CsvOptions! options) -> MemQuery.Csv.CsvSource!
+static MemQuery.Csv.CsvWriting.ToCsv<T>(this System.Collections.Generic.IEnumerable<T>! source, MemQuery.Csv.CsvMap<T>! map) -> string!
+static MemQuery.Csv.CsvWriting.ToCsv<T>(this System.Collections.Generic.IEnumerable<T>! source, MemQuery.Csv.CsvMap<T>! map, MemQuery.Csv.CsvOptions! options) -> string!
+static MemQuery.Csv.CsvWriting.ToCsv<T>(this System.Collections.Generic.IEnumerable<T>! source, System.IO.TextWriter! writer, MemQuery.Csv.CsvMap<T>! map) -> void
+static MemQuery.Csv.CsvWriting.ToCsv<T>(this System.Collections.Generic.IEnumerable<T>! source, System.IO.TextWriter! writer, MemQuery.Csv.CsvMap<T>! map, MemQuery.Csv.CsvOptions! options) -> void

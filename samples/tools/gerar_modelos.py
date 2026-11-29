@@ -1,6 +1,6 @@
 """Gera os modelos C# dos eventos S-1010, S-1200 e S-1210 a partir dos XSD do eSocial S-1.3.
 
-Uso: python3 -I samples/tools/gerar_modelos.py samples/FluentQuery.Docs.Samples/ESocial
+Uso: python3 -I samples/tools/gerar_modelos.py samples/MemQuery.Docs.Samples/ESocial
 
 Cada grupo do leiaute vira um record com propriedades `init`; cada campo leva a documentação do XSD (descrição,
 tamanho, obrigatoriedade, ocorrência e domínio de valores). Os arquivos gerados (`*.g.cs`) não devem ser editados à
@@ -17,7 +17,7 @@ from xml.sax.saxutils import escape
 sys.path.insert(0, str(Path(__file__).parent))
 from esocial_xsd import EVENTOS, Facetas, No, carregar  # noqa: E402
 
-NAMESPACE = "FluentQuery.Docs.Samples.ESocial"
+NAMESPACE = "MemQuery.Docs.Samples.ESocial"
 INTEIROS = {"xs:byte", "xs:unsignedByte", "xs:short", "xs:int", "xs:integer", "xs:long"}
 
 

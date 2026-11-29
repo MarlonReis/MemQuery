@@ -1,0 +1,17 @@
+#nullable enable
+MemQuery.InPlace.InPlaceExtensions
+MemQuery.InPlace.UpsertCounts
+MemQuery.InPlace.UpsertCounts.Inserted.get -> int
+MemQuery.InPlace.UpsertCounts.Inserted.init -> void
+MemQuery.InPlace.UpsertCounts.Updated.get -> int
+MemQuery.InPlace.UpsertCounts.Updated.init -> void
+MemQuery.InPlace.UpsertCounts.UpsertCounts() -> void
+MemQuery.InPlace.UpsertCounts.UpsertCounts(int Inserted, int Updated) -> void
+static MemQuery.InPlace.InPlaceExtensions.DeleteInPlace<T>(this System.Collections.Generic.IList<T>! table) -> int
+static MemQuery.InPlace.InPlaceExtensions.DeleteInPlace<T>(this System.Collections.Generic.IList<T>! table, System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! where, MemQuery.FluentQueryOptions? options = null) -> int
+static MemQuery.InPlace.InPlaceExtensions.InsertInPlace<T>(this System.Collections.Generic.IList<T>! table, System.Collections.Generic.IEnumerable<T>! rows) -> int
+static MemQuery.InPlace.InPlaceExtensions.MergeInPlace<T, TSource, TKey>(this System.Collections.Generic.IList<T>! table, System.Collections.Generic.IEnumerable<TSource>! source, System.Func<T, TKey>! targetKey, System.Func<TSource, TKey>! sourceKey, System.Func<MemQuery.MergeBuilder<T, TSource, TKey>!, MemQuery.MergeBuilder<T, TSource, TKey>!>! build) -> int
+static MemQuery.InPlace.InPlaceExtensions.TruncateInPlace<T>(this System.Collections.Generic.IList<T>! table) -> void
+static MemQuery.InPlace.InPlaceExtensions.UpdateInPlace<T>(this System.Collections.Generic.IList<T>! table, System.Func<T, T>! set) -> int
+static MemQuery.InPlace.InPlaceExtensions.UpdateInPlace<T>(this System.Collections.Generic.IList<T>! table, System.Func<T, T>! set, System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! where, MemQuery.FluentQueryOptions? options = null) -> int
+static MemQuery.InPlace.InPlaceExtensions.UpsertInPlace<T, TKey>(this System.Collections.Generic.IList<T>! table, System.Collections.Generic.IEnumerable<T>! rows, System.Func<T, TKey>! key, System.Func<T, T, T>? onConflict = null) -> MemQuery.InPlace.UpsertCounts

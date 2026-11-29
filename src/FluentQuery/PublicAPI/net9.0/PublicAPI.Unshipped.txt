@@ -1,5 +1,0 @@
-#nullable enable
-static FluentQuery.MapMaterializationExtensions.ToOrderedMap<T, TKey, TValue>(this FluentQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.Generic.OrderedDictionary<TKey, TValue>!
-static FluentQuery.MapMaterializationExtensions.ToOrderedMap<T, TKey, TValue>(this FluentQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, FluentQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.OrderedDictionary<TKey, TValue>!
-static FluentQuery.MapMaterializationExtensions.ToOrderedMap<T, TKey>(this FluentQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.Generic.OrderedDictionary<TKey, T>!
-static FluentQuery.MapMaterializationExtensions.ToOrderedMap<T, TKey>(this FluentQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, FluentQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.OrderedDictionary<TKey, T>!

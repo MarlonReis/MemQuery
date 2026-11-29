@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MemQuery.Xml</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Entrada por XML para o MemQuery: Query.FromXml(xml).As&lt;T&gt;().</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MemQuery\MemQuery.csproj" />
+  </ItemGroup>
+</Project>

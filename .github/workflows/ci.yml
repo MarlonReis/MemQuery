@@ -1,4 +1,4 @@
-# CI do FluentQuery (ADR 0012). Roda em todo push e pull request.
+# CI do MemQuery (ADR 0012). Roda em todo push e pull request.
 name: ci
 
 on:
@@ -46,7 +46,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
-          for p in FluentQuery FluentQuery.Json FluentQuery.Csv; do
+          for p in MemQuery MemQuery.Json MemQuery.Csv; do
             python3 .github/scripts/coverage_gate.py "$p" 0.95 0.90 coverage/*/coverage.cobertura.xml
           done
       - uses: actions/upload-artifact@v4
@@ -70,10 +70,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet publish tests/FluentQuery.AotSmoke -c Release -f net10.0 -r ${{ matrix.rid }} -o aot -warnaserror
+      - run: dotnet publish tests/MemQuery.AotSmoke -c Release -f net10.0 -r ${{ matrix.rid }} -o aot -warnaserror
       - name: executa o binário nativo
         shell: bash
-        run: ./aot/FluentQuery.AotSmoke
+        run: ./aot/MemQuery.AotSmoke
 
   docs:
     name: DocFX sem avisos
@@ -90,7 +90,7 @@ jobs:
         shell: bash
         run: |   # dotnet build aceita um projeto por vez (MSB1008)
           for p in Xml Json Csv InPlace Extensions.DependencyInjection; do
-            dotnet build -c Release "src/FluentQuery.$p"
+            dotnet build -c Release "src/MemQuery.$p"
           done
       - run: docfx docs/docfx.json --warningsAsErrors
       - uses: actions/upload-artifact@v4
@@ -129,7 +129,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - run: dotnet run -c Release -f net8.0 --project benchmarks/FluentQuery.Benchmarks -- --budget --short
+      - run: dotnet run -c Release -f net8.0 --project benchmarks/MemQuery.Benchmarks -- --budget --short
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,10 @@
+#nullable enable
+MemQuery.Xml.XmlDocumentSource<T>
+MemQuery.Xml.XmlDocumentSource<T>.Deserialize() -> T
+MemQuery.Xml.XmlDocumentSource<T>.FromItem() -> MemQuery.Query<T>!
+MemQuery.Xml.XmlQuery
+MemQuery.Xml.XmlSource
+MemQuery.Xml.XmlSource.As<T>() -> MemQuery.Xml.XmlDocumentSource<T>!
+MemQuery.Xml.XmlSource.As<T>(System.Func<string!, T>! deserializer) -> MemQuery.Xml.XmlDocumentSource<T>!
+MemQuery.Xml.XmlSource.Xml.get -> string!
+static MemQuery.Xml.XmlQuery.FromXml(string! xml) -> MemQuery.Xml.XmlSource!

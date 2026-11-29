@@ -6,12 +6,12 @@
         {
           "src": "../src",
           "files": [
-            "FluentQuery/FluentQuery.csproj",
-            "FluentQuery.InPlace/FluentQuery.InPlace.csproj",
-            "FluentQuery.Xml/FluentQuery.Xml.csproj",
-            "FluentQuery.Json/FluentQuery.Json.csproj",
-            "FluentQuery.Csv/FluentQuery.Csv.csproj",
-            "FluentQuery.Extensions.DependencyInjection/FluentQuery.Extensions.DependencyInjection.csproj"
+            "MemQuery/MemQuery.csproj",
+            "MemQuery.InPlace/MemQuery.InPlace.csproj",
+            "MemQuery.Xml/MemQuery.Xml.csproj",
+            "MemQuery.Json/MemQuery.Json.csproj",
+            "MemQuery.Csv/MemQuery.Csv.csproj",
+            "MemQuery.Extensions.DependencyInjection/MemQuery.Extensions.DependencyInjection.csproj"
           ]
         }
       ],
@@ -31,8 +31,8 @@
     "output": "_site",
     "template": [ "default", "modern" ],
     "globalMetadata": {
-      "_appName": "FluentQuery",
-      "_appTitle": "FluentQuery",
+      "_appName": "MemQuery",
+      "_appTitle": "MemQuery",
       "_enableSearch": true,
       "_lang": "pt-BR"
     }

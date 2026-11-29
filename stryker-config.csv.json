@@ -1,10 +1,10 @@
 {
   "stryker-config": {
-    "solution": "FluentQuery.sln",
-    "project": "FluentQuery.Csv.csproj",
+    "solution": "MemQuery.sln",
+    "project": "MemQuery.Csv.csproj",
     "test-projects": [
-      "tests/FluentQuery.Csv.Tests/FluentQuery.Csv.Tests.csproj",
-      "tests/FluentQuery.ParityTests/FluentQuery.ParityTests.csproj"
+      "tests/MemQuery.Csv.Tests/MemQuery.Csv.Tests.csproj",
+      "tests/MemQuery.ParityTests/MemQuery.ParityTests.csproj"
     ],
     "target-framework": "net8.0",
     "reporters": [ "html", "json", "progress", "cleartext" ],

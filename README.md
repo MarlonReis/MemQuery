@@ -17,7 +17,7 @@ compilado e executado nos testes, e cada tabela de resultado é conferida contra
 
 <!-- snippet: visao-geral -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var maiores = Eventos.S1200().Itens()                   // os itensRemun de 6 eventos S-1200 em XML
     .Where(i => i.FatorRubr).GreaterThan(20m)           // NULL > 20 é UNKNOWN: fica de fora
@@ -115,14 +115,14 @@ consulta continua com a mesma semântica, sem um banco no meio:
 ```mermaid
 graph LR
     subgraph Núcleo
-        FQ["FluentQuery<br/>Query&lt;T&gt;, Condition, Maybe, agregações,<br/>janelas, DML, materialização"]
-        AN["FluentQuery.Analyzers<br/>FQ0001 a FQ0004"]
+        FQ["MemQuery<br/>Query&lt;T&gt;, Condition, Maybe, agregações,<br/>janelas, DML, materialização"]
+        AN["MemQuery.Analyzers<br/>FQ0001 a FQ0004"]
     end
-    XML["FluentQuery.Xml<br/>XmlQuery.FromXml"] --> FQ
-    JSON["FluentQuery.Json<br/>JsonQuery.FromJson / FromJsonLines"] --> FQ
-    CSV["FluentQuery.Csv<br/>CsvQuery.FromCsv / ToCsv"] --> FQ
-    INP["FluentQuery.InPlace<br/>UpdateInPlace, MergeInPlace..."] --> FQ
-    DI["FluentQuery.Extensions.DependencyInjection<br/>AddFluentQuery"] --> FQ
+    XML["MemQuery.Xml<br/>XmlQuery.FromXml"] --> FQ
+    JSON["MemQuery.Json<br/>JsonQuery.FromJson / FromJsonLines"] --> FQ
+    CSV["MemQuery.Csv<br/>CsvQuery.FromCsv / ToCsv"] --> FQ
+    INP["MemQuery.InPlace<br/>UpdateInPlace, MergeInPlace..."] --> FQ
+    DI["MemQuery.Extensions.DependencyInjection<br/>AddFluentQuery"] --> FQ
     AN -. "distribuído junto" .-> FQ
     FQ --> BCL[".NET 8, 9 e 10 (BCL)"]
     APP["Sua aplicação"] --> XML & JSON & CSV & INP & DI
@@ -137,9 +137,9 @@ Os pacotes ainda não foram publicados no nuget.org. Até lá, compile a partir 
 projetos de que precisar:
 
 ```bash
-git clone https://github.com/MarlonReis/FluentQuery.git
-dotnet add seu-projeto.csproj reference FluentQuery/src/FluentQuery/FluentQuery.csproj
-dotnet add seu-projeto.csproj reference FluentQuery/src/FluentQuery.Csv/FluentQuery.Csv.csproj   # e os demais
+git clone https://github.com/MarlonReis/MemQuery.git
+dotnet add seu-projeto.csproj reference MemQuery/src/MemQuery/MemQuery.csproj
+dotnet add seu-projeto.csproj reference MemQuery/src/MemQuery.Csv/MemQuery.Csv.csproj   # e os demais
 ```
 
 O pacote principal se chama **`FluentQuery.Core`**; o assembly e o namespace continuam `FluentQuery`. O id
@@ -148,12 +148,12 @@ O pacote principal se chama **`FluentQuery.Core`**; o assembly e o namespace con
 por pacote:
 
 ```bash
-dotnet add package FluentQuery.Core                              # núcleo, com os analisadores FQ0001–FQ0004
-dotnet add package FluentQuery.Xml                               # FROM sobre documentos XML
-dotnet add package FluentQuery.Json                              # FROM sobre JSON e JSON Lines
-dotnet add package FluentQuery.Csv                               # FROM sobre CSV e ToCsv
-dotnet add package FluentQuery.InPlace                           # DML que altera a própria lista
-dotnet add package FluentQuery.Extensions.DependencyInjection    # services.AddFluentQuery()
+dotnet add package MemQuery                              # núcleo, com os analisadores FQ0001–FQ0004
+dotnet add package MemQuery.Xml                               # FROM sobre documentos XML
+dotnet add package MemQuery.Json                              # FROM sobre JSON e JSON Lines
+dotnet add package MemQuery.Csv                               # FROM sobre CSV e ToCsv
+dotnet add package MemQuery.InPlace                           # DML que altera a própria lista
+dotnet add package MemQuery.Extensions.DependencyInjection    # services.AddFluentQuery()
 ```
 
 | Pacote | Para quê | Depende de |
@@ -172,8 +172,8 @@ porque usa `OrderedDictionary<TKey, TValue>`. **Native AOT e trimming:** veja [d
 Para rodar os exemplos deste README a partir do repositório:
 
 ```bash
-cd FluentQuery
-dotnet test samples/FluentQuery.Docs.Samples          # compila os exemplos e confere cada tabela de resultado
+cd MemQuery
+dotnet test samples/MemQuery.Docs.Samples          # compila os exemplos e confere cada tabela de resultado
 ```
 
 ## Início rápido em 5 minutos
@@ -187,9 +187,9 @@ contra o XSD do leiaute) e cruzam as informações. `Massa`, `Eventos` e as exte
 
 <!-- snippet: inicio-ler -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Docs.Samples.ESocial.S1010;
-using FluentQuery.Xml;
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1010;
+using MemQuery.Xml;
 
 var rubricas = Massa.XmlS1010.AsQuery()                               // FROM: os 15 documentos XML
     .SelectMany(xml => XmlQuery.FromXml(xml).As<ESocialS1010>().FromItem())
@@ -220,7 +220,7 @@ O HE50 aparece com a descrição nova porque a massa traz uma alteração (`info
 
 <!-- snippet: inicio-totalizar -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var maiores = Eventos.S1200().Itens()
     .GroupBy(i => i.CodRubr)
@@ -244,7 +244,7 @@ direto da consulta, com as regras do SQL para chaves.
 
 <!-- snippet: inicio-cruzar -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var porNatureza = Eventos.S1200().Itens()
     .InnerJoin(Eventos.S1010().Rubricas(), i => i.CodRubr, r => r.CodRubr, (i, r) => new { r.NatRubr, i.VrRubr })
@@ -283,7 +283,7 @@ acontece quando ela é enumerada (`foreach`, `ToList`, `Count`, `ToMap`...), e c
 
 <!-- snippet: conceito-adiado -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var lidos = 0;
 var documentos = Massa.XmlS1200.AsQuery().Select(xml => { lidos++; return xml; });
@@ -328,7 +328,7 @@ entre threads e derivada à vontade; os tipos públicos são imutáveis.
 
 <!-- snippet: conceito-imutavel -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 var proventos = itens.Where(i => i.CodRubr).In("SAL", "HE50", "DSR");
@@ -354,8 +354,8 @@ os nulos.
 
 <!-- snippet: conceito-null-safe -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Docs.Samples.ESocial.S1200;
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1200;
 
 var eventos = Eventos.S1200();
 
@@ -383,7 +383,7 @@ var resultado = new { SemNome = semNome, Acordos = acordos.Count(), Tipo = acord
 
 <!-- snippet: conceito-maybe -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 var dsr = itens.First(i => i.CodRubr == "DSR");
@@ -417,7 +417,7 @@ extensões `OrNull()` (tipos de referência) e `ToNullable()` (tipos de valor). 
 
 <!-- snippet: conceito-tres-valores -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 
@@ -438,7 +438,7 @@ var resultado = new { Total = itens.Count(), Diferente = diferente, Distinto = d
 
 <!-- snippet: conceito-sqlbool -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 Func<ItemRemuneracao, SqlBool> fatorAlto = Query.Condition<ItemRemuneracao>(w => w.Where(i => i.FatorRubr).GreaterThan(20m));
 
@@ -483,7 +483,7 @@ As opções viajam com a consulta e são herdadas pelas consultas derivadas. Pas
 
 <!-- snippet: conceito-opcoes -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var rubricas = Eventos.S1010().Rubricas().ToList();
 var semCaixa = new FluentQueryOptions { Collation = StringComparer.OrdinalIgnoreCase };
@@ -623,7 +623,7 @@ SELECT '2026-' || lpad(m::text, 2, '0') FROM generate_series(8, 10) AS m;
 
 <!-- snippet: from-colecao -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 string[] cpfs = ["91234567016", "96789012508"];
 
@@ -642,7 +642,7 @@ var resultado = new { Origem = origem.Count(), Extensao = mesma.Count(), FromIte
 
 <!-- snippet: from-nested -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var demonstrativos = Eventos.S1200()
     .FromNested(e => e.EvtRemun.DmDev)                         // um DmDev por linha
@@ -668,7 +668,7 @@ var demonstrativos = Eventos.S1200()
 
 <!-- snippet: from-series -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens().ToList();
 
@@ -690,7 +690,7 @@ fábrica de opções que recebe o `IServiceProvider`):
 
 <!-- snippet: from-fabrica -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 using Microsoft.Extensions.DependencyInjection;
 
 using var servicos = new ServiceCollection()
@@ -737,7 +737,7 @@ SELECT d.* FROM s1210 e CROSS JOIN LATERAL unnest(e.infoDep) AS d;
 
 <!-- snippet: select-projecao -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itensDaAna = Eventos.S1200().Itens()
     .Where(i => i.CpfTrab).EqualTo("91234567016")
@@ -763,7 +763,7 @@ var itensDaAna = Eventos.S1200().Itens()
 
 <!-- snippet: select-flatten -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var listas = Eventos.S1210()
     .Select(e => e.EvtPgtos.IdeBenef.InfoIRComplem.SelectMany(c => c.InfoDep));   // uma lista por evento
@@ -781,8 +781,8 @@ var dependentes = listas.Flatten()                                              
 
 <!-- snippet: select-tipos -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Docs.Samples.ESocial.S1010;
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1010;
 
 var operacoes = Eventos.S1010().Select(e =>
     (object?)e.EvtTabRubrica.InfoRubrica.Inclusao ?? e.EvtTabRubrica.InfoRubrica.Alteracao);
@@ -820,7 +820,7 @@ SELECT DISTINCT ON (codLotacao) codLotacao, matricula FROM itens ORDER BY matric
 
 <!-- snippet: distinct -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 
@@ -863,7 +863,7 @@ WHERE vrRubr BETWEEN 1000 AND 5000 AND codLotacao <> 'DIR' AND perRef >= '2026-1
 
 <!-- snippet: where-comparacoes -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens()
     .Where(i => i.VrRubr).Between(1000m, 5000m)          // vrRubr BETWEEN 1000 AND 5000
@@ -883,7 +883,7 @@ var itens = Eventos.S1200().Itens()
 
 <!-- snippet: where-in -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 
@@ -923,7 +923,7 @@ SELECT COUNT(*) FROM itens WHERE qtdRubr IS NOT DISTINCT FROM NULL;
 
 <!-- snippet: where-null -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 
@@ -961,7 +961,7 @@ SELECT COUNT(*) FROM itens WHERE codLotacao = 'LOJA' AND (codRubr = 'VT' OR codR
 
 <!-- snippet: where-colunas -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens()
     .Where(i => i.QtdRubr).GreaterThanColumn(i => i.FatorRubr)   // qtdRubr > fatorRubr (NULL em qualquer lado: UNKNOWN)
@@ -976,7 +976,7 @@ var itens = Eventos.S1200().Itens()
 
 <!-- snippet: where-grupos -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 
@@ -1031,7 +1031,7 @@ SELECT COUNT(*) FROM rubricas WHERE codRubr ~ '^IRRF';
 
 <!-- snippet: where-texto -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var r = Eventos.S1010().Rubricas();
 
@@ -1089,7 +1089,7 @@ SELECT COUNT(*) FROM rubricas WHERE (tpRubr = 2) IS TRUE;
 
 <!-- snippet: where-datas -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var opcoes = new FluentQueryOptions { TimeProvider = new RelogioDaFolha() };       // "agora" = 03/11/2026
 var pagamentos = Eventos.S1210().Pagamentos().AsQuery(opcoes);
@@ -1112,7 +1112,7 @@ var resultado = new
 
 <!-- snippet: where-bool -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var rubricas = Eventos.S1010().Rubricas().Select(r => new { r.CodRubr, Desconto = r.TpRubr == 2 });
 
@@ -1143,11 +1143,11 @@ para testar regras que dependem da data.
 
 <!-- snippet: where-predicado -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var rubricas = Eventos.S1010().Rubricas().ToList();
 
-// Predicate: a regra do FluentQuery como Func<T, bool>, para LINQ, List.FindAll, validações...
+// Predicate: a regra do MemQuery como Func<T, bool>, para LINQ, List.FindAll, validações...
 Func<Rubrica, bool> retemIrrf = Query.Predicate<Rubrica>(w => w.Where(r => r.CodIncIRRF).In(31, 32, 33));
 var porLinq = rubricas.Where(retemIrrf).Select(r => r.CodRubr);
 
@@ -1182,7 +1182,7 @@ SELECT dscRubr FROM rubricas ORDER BY dscRubr COLLATE "pt-BR" DESC FETCH FIRST 4
 
 <!-- snippet: order-nulls -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itensDaAna = Eventos.S1200().Itens()
     .Where(i => i.Matricula).EqualTo("1001")
@@ -1205,7 +1205,7 @@ var itensDaAna = Eventos.S1200().Itens()
 <!-- snippet: order-collate -->
 ```csharp
 using System.Globalization;
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var ptBr = StringComparer.Create(CultureInfo.GetCultureInfo("pt-BR"), ignoreCase: true);
 
@@ -1248,7 +1248,7 @@ SELECT * FROM itens TABLESAMPLE BERNOULLI (50) REPEATABLE (2026);
 
 <!-- snippet: paginacao -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var porCodigo = Eventos.S1010().Rubricas().OrderBy(r => r.CodRubr).Select(r => r.CodRubr);
 var inss = Eventos.S1200().Itens().Where(i => i.CodRubr).EqualTo("INSS").OrderByDescending(i => i.FatorRubr);
@@ -1279,7 +1279,7 @@ var resultado = new[]
 
 <!-- snippet: sample -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 
@@ -1317,7 +1317,7 @@ GROUP BY codLotacao HAVING SUM(vrRubr) > 10000 ORDER BY SUM(vrRubr) DESC;
 
 <!-- snippet: group-having -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var vencimentos = Eventos.S1200().Itens()
     .InnerJoin(Eventos.S1010().Rubricas(), i => i.CodRubr, r => r.CodRubr, (i, r) => new { i.CodLotacao, i.CpfTrab, r.TpRubr, i.VrRubr })
@@ -1357,7 +1357,7 @@ SELECT codLotacao, perRef, SUM(vrRubr) FROM itens WHERE codRubr = 'SAL' GROUP BY
 
 <!-- snippet: rollup -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var tributos = Eventos.S1200().Itens().Where(i => i.CodRubr).In("INSS", "IRRF");
 
@@ -1388,7 +1388,7 @@ var subtotais = tributos
 
 <!-- snippet: cube-grouping-sets -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var salarios = Eventos.S1200().Itens().Where(i => i.CodRubr).EqualTo("SAL");
 
@@ -1436,7 +1436,7 @@ Na consulta inteira:
 
 <!-- snippet: agregacoes-consulta -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 var nenhum = itens.Where(i => i.CodRubr).EqualTo("XPTO");
@@ -1477,7 +1477,7 @@ que valem para qualquer uma:
 
 <!-- snippet: agregadores -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var salarios = Eventos.S1200().Itens().Where(i => i.CodRubr).EqualTo("SAL").And(i => i.PerRef).EqualTo("2026-10");
 var rubricas = Eventos.S1010().Rubricas();
@@ -1548,7 +1548,7 @@ var resultado = new (string Agregacao, object? Valor)[]
 
 <!-- snippet: agregacoes-grupo -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var porLotacao = Eventos.S1200().Itens()
     .GroupBy(i => i.CodLotacao)
@@ -1594,7 +1594,7 @@ SELECT b.cpfBenef, d.nome FROM beneficiarios b LEFT JOIN LATERAL (SELECT * FROM 
 
 <!-- snippet: join-inner -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itensDaCarla = Eventos.S1200().Itens()
     .Where(i => i.Matricula).EqualTo("2001")
@@ -1617,7 +1617,7 @@ var itensDaCarla = Eventos.S1200().Itens()
 
 <!-- snippet: join-left -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itensDoDiego = Eventos.S1200().Itens()
     .Where(i => i.Matricula).EqualTo("2002")
@@ -1636,7 +1636,7 @@ var itensDoDiego = Eventos.S1200().Itens()
 
 <!-- snippet: join-right -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var semUso = Eventos.S1200().Itens()
     .RightJoin(Eventos.S1010().Rubricas(), i => i.CodRubr, r => r.CodRubr, (i, r) => new { i, r })
@@ -1652,7 +1652,7 @@ var semUso = Eventos.S1200().Itens()
 
 <!-- snippet: join-full -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var demonstrativos = Eventos.S1200().FromNested(e => e.EvtRemun.DmDev).Select(dm => dm.IdeDmDev);
 
@@ -1674,8 +1674,8 @@ var cruzamento = demonstrativos
 
 <!-- snippet: join-cross -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var trabalhadores = CsvQuery.FromCsv(Massa.CsvTrabalhadores).As<Trabalhador>()
     .Where(t => t.CodLotacao).In("DIR", "ADM");
@@ -1693,7 +1693,7 @@ var resultado = new { Linhas = grade.Count(), Primeira = grade.First().ToString(
 
 <!-- snippet: join-using -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 var pagamentos = Eventos.S1210().Pagamentos();
@@ -1720,7 +1720,7 @@ var resultado = new
 
 <!-- snippet: join-apply -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var eventos = Eventos.S1210().Select(e => e.EvtPgtos.IdeBenef);
 
@@ -1772,7 +1772,7 @@ SELECT codRubr FROM itens EXCEPT ALL SELECT codRubr FROM rubricas;
 
 <!-- snippet: conjuntos -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var remunerados = Eventos.S1200().Select(e => e.EvtRemun.IdeTrabalhador.CpfTrab);
 var pagos = Eventos.S1210().Select(e => e.EvtPgtos.IdeBenef.CpfBenef);
@@ -1828,7 +1828,7 @@ SELECT (SELECT vrLiq FROM pagamentos ORDER BY vrLiq DESC LIMIT 1);
 
 <!-- snippet: subconsulta-exists -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens().ToList();
 var rubricas = Eventos.S1010().Rubricas();
@@ -1857,7 +1857,7 @@ var resultado = new
 
 <!-- snippet: subconsulta-in-any-all -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 var pagamentos = Eventos.S1210().Pagamentos();
@@ -1900,7 +1900,7 @@ FROM rubricas;
 
 <!-- snippet: case -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 Func<Rubrica, string> tipo = Case.Of<Rubrica, string>()
     .When(r => r.TpRubr == 1, "Vencimento")
@@ -1941,8 +1941,8 @@ argumento `NULL` dá `NULL`, exceto `Coalesce`, `Concat` e `ConcatWs`, que têm 
 
 <!-- snippet: funcoes-texto -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var carla = CsvQuery.FromCsv(Massa.CsvTrabalhadores).As<Trabalhador>().Where(t => t.Matricula).EqualTo("2001").Single();
 var nome = "  " + carla.Nome + "  ";
@@ -2007,7 +2007,7 @@ var resultado = new (string Funcao, object? Valor)[]
 
 <!-- snippet: funcoes-numeros -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var salario = 4200.00m;                    // SAL do Bruno
 var inss = 426.15m;
@@ -2057,7 +2057,7 @@ var resultado = new (string Funcao, object? Valor)[]
 
 <!-- snippet: funcoes-datas -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var pagamento = new DateTime(2026, 11, 5);
 var nascimento = new DateTime(1988, 3, 14);
@@ -2130,7 +2130,7 @@ SELECT matricula, SUM(vrRubr) OVER (ORDER BY vrRubr ROWS BETWEEN 1 PRECEDING AND
 
 <!-- snippet: janela-ranking -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var tributos = Eventos.S1200().Itens()
     .Where(i => i.CodRubr).In("INSS", "IRRF")
@@ -2171,7 +2171,7 @@ var resultado = tributos.OrderBy(i => i.CodRubr).ThenByDescending(i => i.VrRubr)
 
 <!-- snippet: janela-lag-lead -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var salarios = Eventos.S1200().Itens().Where(i => i.CodRubr).EqualTo("SAL").And(i => i.PerRef).EqualTo("2026-10");
 
@@ -2202,7 +2202,7 @@ var resultado = salarios.OrderBy(i => i.VrRubr).Select(i => new
 
 <!-- snippet: janela-frames -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var salarios = Eventos.S1200().Itens().Where(i => i.CodRubr).EqualTo("SAL").And(i => i.PerRef).EqualTo("2026-10");
 var soma = Aggregators.Sum<decimal>();
@@ -2241,7 +2241,7 @@ var resultado = salarios.OrderBy(i => i.VrRubr).Select(i => new
 
 <!-- snippet: janela-funcoes -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var salarios = Eventos.S1200().Itens().Where(i => i.CodRubr).EqualTo("SAL").And(i => i.PerRef).EqualTo("2026-10");
 var janela = new WindowSpec<ItemRemuneracao, decimal>(i => i.VrRubr, descending: true);   // WINDOW w AS (ORDER BY vrRubr DESC)
@@ -2285,7 +2285,7 @@ var resultado = salarios.OrderByDescending(i => i.VrRubr).Select(i => new
 
 <!-- snippet: janela-withwindow -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var salarios = Eventos.S1200().Itens().Where(i => i.CodRubr).EqualTo("SAL");
 var porPeriodo = new WindowSpec<ItemRemuneracao, decimal>(i => i.VrRubr, partitionBy: i => i.PerRef);
@@ -2357,7 +2357,7 @@ SELECT * FROM meses;
 
 <!-- snippet: cte -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 // WITH liquidos AS (SELECT ideDmDev, SUM(CASE ...) FROM itens JOIN rubricas ... GROUP BY ideDmDev)
 var liquidos = Eventos.S1200().Itens()
@@ -2382,7 +2382,7 @@ var resultado = liquidos.Select(l => new { l.IdeDmDev, l.Liquido, AcimaDaMedia =
 
 <!-- snippet: cte-recursiva -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var anteriores = Eventos.S1200().Itens().Where(i => i.PerRef).LessThan(Massa.Competencia)
     .Select(i => new { i.Matricula, Mes = DateTime.Parse(i.PerRef + "-01", System.Globalization.CultureInfo.InvariantCulture) })
@@ -2404,7 +2404,7 @@ var resultado = meses.Select(m => new { m.Matricula, Competencia = m.Mes.ToStrin
 
 <!-- snippet: cte-recursiva-distinct -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var meses = Query.WithRecursiveDistinct(new[] { 10 }, cte => cte.Select(m => m % 12 + 1));   // 10, 11, 12, 1, ... 9, 10 (para)
 
@@ -2437,7 +2437,7 @@ SELECT codRubr, tributo, codigo FROM rubricas UNPIVOT (codigo FOR tributo IN (co
 
 <!-- snippet: pivot -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 string[] colunas = ["INSS", "IRRF", "VT", "PLSAU"];
 
@@ -2461,7 +2461,7 @@ var descontos = Eventos.S1200().Itens()
 
 <!-- snippet: unpivot -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var incidencias = Eventos.S1010().Rubricas()
     .Where(r => r.CodRubr).In("SAL", "INSS")
@@ -2512,7 +2512,7 @@ MERGE INTO sistema s USING transmitidas t ON s.codRubr = t.codRubr
 
 <!-- snippet: dml-insert -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var tabela = Eventos.S1010().Rubricas().ToList();                  // a "tabela" S-1010
 var premio = new Rubrica("PREMIO", "TAB01", "2026-10", "Prêmio por desempenho", 1099, 1, "11", 11, "11");
@@ -2540,7 +2540,7 @@ var resultado = new
 
 <!-- snippet: dml-update -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var tabela = Eventos.S1010().Rubricas();
 
@@ -2559,7 +2559,7 @@ var resultado = r.Updated.Select(c => new { c.Old.CodRubr, Antes = c.Old.CodIncI
 
 <!-- snippet: dml-delete -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens().ToList();
 var tabela = Eventos.S1010().Rubricas();
@@ -2578,8 +2578,8 @@ var resultado = new { Apagadas = string.Join(", ", r.Deleted.Select(x => x.CodRu
 
 <!-- snippet: dml-upsert -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var tabela = Eventos.S1010().Rubricas();
 var importadas = CsvQuery.FromCsv(Massa.CsvRubricas, CsvOptions.PtBr).As<Rubrica>()     // descrição antiga do HE50
@@ -2607,8 +2607,8 @@ var resultado = new[]
 
 <!-- snippet: dml-merge -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var sistema = CsvQuery.FromCsv(Massa.CsvRubricas, CsvOptions.PtBr).As<Rubrica>()         // cadastro local
     .Where(r => r.CodRubr).NotEqualTo("ALIM")
@@ -2659,8 +2659,8 @@ aplica as mesmas operações sobre a lista e devolve quantas linhas mudaram.
 
 <!-- snippet: dml-inplace -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.InPlace;
+using MemQuery.Docs.Samples;
+using MemQuery.InPlace;
 
 List<Rubrica> tabela = Eventos.S1010().Rubricas().ToList();
 var premio = new Rubrica("PREMIO", "TAB01", "2026-10", "Prêmio por desempenho", 1099, 1, "11", 11, "11");
@@ -2768,9 +2768,9 @@ textos, como em [Visões sobre os eventos](#visões-sobre-os-eventos).
 
 <!-- snippet: xml-documento -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Docs.Samples.ESocial.S1200;
-using FluentQuery.Xml;
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1200;
+using MemQuery.Xml;
 
 string xml = Massa.XmlS1200[4];                                        // S-1200 da Elisa
 
@@ -2794,8 +2794,8 @@ funciona com trimming:
 <!-- snippet: xml-desserializador -->
 ```csharp
 using System.Xml.Linq;
-using FluentQuery.Docs.Samples;
-using FluentQuery.Xml;
+using MemQuery.Docs.Samples;
+using MemQuery.Xml;
 
 XNamespace ns = "http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00";
 
@@ -2832,9 +2832,9 @@ funciona com Native AOT. Os contextos dos eventos estão em
 
 <!-- snippet: json-array -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Docs.Samples.ESocial.S1010;
-using FluentQuery.Json;
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1010;
+using MemQuery.Json;
 
 var porTipo = JsonQuery.FromJson(Massa.JsonS1010)
     .As(S1010Json.Default.ESocialS1010)                               // JsonTypeInfo gerado: sem reflexão
@@ -2853,9 +2853,9 @@ var porTipo = JsonQuery.FromJson(Massa.JsonS1010)
 
 <!-- snippet: json-caminho -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Docs.Samples.ESocial.S1210;
-using FluentQuery.Json;
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1210;
+using MemQuery.Json;
 
 var pagamentos = JsonQuery.FromJson(Massa.JsonS1210)
     .As(S1210Json.Default.ESocialS1210)
@@ -2878,9 +2878,9 @@ NDJSON (JSON Lines) tem um documento por linha; `FromJsonLines` devolve a consul
 
 <!-- snippet: json-ndjson -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Docs.Samples.ESocial.S1200;
-using FluentQuery.Json;
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1200;
+using MemQuery.Json;
 
 var porTrabalhador = JsonQuery.FromJsonLines(Massa.NdjsonS1200)
     .As(S1200Json.Default.ESocialS1200)                                // Query<ESocialS1200>, uma linha por vez
@@ -2935,8 +2935,8 @@ public sealed record LiquidoPago(string Cpf, decimal VrLiq) : IJsonDeserializabl
 <!-- snippet: json-sem-reflexao -->
 ```csharp
 using System.Text.Json;
-using FluentQuery.Docs.Samples;
-using FluentQuery.Json;
+using MemQuery.Docs.Samples;
+using MemQuery.Json;
 
 var json = """
     [{"cpf": "91234567016", "vrLiq": 4980.96, "origem": "S-1210"},
@@ -2979,9 +2979,9 @@ var resultado = tipados.Select(l => new { l.Cpf, l.VrLiq, Total = porDelegate.Su
 
 <!-- snippet: json-limites -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Docs.Samples.ESocial.S1010;
-using FluentQuery.Json;
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1010;
+using MemQuery.Json;
 
 var limites = new JsonSourceOptions { MaxItems = 3, MaxDepth = 32, MaxBytes = 1_000_000 };
 string mensagem;
@@ -3022,8 +3022,8 @@ Observações: `As<T>()` sem argumentos usa reflexão e está marcado com `[Requ
 
 <!-- snippet: csv-ptbr -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var pagamentos = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr)     // ';' e "4980,96"
     .As<Pagamento>()                                                           // por nome: cpfBenef → CpfBenef
@@ -3074,8 +3074,8 @@ public static class Mapas
 
 <!-- snippet: csv-map -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var porPeriodo = CsvQuery.FromCsv(Massa.CsvRemuneracao, CsvOptions.Rfc4180)   // ',' e ponto decimal
     .As(Mapas.Item)                                                             // CsvMap<ItemRemuneracao>
@@ -3119,8 +3119,8 @@ public sealed record RubricaCsv(string CodRubr, int Natureza, bool Desconto) : I
 
 <!-- snippet: csv-leitores -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var porDelegate = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr)
     .As(r => new { Cpf = r["cpfBenef"], Liquido = r.Get<decimal>("vrLiq") })          // As(Func<CsvRecord, T>)
@@ -3171,8 +3171,8 @@ Todas as opções de `CsvOptions` (é uma classe com `init`; crie uma nova inst�
 <!-- snippet: csv-opcoes -->
 ```csharp
 using System.Globalization;
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var exportado = """
     # exportado pelo ponto eletrônico
@@ -3206,8 +3206,8 @@ e SQLSTATE:
 <!-- snippet: csv-invalidas -->
 ```csharp
 using System.Globalization;
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var csv = "cpfBenef;vrLiq\n91234567016;4980,96\n92345678119;três mil\n93456789211;2945,99\n";
 var relatorio = new CsvReport();
@@ -3237,8 +3237,8 @@ CSV/fórmula):
 
 <!-- snippet: csv-escrita -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var rubricas = Eventos.S1010().Rubricas().Where(r => r.NatRubr).In(9201, 9203)
     .Append(new Rubrica("X", "TAB01", "2026-10", "=SOMA(A1:A9)", 9999, 3, "00", 0, "00"));
@@ -3333,7 +3333,7 @@ flowchart TD
 
 <!-- snippet: mat-listas -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var codigos = Eventos.S1010().Rubricas().Select(r => r.CodRubr);
 
@@ -3367,7 +3367,7 @@ var resultado = new (string Metodo, ICollection<string> Colecao)[]
 ```csharp
 using System.Collections.Frozen;
 using System.Collections.Immutable;
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var fatores = Eventos.S1200().Itens().Select(i => i.FatorRubr);      // 33 linhas, 14 NULL
 
@@ -3412,7 +3412,7 @@ using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var rubricas = Eventos.S1010().Rubricas();
 var itens = Eventos.S1200().Itens();
@@ -3452,7 +3452,7 @@ um `GroupedQuery` cria um dicionário com uma agregação por grupo:
 
 <!-- snippet: mat-multimapas -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 
@@ -3488,7 +3488,7 @@ var resultado = lookup.Select(g => new
 ```csharp
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens().Where(i => i.Matricula).EqualTo("1001");          // na ordem do XML
 
@@ -3537,7 +3537,7 @@ var resultado = new[]
 <!-- snippet: mat-buffers -->
 ```csharp
 using System.Collections;
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var valores = Eventos.S1210().Pagamentos().Select(p => p.VrLiq);
 
@@ -3566,7 +3566,7 @@ var resultado = new
 <!-- snippet: mat-async -->
 ```csharp
 using System.Threading.Tasks;
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var pagamentos = Eventos.S1210().Pagamentos();
 
@@ -3609,7 +3609,7 @@ var resultado = new { Total = SomarAsync().GetAwaiter().GetResult(), LidosDoCana
 
 <!-- snippet: mat-ordenado -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
         var maiores = Eventos.S1210().Pagamentos().OrderByDescending(p => p.VrLiq);
 #if NET9_0_OR_GREATER
@@ -3713,9 +3713,9 @@ classDiagram
 
 <!-- snippet: erro-hierarquia -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
-using FluentQuery.Json;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+using MemQuery.Json;
 
 Type[] tipos =
 [
@@ -3737,13 +3737,13 @@ var resultado = tipos.Select(t => new
 
 | Excecao | Base | DeFluentQuery | Pacote |
 | --- | --- | --- | --- |
-| DuplicateKeyException | FluentQueryException | true | FluentQuery |
-| NullKeyException | FluentQueryException | true | FluentQuery |
-| CardinalityViolationException | InvalidOperationException | false | FluentQuery |
-| InvalidPatternException | FormatException | false | FluentQuery |
-| RecursionLimitExceededException | InvalidOperationException | false | FluentQuery |
-| JsonDeserializationException | FluentQueryException | true | FluentQuery.Json |
-| CsvFormatException | FluentQueryException | true | FluentQuery.Csv |
+| DuplicateKeyException | FluentQueryException | true | MemQuery |
+| NullKeyException | FluentQueryException | true | MemQuery |
+| CardinalityViolationException | InvalidOperationException | false | MemQuery |
+| InvalidPatternException | FormatException | false | MemQuery |
+| RecursionLimitExceededException | InvalidOperationException | false | MemQuery |
+| JsonDeserializationException | FluentQueryException | true | MemQuery.Json |
+| CsvFormatException | FluentQueryException | true | MemQuery.Csv |
 
 ### Exceções e mensagens
 
@@ -3767,7 +3767,7 @@ lançadas na hora da chamada, não na enumeração, quando um argumento é invá
 
 <!-- snippet: erro-chave-duplicada -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 object resultado;
 try
@@ -3789,7 +3789,7 @@ catch (DuplicateKeyException e)
 
 <!-- snippet: erro-chave-nula -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 object resultado;
 try
@@ -3812,7 +3812,7 @@ catch (NullKeyException e)
 
 <!-- snippet: erro-cardinalidade -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 object resultado;
 try
@@ -3834,7 +3834,7 @@ catch (CardinalityViolationException e)
 
 <!-- snippet: erro-padrao -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var rubricas = Eventos.S1010().Rubricas();
 var erros = new List<object>();
@@ -3878,7 +3878,7 @@ var resultado = erros;
 
 <!-- snippet: erro-recursao -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 object resultado;
 try
@@ -3900,9 +3900,9 @@ catch (RecursionLimitExceededException e)
 
 <!-- snippet: erro-json -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Docs.Samples.ESocial.S1010;
-using FluentQuery.Json;
+using MemQuery.Docs.Samples;
+using MemQuery.Docs.Samples.ESocial.S1010;
+using MemQuery.Json;
 
 var json = """
     [{"evtTabRubrica": {"Id": "ID1973164820000002026010508000000001",
@@ -3927,8 +3927,8 @@ catch (JsonDeserializationException e)
 
 <!-- snippet: erro-csv -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var csv = Massa.CsvPagamentos.Replace("2737,48", "2.737,4x", StringComparison.Ordinal);
 object resultado;
@@ -3990,7 +3990,7 @@ Leitura:
 Para medir na sua máquina:
 
 ```bash
-cd benchmarks/FluentQuery.Benchmarks
+cd benchmarks/MemQuery.Benchmarks
 dotnet run -c Release -f net8.0 -- --budget --short
 ```
 
@@ -4024,7 +4024,7 @@ sempre de lambdas escritas pelo programador. O que vem dos dados é limitado:
 
 <!-- snippet: seguranca-regex -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var opcoes = new FluentQueryOptions { RegexTimeout = TimeSpan.FromMilliseconds(100) };   // padrão: 1 s
 var rubricas = Eventos.S1010().Rubricas().AsQuery(opcoes);
@@ -4044,8 +4044,8 @@ var resultado = new
 
 <!-- snippet: seguranca-csv -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var limites = new CsvOptions { MaxRecords = 10, MaxColumns = 20, MaxFieldLength = 200, MaxRecordLength = 4_096, IncludeFieldInErrors = false };
 object resultado;
@@ -4128,7 +4128,7 @@ public static class CondicoesESocial
 
 <!-- snippet: ext-operador -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var pagamentos = Eventos.S1210().Pagamentos();
 
@@ -4174,7 +4174,7 @@ public sealed class Amplitude : IAggregator<decimal, decimal?>
 
 <!-- snippet: ext-agregador -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itens = Eventos.S1200().Itens();
 
@@ -4213,7 +4213,7 @@ public sealed class Participacao<T>(Func<T, decimal> valor) : IWindowFunction<T,
 
 <!-- snippet: ext-janela -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var itensDaElisa = Eventos.S1200().Itens().Where(i => i.Matricula).EqualTo("1003").And(i => i.CodRubr).In("SAL", "FER");
 
@@ -4258,7 +4258,7 @@ public sealed class SomaPorChave<T>(Func<T, string> chave, Func<T, decimal> valo
 
 <!-- snippet: ext-materializador -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var totais = Eventos.S1200().Itens()
     .Where(i => i.CodRubr).In("INSS", "IRRF", "VT", "PLSAU")
@@ -4301,7 +4301,7 @@ public sealed class ValorComSinal(IReadOnlyDictionary<string, int> tipos) : ICol
 
 <!-- snippet: ext-coluna -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var tipos = Eventos.S1010().Rubricas().ToMap(r => r.CodRubr, r => r.TpRubr);
 var comSinal = new ValorComSinal(tipos);
@@ -4327,7 +4327,7 @@ Os seletores (`x => x.FatorRubr`) são compilados por um `IExpressionCompiler`. 
 
 <!-- snippet: ext-compilador -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var cache = new CachingExpressionCompiler(NullSafeExpressionCompiler.Instance);       // decorator: cache sobre o null-safe
 var opcoes = new FluentQueryOptions { ExpressionCompiler = cache };
@@ -4355,7 +4355,7 @@ XML, JSON e CSV:
 <!-- snippet: ext-fonte -->
 ```csharp
 using System.IO;
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 static IEnumerable<string> Linhas(string texto)           // lê uma linha por vez, só quando enumerado
 {
@@ -4932,7 +4932,7 @@ GROUP BY i.codRubr ORDER BY 3 DESC, 5 DESC;
 
 <!-- snippet: receita-totais-rubrica -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 Func<Rubrica, string> tipo = Case.Of<Rubrica, string>()
     .When(r => r.TpRubr == 1, "Vencimento").When(r => r.TpRubr == 2, "Desconto").Else("Informativa");
@@ -4983,7 +4983,7 @@ FROM apurado a FULL JOIN pagamentos p ON p.ideDmDev = a.ideDmDev;
 
 <!-- snippet: receita-conferencia -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var tipos = Eventos.S1010().Rubricas().ToMap(r => r.CodRubr, r => r.TpRubr);
 
@@ -5047,7 +5047,7 @@ SELECT ... FROM itens f JOIN rubricas USING (codRubr) WHERE codIncIRRF = 13
 
 <!-- snippet: receita-irrf -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var rubricas = Eventos.S1010().Rubricas();
 var itens = Eventos.S1200().Itens()
@@ -5087,8 +5087,8 @@ WHERE NOT EXISTS (SELECT 1 FROM pagamentos p WHERE p.cpfBenef = e.cpfTrab);
 
 <!-- snippet: receita-sem-pagamento -->
 ```csharp
-using FluentQuery.Docs.Samples;
-using FluentQuery.Csv;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
 
 var pagamentos = Eventos.S1210().Pagamentos().ToList();
 var cadastro = CsvQuery.FromCsv(Massa.CsvTrabalhadores).As<Trabalhador>();
@@ -5126,7 +5126,7 @@ WHERE r.codRubr IS NULL;
 
 <!-- snippet: receita-nao-cadastradas -->
 ```csharp
-using FluentQuery.Docs.Samples;
+using MemQuery.Docs.Samples;
 
 var naoCadastradas = Eventos.S1200().Itens()
     .LeftJoin(Eventos.S1010().Rubricas(),

@@ -1,0 +1,5 @@
+#nullable enable
+static MemQuery.MapMaterializationExtensions.ToOrderedMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.Generic.OrderedDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToOrderedMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.OrderedDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToOrderedMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.Generic.OrderedDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToOrderedMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.OrderedDictionary<TKey, T>!

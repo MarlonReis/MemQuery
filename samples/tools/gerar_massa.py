@@ -1,6 +1,6 @@
 """Gera a massa de dados fictícia dos samples: eventos S-1010, S-1200 e S-1210 em XML, JSON, NDJSON e CSV.
 
-Uso: python3 -I samples/tools/gerar_massa.py samples/FluentQuery.Docs.Samples/Data
+Uso: python3 -I samples/tools/gerar_massa.py samples/MemQuery.Docs.Samples/Data
 
 Todos os CPFs e CNPJs são gerados aqui, com dígitos verificadores válidos, a partir de bases que começam com 9
 e não correspondem a pessoas ou empresas reais conhecidas. Os valores são fictícios e não seguem tabelas de

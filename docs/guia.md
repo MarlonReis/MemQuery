@@ -9,12 +9,12 @@ compilados.
 ## 1. Instalação
 
 ```bash
-dotnet add package FluentQuery.Core                                     # núcleo (assembly e namespace FluentQuery)
-dotnet add package FluentQuery.InPlace                                  # opcional: DML que altera a própria lista
-dotnet add package FluentQuery.Xml                                      # opcional: consultas sobre documentos XML
-dotnet add package FluentQuery.Json                                     # opcional: FROM sobre JSON e JSON Lines
-dotnet add package FluentQuery.Csv                                      # opcional: FROM sobre CSV e ToCsv
-dotnet add package FluentQuery.Extensions.DependencyInjection           # opcional: AddFluentQuery()
+dotnet add package MemQuery                                     # núcleo (assembly e namespace MemQuery)
+dotnet add package MemQuery.InPlace                                  # opcional: DML que altera a própria lista
+dotnet add package MemQuery.Xml                                      # opcional: consultas sobre documentos XML
+dotnet add package MemQuery.Json                                     # opcional: FROM sobre JSON e JSON Lines
+dotnet add package MemQuery.Csv                                      # opcional: FROM sobre CSV e ToCsv
+dotnet add package MemQuery.Extensions.DependencyInjection           # opcional: AddFluentQuery()
 ```
 
 O pacote principal não tem dependências além da BCL e já traz os analisadores FQ0001 a FQ0004 (seção 12).
@@ -106,7 +106,7 @@ O padrão é o do PostgreSQL: nulos são o **maior** valor (por último no `ASC`
 ## 5. Projeções e funções escalares
 
 ```csharp
-using static FluentQuery.Functions.SqlFunctions;
+using static MemQuery.Functions.SqlFunctions;
 
 var linhas = q.Where(f => Upper(Trim(f.Nome))).EqualTo("ANA")
     .Select(f => new { f.Nome, Contato = Coalesce(f.Email, "(sem e-mail)"), Ano = Extract(DatePart.Year, f.Admissao) })
@@ -190,7 +190,7 @@ Para alterar a própria lista, o pacote `FluentQuery.InPlace` oferece `UpdateInP
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
-using FluentQuery.Xml;
+using MemQuery.Xml;
 
 var opcoes = new FluentQueryOptions { TimeProvider = new RelogioFixo(), RegexTimeout = TimeSpan.FromMilliseconds(200) };
 var admitidos = Query.From(funcionarios, opcoes).Where(f => f.Admissao).InThePast().Count();
@@ -244,7 +244,7 @@ enumerada. O núcleo não conhece nenhum dos dois formatos (ADR 0013).
 ### JSON
 
 ```csharp
-using FluentQuery.Json;
+using MemQuery.Json;
 
 // FROM array num caminho do documento, com o contexto do gerador de código do System.Text.Json (AOT).
 var recife = JsonQuery.FromJson(lojasJson)
@@ -266,7 +266,7 @@ inválido lança `JsonDeserializationException` com caminho, linha e posição.
 ### CSV
 
 ```csharp
-using FluentQuery.Csv;
+using MemQuery.Csv;
 
 // Registro a registro, sem reflexão: o campo vazio sem aspas vira NULL.
 var porLoja = CsvQuery.FromCsv(vendasCsv)

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MemQuery.InPlace</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>DML no lugar para o MemQuery: InsertInPlace, UpdateInPlace, DeleteInPlace, UpsertInPlace e MergeInPlace alteram a própria IList&lt;T&gt;, com a mesma semântica SQL do núcleo.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MemQuery\MemQuery.csproj" />
+  </ItemGroup>
+</Project>

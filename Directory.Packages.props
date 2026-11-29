@@ -1,5 +1,5 @@
 <Project>
-  <!-- Gerenciamento central de versões. O núcleo (src/FluentQuery) não tem dependências; os pacotes abaixo são de testes ou de pacotes opcionais. -->
+  <!-- Gerenciamento central de versões. O núcleo (src/MemQuery) não tem dependências; os pacotes abaixo são de testes ou de pacotes opcionais. -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />

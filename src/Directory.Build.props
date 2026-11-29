@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <!-- Trimming e Native AOT: o build falha com qualquer aviso IL2xxx/IL3xxx (ADR 0012). -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'FluentQuery.Analyzers'">
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'MemQuery.Analyzers'">
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
@@ -20,8 +20,8 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>sql;linq;query;fluent;null;three-valued-logic;window-functions;in-memory</PackageTags>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <PackageProjectUrl>https://github.com/MarlonReis/FluentQuery</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/MarlonReis/FluentQuery</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/MarlonReis/MemQuery</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/MarlonReis/MemQuery</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <IncludeSymbols>true</IncludeSymbols>
@@ -43,7 +43,7 @@
     <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'FluentQuery.Analyzers'">
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'MemQuery.Analyzers'">
     <PackageReference Include="MinVer" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>

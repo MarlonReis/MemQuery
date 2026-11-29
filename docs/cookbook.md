@@ -112,7 +112,7 @@ var somados = r.Updated.Count;      // A1 e C3
 ## Sincronizar uma lista em memória
 
 ```csharp
-using FluentQuery.InPlace;
+using MemQuery.InPlace;
 
 var afetadas = estoque.MergeInPlace(entrada, e => e.Sku, n => n.Sku, m => m
     .WhenMatchedDelete((e, n) => n.Quantidade == 0)
@@ -150,7 +150,7 @@ ficam no relatório, com linha e coluna.
 
 ```csharp
 using System.Globalization;
-using FluentQuery.Csv;
+using MemQuery.Csv;
 
 var planilha = "loja;valor\nCentro;1.234,50\nNorte;abc\nPraia;10\n";
 var relatorio = new CsvReport();
@@ -173,7 +173,7 @@ var linhasRuins = relatorio.Errors.Select(e => e.LineNumber).ToList();   // [3]
 ## Cruzar a resposta de uma API com dados em memória
 
 ```csharp
-using FluentQuery.Json;
+using MemQuery.Json;
 
 // SELECT l.nome, v.total FROM json_each(@json, '$.dados.itens') l
 // LEFT JOIN (SELECT loja, SUM(valor) AS total FROM vendas GROUP BY loja) v ON v.loja = l.nome
@@ -188,7 +188,7 @@ var painel = JsonQuery.FromJson(lojasJson)
 ## Exportar um relatório para CSV sem injeção de fórmulas
 
 ```csharp
-using FluentQuery.Csv;
+using MemQuery.Csv;
 
 var mapa = CsvMap.For<Item>(m => m.Column("sku", i => i.Sku).Column("quantidade", i => i.Quantidade));
 var texto = new[] { new Item("=HYPERLINK(\"http://x\")", 1) }.ToCsv(mapa);   // a célula vira '=HYPERLINK(...)

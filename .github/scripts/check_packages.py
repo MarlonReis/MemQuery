@@ -1,6 +1,6 @@
 """Confere o conteúdo dos pacotes gerados por dotnet pack.
 
-Cada .nupkg precisa ter README, licença MIT, XML docs, e o FluentQuery.Core precisa levar o analisador.
+Cada .nupkg precisa ter README, licença MIT, XML docs, e o MemQuery precisa levar o analisador.
 Cada pacote precisa ter o .snupkg de símbolos ao lado.
 
 Uso: check_packages.py <pasta>
@@ -11,11 +11,11 @@ import zipfile
 
 pasta = pathlib.Path(sys.argv[1])
 pacotes = sorted(p for p in pasta.glob("*.nupkg"))
-esperados = {"FluentQuery.Core", "FluentQuery.InPlace", "FluentQuery.Xml", "FluentQuery.Json", "FluentQuery.Csv", "FluentQuery.Extensions.DependencyInjection"}
+esperados = {"MemQuery", "MemQuery.InPlace", "MemQuery.Xml", "MemQuery.Json", "MemQuery.Csv", "MemQuery.Extensions.DependencyInjection"}
 erros = []
 
 def nome_do_pacote(arquivo: pathlib.Path) -> str:
-    """Id do pacote: o maior id esperado que é prefixo do nome do arquivo (FluentQuery.Xml.0.1.0.nupkg -> FluentQuery.Xml)."""
+    """Id do pacote: o maior id esperado que é prefixo do nome do arquivo (MemQuery.Xml.0.1.0.nupkg -> MemQuery.Xml)."""
     return next((e for e in sorted(esperados, key=len, reverse=True) if arquivo.name.startswith(e + ".")), arquivo.stem)
 
 
@@ -28,10 +28,10 @@ for pacote in pacotes:
     with zipfile.ZipFile(pacote) as z:
         arquivos = set(z.namelist())
         nuspec = z.read(f"{nome}.nuspec").decode("utf-8")
-    assembly = "FluentQuery" if nome == "FluentQuery.Core" else nome     # o id do núcleo difere do nome do assembly
+    assembly = "MemQuery" if nome == "MemQuery" else nome     # o id do núcleo difere do nome do assembly
     exigidos = {"README.md", "LICENSE", f"lib/net8.0/{assembly}.dll", f"lib/net8.0/{assembly}.xml"}
-    if nome == "FluentQuery.Core":
-        exigidos.add("analyzers/dotnet/cs/FluentQuery.Analyzers.dll")
+    if nome == "MemQuery":
+        exigidos.add("analyzers/dotnet/cs/MemQuery.Analyzers.dll")
     erros += [f"{pacote.name}: falta {a}" for a in sorted(exigidos - arquivos)]
     if "<license type=\"expression\">MIT</license>" not in nuspec:
         erros.append(f"{pacote.name}: licença MIT ausente no nuspec")

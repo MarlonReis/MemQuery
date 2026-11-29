@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MemQuery</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <Description>Consultas fluentes em memória com semântica SQL (WHERE, JOIN, GROUP BY, janelas, CASE...) sobre coleções .NET.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MemQuery.Tests" />
+  </ItemGroup>
+  <!-- API só do .NET 9 ou superior (ToOrderedMap sobre OrderedDictionary): arquivos PublicAPI próprios (ADR 0019, D12). -->
+  <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net9.0'))">
+    <AdditionalFiles Include="PublicAPI/net9.0/PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI/net9.0/PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Os analisadores FQ0001-FQ0003 vão no próprio pacote: quem instala o MemQuery já recebe os avisos. -->
+    <ProjectReference Include="..\MemQuery.Analyzers\MemQuery.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="..\MemQuery.Analyzers\bin\$(Configuration)\netstandard2.0\MemQuery.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,641 @@
+#nullable enable
+const MemQuery.AsyncMaterializationExtensions.DefaultChannelCapacity = 1024 -> int
+const MemQuery.CardinalityViolationException.Code = "21000" -> string!
+const MemQuery.DuplicateKeyException.Code = "23505" -> string!
+const MemQuery.InvalidPatternException.InvalidEscapeSequence = "22025" -> string!
+const MemQuery.InvalidPatternException.InvalidRegularExpression = "2201B" -> string!
+const MemQuery.NullKeyException.Code = "23502" -> string!
+const MemQuery.Query.DefaultMaxRecursion = 1000 -> int
+const MemQuery.RecursionLimitExceededException.Code = "54001" -> string!
+MemQuery.AggregatorExtensions
+MemQuery.Aggregators
+MemQuery.AsyncMaterializationExtensions
+MemQuery.BoolConditionExtensions
+MemQuery.BufferMaterializationExtensions
+MemQuery.CachingExpressionCompiler
+MemQuery.CachingExpressionCompiler.CachingExpressionCompiler(MemQuery.IExpressionCompiler! inner) -> void
+MemQuery.CachingExpressionCompiler.CompileColumn<T, TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> System.Func<T, MemQuery.Maybe<TProp>>!
+MemQuery.CachingExpressionCompiler.Count.get -> int
+MemQuery.CardinalityViolationException
+MemQuery.CardinalityViolationException.CardinalityViolationException() -> void
+MemQuery.CardinalityViolationException.CardinalityViolationException(string! message) -> void
+MemQuery.CardinalityViolationException.CardinalityViolationException(string! message, System.Exception! innerException) -> void
+MemQuery.CardinalityViolationException.SqlState.get -> string!
+MemQuery.Case
+MemQuery.CaseExpression<T, TResult>
+MemQuery.CaseExpression<T, TResult>.Else(TResult otherwise) -> System.Func<T, TResult>!
+MemQuery.CaseExpression<T, TResult>.End() -> System.Func<T, MemQuery.Maybe<TResult>>!
+MemQuery.CaseExpression<T, TResult>.When(System.Func<T, bool>! condition, TResult then) -> MemQuery.CaseExpression<T, TResult>!
+MemQuery.CaseExpression<T, TResult>.WhenQuery(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build, TResult then) -> MemQuery.CaseExpression<T, TResult>!
+MemQuery.Condition<T, TProp>
+MemQuery.Condition<T, TProp>.All(MemQuery.SqlComparison comparison, System.Collections.Generic.IEnumerable<TProp>! values) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.Any(MemQuery.SqlComparison comparison, System.Collections.Generic.IEnumerable<TProp>! values) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.Between(TProp low, TProp high) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.EqualTo(TProp value) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.EqualToColumn(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! other) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.GreaterThan(TProp value) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.GreaterThanColumn(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! other) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.GreaterThanOrEqualTo(TProp value) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.In(params TProp[]! values) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.In(System.Collections.Generic.IEnumerable<TProp>! values) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.IsDistinctFrom(TProp value) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.IsDistinctFromColumn(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! other) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.IsNotDistinctFrom(TProp value) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.IsNotDistinctFromColumn(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! other) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.IsNotNull() -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.IsNull() -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.LessThan(TProp value) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.LessThanColumn(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! other) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.LessThanOrEqualTo(TProp value) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.Not() -> MemQuery.Condition<T, TProp>!
+MemQuery.Condition<T, TProp>.NotEqualTo(TProp value) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.NotEqualToColumn(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! other) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.Options.get -> MemQuery.FluentQueryOptions!
+MemQuery.Condition<T, TProp>.Satisfies(MemQuery.IValueOperator<TProp>! op) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.Satisfies(System.Func<TProp, bool>! test) -> MemQuery.Query<T>!
+MemQuery.DateConditionExtensions
+MemQuery.DmlResult<T>
+MemQuery.DmlResult<T>.AffectedCount.get -> int
+MemQuery.DmlResult<T>.AsQuery() -> MemQuery.Query<T>!
+MemQuery.DmlResult<T>.Deleted.get -> System.Collections.Generic.IReadOnlyList<T>!
+MemQuery.DmlResult<T>.Inserted.get -> System.Collections.Generic.IReadOnlyList<T>!
+MemQuery.DmlResult<T>.Rows.get -> System.Collections.Generic.IReadOnlyList<T>!
+MemQuery.DmlResult<T>.Updated.get -> System.Collections.Generic.IReadOnlyList<MemQuery.RowChange<T>>!
+MemQuery.DuplicateKeyException
+MemQuery.DuplicateKeyException.DuplicateKeyException() -> void
+MemQuery.DuplicateKeyException.DuplicateKeyException(string! message) -> void
+MemQuery.DuplicateKeyException.DuplicateKeyException(string! message, System.Exception! innerException) -> void
+MemQuery.DuplicateKeyException.KeyText.get -> string?
+MemQuery.DuplicateKeyException.RowNumber.get -> long?
+MemQuery.DuplicateKeyPolicy
+MemQuery.DuplicateKeyPolicy.KeepFirst = 1 -> MemQuery.DuplicateKeyPolicy
+MemQuery.DuplicateKeyPolicy.KeepLast = 2 -> MemQuery.DuplicateKeyPolicy
+MemQuery.DuplicateKeyPolicy.Throw = 0 -> MemQuery.DuplicateKeyPolicy
+MemQuery.FluentQueryException
+MemQuery.FluentQueryException.FluentQueryException() -> void
+MemQuery.FluentQueryException.FluentQueryException(string! message) -> void
+MemQuery.FluentQueryException.FluentQueryException(string! message, System.Exception! innerException) -> void
+MemQuery.FluentQueryOptions
+MemQuery.FluentQueryOptions.Collation.get -> System.StringComparer!
+MemQuery.FluentQueryOptions.Collation.init -> void
+MemQuery.FluentQueryOptions.ExpressionCompiler.get -> MemQuery.IExpressionCompiler!
+MemQuery.FluentQueryOptions.ExpressionCompiler.init -> void
+MemQuery.FluentQueryOptions.FluentQueryOptions() -> void
+MemQuery.FluentQueryOptions.RegexTimeout.get -> System.TimeSpan
+MemQuery.FluentQueryOptions.RegexTimeout.init -> void
+MemQuery.FluentQueryOptions.TimeProvider.get -> System.TimeProvider!
+MemQuery.FluentQueryOptions.TimeProvider.init -> void
+MemQuery.FrameBound
+MemQuery.FrameBound.Equals(MemQuery.FrameBound other) -> bool
+MemQuery.FrameBound.FrameBound() -> void
+MemQuery.FrameExclusion
+MemQuery.FrameExclusion.CurrentRow = 1 -> MemQuery.FrameExclusion
+MemQuery.FrameExclusion.Group = 2 -> MemQuery.FrameExclusion
+MemQuery.FrameExclusion.NoOthers = 0 -> MemQuery.FrameExclusion
+MemQuery.FrameExclusion.Ties = 3 -> MemQuery.FrameExclusion
+MemQuery.FrameUnit
+MemQuery.FrameUnit.Groups = 2 -> MemQuery.FrameUnit
+MemQuery.FrameUnit.Range = 1 -> MemQuery.FrameUnit
+MemQuery.FrameUnit.Rows = 0 -> MemQuery.FrameUnit
+MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.Day = 3 -> MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.DayOfWeek = 8 -> MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.DayOfYear = 9 -> MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.Hour = 4 -> MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.Millisecond = 7 -> MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.Minute = 5 -> MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.Month = 2 -> MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.Quarter = 1 -> MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.Second = 6 -> MemQuery.Functions.DatePart
+MemQuery.Functions.DatePart.Year = 0 -> MemQuery.Functions.DatePart
+MemQuery.Functions.SqlFunctions
+MemQuery.GroupedMaterializationExtensions
+MemQuery.GroupedQuery<TKey, T>
+MemQuery.GroupedQuery<TKey, T>.Count() -> int
+MemQuery.GroupedQuery<TKey, T>.GetEnumerator() -> System.Collections.Generic.IEnumerator<System.Linq.IGrouping<TKey, T>!>!
+MemQuery.GroupedQuery<TKey, T>.Having(System.Func<System.Linq.IGrouping<TKey, T>!, bool>! predicate) -> MemQuery.GroupedQuery<TKey, T>!
+MemQuery.GroupedQuery<TKey, T>.OrderBy<TOrder>(System.Func<System.Linq.IGrouping<TKey, T>!, TOrder>! selector) -> MemQuery.GroupedQuery<TKey, T>!
+MemQuery.GroupedQuery<TKey, T>.OrderByDescending<TOrder>(System.Func<System.Linq.IGrouping<TKey, T>!, TOrder>! selector) -> MemQuery.GroupedQuery<TKey, T>!
+MemQuery.GroupedQuery<TKey, T>.Select<TResult>(System.Func<System.Linq.IGrouping<TKey, T>!, TResult>! projection) -> MemQuery.Query<TResult>!
+MemQuery.GroupedQuery<TKey, T>.Skip(int count) -> MemQuery.GroupedQuery<TKey, T>!
+MemQuery.GroupedQuery<TKey, T>.Take(int count) -> MemQuery.GroupedQuery<TKey, T>!
+MemQuery.GroupedQuery<TKey, T>.ThenBy<TOrder>(System.Func<System.Linq.IGrouping<TKey, T>!, TOrder>! selector) -> MemQuery.GroupedQuery<TKey, T>!
+MemQuery.GroupedQuery<TKey, T>.ThenByDescending<TOrder>(System.Func<System.Linq.IGrouping<TKey, T>!, TOrder>! selector) -> MemQuery.GroupedQuery<TKey, T>!
+MemQuery.GroupedQuery<TKey, T>.ToList() -> System.Collections.Generic.IReadOnlyList<System.Linq.IGrouping<TKey, T>!>!
+MemQuery.GroupingRow<T, TKey1, TKey2, TKey3>
+MemQuery.GroupingRow<T, TKey1, TKey2, TKey3>.GroupingId.get -> int
+MemQuery.GroupingRow<T, TKey1, TKey2, TKey3>.Key1.get -> MemQuery.Maybe<TKey1>
+MemQuery.GroupingRow<T, TKey1, TKey2, TKey3>.Key2.get -> MemQuery.Maybe<TKey2>
+MemQuery.GroupingRow<T, TKey1, TKey2, TKey3>.Key3.get -> MemQuery.Maybe<TKey3>
+MemQuery.GroupingRow<T, TKey1, TKey2, TKey3>.Rows.get -> System.Collections.Generic.IReadOnlyList<T>!
+MemQuery.GroupingRow<T, TKey1, TKey2>
+MemQuery.GroupingRow<T, TKey1, TKey2>.GroupingId.get -> int
+MemQuery.GroupingRow<T, TKey1, TKey2>.Key1.get -> MemQuery.Maybe<TKey1>
+MemQuery.GroupingRow<T, TKey1, TKey2>.Key2.get -> MemQuery.Maybe<TKey2>
+MemQuery.GroupingRow<T, TKey1, TKey2>.Rows.get -> System.Collections.Generic.IReadOnlyList<T>!
+MemQuery.GroupingRow<T, TKey1>
+MemQuery.GroupingRow<T, TKey1>.GroupingId.get -> int
+MemQuery.GroupingRow<T, TKey1>.Key1.get -> MemQuery.Maybe<TKey1>
+MemQuery.GroupingRow<T, TKey1>.Rows.get -> System.Collections.Generic.IReadOnlyList<T>!
+MemQuery.IAccumulator<TValue, TResult>
+MemQuery.IAccumulator<TValue, TResult>.Add(TValue value) -> void
+MemQuery.IAccumulator<TValue, TResult>.Result.get -> TResult
+MemQuery.IAggregator<TValue, TResult>
+MemQuery.IAggregator<TValue, TResult>.CreateAccumulator() -> MemQuery.IAccumulator<TValue, TResult>!
+MemQuery.ICollectionMaterializer<T, TCollection>
+MemQuery.ICollectionMaterializer<T, TCollection>.Materialize(System.Collections.Generic.IEnumerable<T>! rows, MemQuery.MaterializationContext context) -> TCollection
+MemQuery.IColumnAccessor<T, TProp>
+MemQuery.IColumnAccessor<T, TProp>.Get(T row) -> MemQuery.Maybe<TProp>
+MemQuery.IColumnAccessor<T, TProp>.Name.get -> string!
+MemQuery.ICondition<T, TProp>
+MemQuery.ICondition<T, TProp>.Options.get -> MemQuery.FluentQueryOptions!
+MemQuery.ICondition<T, TProp>.Satisfies(MemQuery.IValueOperator<TProp>! op) -> MemQuery.Query<T>!
+MemQuery.ICondition<T, TProp>.Satisfies(System.Func<TProp, bool>! test) -> MemQuery.Query<T>!
+MemQuery.IExpressionCompiler
+MemQuery.IExpressionCompiler.CompileColumn<T, TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> System.Func<T, MemQuery.Maybe<TProp>>!
+MemQuery.InvalidPatternException
+MemQuery.InvalidPatternException.InvalidPatternException() -> void
+MemQuery.InvalidPatternException.InvalidPatternException(string! message) -> void
+MemQuery.InvalidPatternException.InvalidPatternException(string! message, string! sqlState) -> void
+MemQuery.InvalidPatternException.InvalidPatternException(string! message, System.Exception! innerException) -> void
+MemQuery.InvalidPatternException.SqlState.get -> string!
+MemQuery.IQueryFactory
+MemQuery.IQueryFactory.From<T>(System.Collections.Generic.IEnumerable<T>! source) -> MemQuery.Query<T>!
+MemQuery.IValueOperator<TProp>
+MemQuery.IValueOperator<TProp>.Describe() -> string!
+MemQuery.IValueOperator<TProp>.Test(TProp value) -> bool
+MemQuery.IWindowFunction<T, TResult>
+MemQuery.IWindowFunction<T, TResult>.Compute(MemQuery.WindowPartition<T>! partition) -> System.Collections.Generic.IReadOnlyList<TResult>!
+MemQuery.ListMaterializationExtensions
+MemQuery.MapMaterializationExtensions
+MemQuery.MaterializationContext
+MemQuery.MaterializationContext.Collation.get -> System.StringComparer!
+MemQuery.MaterializationContext.Collation.init -> void
+MemQuery.MaterializationContext.CountHint.get -> int?
+MemQuery.MaterializationContext.CountHint.init -> void
+MemQuery.MaterializationContext.EqualityFor<TKey>(System.Collections.Generic.IEqualityComparer<TKey>? comparer) -> System.Collections.Generic.IEqualityComparer<TKey>!
+MemQuery.MaterializationContext.MaterializationContext() -> void
+MemQuery.MaterializationContext.MaterializationContext(int? CountHint, System.StringComparer! Collation) -> void
+MemQuery.MaterializationContext.OrderFor<TKey>(System.Collections.Generic.IComparer<TKey>? comparer) -> System.Collections.Generic.IComparer<TKey>!
+MemQuery.Maybe<T>
+MemQuery.Maybe<T>.Equals(MemQuery.Maybe<T> other) -> bool
+MemQuery.Maybe<T>.GetValueOrDefault() -> T?
+MemQuery.Maybe<T>.GetValueOrDefault(T fallback) -> T
+MemQuery.Maybe<T>.HasValue.get -> bool
+MemQuery.Maybe<T>.IsMissing.get -> bool
+MemQuery.Maybe<T>.IsNull.get -> bool
+MemQuery.Maybe<T>.IsNullOrMissing.get -> bool
+MemQuery.Maybe<T>.Maybe() -> void
+MemQuery.Maybe<T>.Or(MemQuery.Maybe<T> other) -> MemQuery.Maybe<T>
+MemQuery.Maybe<T>.Select<TResult>(System.Func<T, TResult>! selector) -> MemQuery.Maybe<TResult>
+MemQuery.Maybe<T>.Value.get -> T
+MemQuery.MaybeExtensions
+MemQuery.MergeBuilder<T, TSource, TKey>
+MemQuery.MergeBuilder<T, TSource, TKey>.Execute() -> MemQuery.DmlResult<T>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenMatchedDelete() -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenMatchedDelete(System.Func<T, TSource, bool>! condition) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenMatchedUpdate(System.Func<T, TSource, bool>! condition, System.Func<T, TSource, T>! update) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenMatchedUpdate(System.Func<T, TSource, T>! update) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenNotMatchedBySourceDelete() -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenNotMatchedBySourceDelete(System.Func<T, bool>! condition) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenNotMatchedBySourceUpdate(System.Func<T, bool>! condition, System.Func<T, T>! update) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenNotMatchedBySourceUpdate(System.Func<T, T>! update) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenNotMatchedInsert(System.Func<TSource, bool>! condition, System.Func<TSource, T>! insert) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MergeBuilder<T, TSource, TKey>.WhenNotMatchedInsert(System.Func<TSource, T>! insert) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.MultiMapMaterializationExtensions
+MemQuery.NullKeyException
+MemQuery.NullKeyException.NullKeyException() -> void
+MemQuery.NullKeyException.NullKeyException(string! message) -> void
+MemQuery.NullKeyException.NullKeyException(string! message, System.Exception! innerException) -> void
+MemQuery.NullKeyException.RowNumber.get -> long?
+MemQuery.NullOrdering
+MemQuery.NullOrdering.Default = 0 -> MemQuery.NullOrdering
+MemQuery.NullOrdering.First = 1 -> MemQuery.NullOrdering
+MemQuery.NullOrdering.Last = 2 -> MemQuery.NullOrdering
+MemQuery.NullOrdering.SqlServer = 3 -> MemQuery.NullOrdering
+MemQuery.NullSafeExpressionCompiler
+MemQuery.NullSafeExpressionCompiler.CompileColumn<T, TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> System.Func<T, MemQuery.Maybe<TProp>>!
+MemQuery.NullSafeExpressionCompiler.NullSafeExpressionCompiler() -> void
+MemQuery.PivotRow<TKey, TColumn, TResult>
+MemQuery.PivotRow<TKey, TColumn, TResult>.Key.get -> TKey
+MemQuery.PivotRow<TKey, TColumn, TResult>.this[TColumn column].get -> TResult
+MemQuery.PivotRow<TKey, TColumn, TResult>.Values.get -> System.Collections.Generic.IReadOnlyDictionary<TColumn, TResult>!
+MemQuery.Query
+MemQuery.Query<T>
+MemQuery.Query<T>.Aggregate<TProp, TResult>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator) -> TResult
+MemQuery.Query<T>.Aggregate<TProp, TResult>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator, System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! filter) -> TResult
+MemQuery.Query<T>.Aggregate<TProp, TResult>(System.Linq.Expressions.Expression<System.Func<T, TProp?>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator) -> TResult
+MemQuery.Query<T>.Aggregate<TProp, TResult>(System.Linq.Expressions.Expression<System.Func<T, TProp?>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator, System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! filter) -> TResult
+MemQuery.Query<T>.Aggregate<TResult>(MemQuery.IAggregator<T, TResult>! aggregator) -> TResult
+MemQuery.Query<T>.And<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> MemQuery.Condition<T, TProp>!
+MemQuery.Query<T>.AndGroup(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build) -> MemQuery.Query<T>!
+MemQuery.Query<T>.AndNotGroup(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build) -> MemQuery.Query<T>!
+MemQuery.Query<T>.Append(T item) -> MemQuery.Query<T>!
+MemQuery.Query<T>.Apply<TResult>(System.Func<System.Collections.Generic.IEnumerable<T>!, System.Collections.Generic.IEnumerable<TResult>!>! transform) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.AsEnumerable() -> System.Collections.Generic.IEnumerable<T>!
+MemQuery.Query<T>.AsScalar() -> MemQuery.Maybe<T>
+MemQuery.Query<T>.Average<TNumber>(System.Linq.Expressions.Expression<System.Func<T, TNumber>!>! column) -> TNumber?
+MemQuery.Query<T>.Average<TNumber>(System.Linq.Expressions.Expression<System.Func<T, TNumber?>!>! column) -> TNumber?
+MemQuery.Query<T>.AverageAsDouble<TNumber>(System.Linq.Expressions.Expression<System.Func<T, TNumber>!>! column) -> double?
+MemQuery.Query<T>.AverageAsDouble<TNumber>(System.Linq.Expressions.Expression<System.Func<T, TNumber?>!>! column) -> double?
+MemQuery.Query<T>.Cast<TResult>() -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.CountDistinct<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> int
+MemQuery.Query<T>.CountNotNull<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> int
+MemQuery.Query<T>.CrossApply<TOther, TResult>(System.Func<T, System.Collections.Generic.IEnumerable<TOther>?>! subquery, System.Func<T, TOther, TResult>! result) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.CrossJoin<TOther, TResult>(System.Collections.Generic.IEnumerable<TOther>! other, System.Func<T, TOther, TResult>! result) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.Cube<TKey1, TKey2, TKey3>(System.Func<T, TKey1>! key1, System.Func<T, TKey2>! key2, System.Func<T, TKey3>! key3) -> MemQuery.Query<MemQuery.GroupingRow<T, TKey1, TKey2, TKey3>!>!
+MemQuery.Query<T>.Cube<TKey1, TKey2>(System.Func<T, TKey1>! key1, System.Func<T, TKey2>! key2) -> MemQuery.Query<MemQuery.GroupingRow<T, TKey1, TKey2>!>!
+MemQuery.Query<T>.DefaultIfEmpty() -> MemQuery.Query<T?>!
+MemQuery.Query<T>.DefaultIfEmpty(T defaultValue) -> MemQuery.Query<T>!
+MemQuery.Query<T>.Delete() -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.Delete(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! where) -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.Distinct() -> MemQuery.Query<T>!
+MemQuery.Query<T>.Distinct(System.Collections.Generic.IEqualityComparer<T>! comparer) -> MemQuery.Query<T>!
+MemQuery.Query<T>.DistinctBy<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> MemQuery.Query<T>!
+MemQuery.Query<T>.Except(System.Collections.Generic.IEnumerable<T>! other, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.ExceptAll(System.Collections.Generic.IEnumerable<T>! other, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.Filter(System.Func<T, bool>! predicate) -> MemQuery.Query<T>!
+MemQuery.Query<T>.FromNested<TChild>(System.Linq.Expressions.Expression<System.Func<T, System.Collections.Generic.IEnumerable<TChild>?>!>! path) -> MemQuery.Query<TChild>!
+MemQuery.Query<T>.FullJoin<TOther, TKey, TResult>(System.Collections.Generic.IEnumerable<TOther>! other, System.Func<T, TKey>! leftKey, System.Func<TOther, TKey>! rightKey, System.Func<MemQuery.Maybe<T>, MemQuery.Maybe<TOther>, TResult>! result) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.GetEnumerator() -> System.Collections.Generic.IEnumerator<T>!
+MemQuery.Query<T>.GroupBy<TKey>(System.Func<T, TKey>! keySelector) -> MemQuery.GroupedQuery<TKey, T>!
+MemQuery.Query<T>.GroupingSets<TKey1, TKey2, TKey3>(System.Func<T, TKey1>! key1, System.Func<T, TKey2>! key2, System.Func<T, TKey3>! key3, params (bool Key1, bool Key2, bool Key3)[]! sets) -> MemQuery.Query<MemQuery.GroupingRow<T, TKey1, TKey2, TKey3>!>!
+MemQuery.Query<T>.GroupingSets<TKey1, TKey2>(System.Func<T, TKey1>! key1, System.Func<T, TKey2>! key2, params (bool Key1, bool Key2)[]! sets) -> MemQuery.Query<MemQuery.GroupingRow<T, TKey1, TKey2>!>!
+MemQuery.Query<T>.InnerJoin<TOther, TKey, TResult>(System.Collections.Generic.IEnumerable<TOther>! other, System.Func<T, TKey>! leftKey, System.Func<TOther, TKey>! rightKey, System.Func<T, TOther, TResult>! result) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.InnerJoinUsing<TOther, TResult>(System.Collections.Generic.IEnumerable<TOther>! other, System.Func<T, TOther, TResult>! result, params string![]! columns) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.Insert(params T[]! rows) -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.Insert(System.Collections.Generic.IEnumerable<T>! rows) -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.InsertOrIgnore<TKey>(System.Collections.Generic.IEnumerable<T>! rows, System.Func<T, TKey>! key) -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.Intersect(System.Collections.Generic.IEnumerable<T>! other, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.IntersectAll(System.Collections.Generic.IEnumerable<T>! other, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.LeftJoin<TOther, TKey, TResult>(System.Collections.Generic.IEnumerable<TOther>! other, System.Func<T, TKey>! leftKey, System.Func<TOther, TKey>! rightKey, System.Func<T, MemQuery.Maybe<TOther>, TResult>! result) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.LeftJoinUsing<TOther, TResult>(System.Collections.Generic.IEnumerable<TOther>! other, System.Func<T, MemQuery.Maybe<TOther>, TResult>! result, params string![]! columns) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.Max<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> MemQuery.Maybe<TProp>
+MemQuery.Query<T>.Merge<TSource, TKey>(System.Collections.Generic.IEnumerable<TSource>! source, System.Func<T, TKey>! targetKey, System.Func<TSource, TKey>! sourceKey) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.Query<T>.Merge<TSource, TKey>(System.Collections.Generic.IEnumerable<TSource>! source, System.Func<T, TKey>! targetKey, System.Func<TSource, TKey>! sourceKey, System.Collections.Generic.IEqualityComparer<TKey>! comparer) -> MemQuery.MergeBuilder<T, TSource, TKey>!
+MemQuery.Query<T>.Min<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> MemQuery.Maybe<TProp>
+MemQuery.Query<T>.NaturalJoin<TOther, TResult>(System.Collections.Generic.IEnumerable<TOther>! other, System.Func<T, TOther, TResult>! result) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.OfType<TResult>() -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.Options.get -> MemQuery.FluentQueryOptions!
+MemQuery.Query<T>.Or<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> MemQuery.Condition<T, TProp>!
+MemQuery.Query<T>.OrderBy<TKey>(System.Linq.Expressions.Expression<System.Func<T, TKey>!>! column, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default, System.Collections.Generic.IComparer<TKey>? comparer = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.OrderByDescending<TKey>(System.Linq.Expressions.Expression<System.Func<T, TKey>!>! column, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default, System.Collections.Generic.IComparer<TKey>? comparer = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.OrExists<TOther>(System.Func<T, System.Collections.Generic.IEnumerable<TOther>!>! subquery) -> MemQuery.Query<T>!
+MemQuery.Query<T>.OrGroup(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build) -> MemQuery.Query<T>!
+MemQuery.Query<T>.OrNotExists<TOther>(System.Func<T, System.Collections.Generic.IEnumerable<TOther>!>! subquery) -> MemQuery.Query<T>!
+MemQuery.Query<T>.OrNotGroup(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build) -> MemQuery.Query<T>!
+MemQuery.Query<T>.OuterApply<TOther, TResult>(System.Func<T, System.Collections.Generic.IEnumerable<TOther>?>! subquery, System.Func<T, MemQuery.Maybe<TOther>, TResult>! result) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.Pivot<TKey, TColumn, TValue, TResult>(System.Func<T, TKey>! rowKey, System.Func<T, TColumn?>! column, System.Func<T, TValue>! value, MemQuery.IAggregator<TValue, TResult>! aggregator, System.Collections.Generic.IEnumerable<TColumn>? columns = null) -> MemQuery.Query<MemQuery.PivotRow<TKey, TColumn, TResult>!>!
+MemQuery.Query<T>.Prepend(T item) -> MemQuery.Query<T>!
+MemQuery.Query<T>.Reverse() -> MemQuery.Query<T>!
+MemQuery.Query<T>.RightJoin<TOther, TKey, TResult>(System.Collections.Generic.IEnumerable<TOther>! other, System.Func<T, TKey>! leftKey, System.Func<TOther, TKey>! rightKey, System.Func<MemQuery.Maybe<T>, TOther, TResult>! result) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.Rollup<TKey1, TKey2, TKey3>(System.Func<T, TKey1>! key1, System.Func<T, TKey2>! key2, System.Func<T, TKey3>! key3) -> MemQuery.Query<MemQuery.GroupingRow<T, TKey1, TKey2, TKey3>!>!
+MemQuery.Query<T>.Rollup<TKey1, TKey2>(System.Func<T, TKey1>! key1, System.Func<T, TKey2>! key2) -> MemQuery.Query<MemQuery.GroupingRow<T, TKey1, TKey2>!>!
+MemQuery.Query<T>.Rollup<TKey1>(System.Func<T, TKey1>! key1) -> MemQuery.Query<MemQuery.GroupingRow<T, TKey1>!>!
+MemQuery.Query<T>.Sample(double percent, int? seed = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.Select<TResult>(System.Func<T, TResult>! projection) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.SelectMany<TResult>(System.Func<T, System.Collections.Generic.IEnumerable<TResult>?>! collection) -> MemQuery.Query<TResult>!
+MemQuery.Query<T>.Skip(int count) -> MemQuery.Query<T>!
+MemQuery.Query<T>.SkipLast(int count) -> MemQuery.Query<T>!
+MemQuery.Query<T>.SkipWhile(System.Func<T, bool>! predicate) -> MemQuery.Query<T>!
+MemQuery.Query<T>.Sum<TNumber>(System.Linq.Expressions.Expression<System.Func<T, TNumber>!>! column) -> TNumber?
+MemQuery.Query<T>.Sum<TNumber>(System.Linq.Expressions.Expression<System.Func<T, TNumber?>!>! column) -> TNumber?
+MemQuery.Query<T>.SumOrZero<TNumber>(System.Linq.Expressions.Expression<System.Func<T, TNumber>!>! column) -> TNumber
+MemQuery.Query<T>.SumOrZero<TNumber>(System.Linq.Expressions.Expression<System.Func<T, TNumber?>!>! column) -> TNumber
+MemQuery.Query<T>.Take(int count) -> MemQuery.Query<T>!
+MemQuery.Query<T>.TakeLast(int count) -> MemQuery.Query<T>!
+MemQuery.Query<T>.TakeWhile(System.Func<T, bool>! predicate) -> MemQuery.Query<T>!
+MemQuery.Query<T>.TakeWithTies(int count) -> MemQuery.Query<T>!
+MemQuery.Query<T>.ThenBy<TKey>(System.Linq.Expressions.Expression<System.Func<T, TKey>!>! column, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default, System.Collections.Generic.IComparer<TKey>? comparer = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.ThenByDescending<TKey>(System.Linq.Expressions.Expression<System.Func<T, TKey>!>! column, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default, System.Collections.Generic.IComparer<TKey>? comparer = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.To<TCollection>(MemQuery.ICollectionMaterializer<T, TCollection>! materializer) -> TCollection
+MemQuery.Query<T>.Truncate() -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.Union(System.Collections.Generic.IEnumerable<T>! other, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> MemQuery.Query<T>!
+MemQuery.Query<T>.UnionAll(System.Collections.Generic.IEnumerable<T>! other) -> MemQuery.Query<T>!
+MemQuery.Query<T>.Unpivot<TValue>(bool includeNulls, params (string! Name, System.Func<T, TValue>! Value)[]! columns) -> MemQuery.Query<(T Item, string! Column, TValue Value)>!
+MemQuery.Query<T>.Unpivot<TValue>(params (string! Name, System.Func<T, TValue>! Value)[]! columns) -> MemQuery.Query<(T Item, string! Column, TValue Value)>!
+MemQuery.Query<T>.Update(System.Func<T, T>! set) -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.Update(System.Func<T, T>! set, System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! where) -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.Upsert<TKey>(System.Collections.Generic.IEnumerable<T>! rows, System.Func<T, TKey>! key) -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.Upsert<TKey>(System.Collections.Generic.IEnumerable<T>! rows, System.Func<T, TKey>! key, System.Func<T, T, T>! onConflict) -> MemQuery.DmlResult<T>!
+MemQuery.Query<T>.Where<TProp>(MemQuery.IColumnAccessor<T, TProp>! column) -> MemQuery.Condition<T, TProp>!
+MemQuery.Query<T>.Where<TProp>(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column) -> MemQuery.Condition<T, TProp>!
+MemQuery.Query<T>.WhereExists<TOther>(System.Func<T, System.Collections.Generic.IEnumerable<TOther>!>! subquery) -> MemQuery.Query<T>!
+MemQuery.Query<T>.WhereNotExists<TOther>(System.Func<T, System.Collections.Generic.IEnumerable<TOther>!>! subquery) -> MemQuery.Query<T>!
+MemQuery.Query<T>.WithAggregate<TValue, TResult, TOrder>(System.Func<T, TValue>! value, MemQuery.IAggregator<TValue, TResult>! aggregator, System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, MemQuery.WindowFrame? frame = null, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default) -> MemQuery.Query<(T Item, TResult Value)>!
+MemQuery.Query<T>.WithAggregate<TValue, TResult, TOrder>(System.Func<T, TValue?>! value, MemQuery.IAggregator<TValue, TResult>! aggregator, System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, MemQuery.WindowFrame? frame = null, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default) -> MemQuery.Query<(T Item, TResult Value)>!
+MemQuery.Query<T>.WithDenseRank<TOrder>(System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default) -> MemQuery.Query<(T Item, int DenseRank)>!
+MemQuery.Query<T>.WithLag<TOrder, TValue>(System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, System.Func<T, TValue>! value, int offset = 1, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default, MemQuery.Maybe<TValue> defaultValue = default(MemQuery.Maybe<TValue>)) -> MemQuery.Query<(T Item, MemQuery.Maybe<TValue> Value)>!
+MemQuery.Query<T>.WithLead<TOrder, TValue>(System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, System.Func<T, TValue>! value, int offset = 1, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default, MemQuery.Maybe<TValue> defaultValue = default(MemQuery.Maybe<TValue>)) -> MemQuery.Query<(T Item, MemQuery.Maybe<TValue> Value)>!
+MemQuery.Query<T>.WithRank<TOrder>(System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default) -> MemQuery.Query<(T Item, int Rank)>!
+MemQuery.Query<T>.WithRowNumber<TOrder>(System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default) -> MemQuery.Query<(T Item, int RowNumber)>!
+MemQuery.Query<T>.WithRunningTotal<TOrder, TNumber>(System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, System.Func<T, TNumber>! value, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default) -> MemQuery.Query<(T Item, TNumber Total)>!
+MemQuery.Query<T>.WithWindow<TOrder, TResult>(MemQuery.IWindowFunction<T, TResult>! function, MemQuery.WindowSpec<T, TOrder>! window) -> MemQuery.Query<(T Item, TResult Value)>!
+MemQuery.Query<T>.WithWindow<TOrder, TResult>(MemQuery.IWindowFunction<T, TResult>! function, System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default) -> MemQuery.Query<(T Item, TResult Value)>!
+MemQuery.QueryExtensions
+MemQuery.QueryFactory
+MemQuery.QueryFactory.From<T>(System.Collections.Generic.IEnumerable<T>! source) -> MemQuery.Query<T>!
+MemQuery.QueryFactory.QueryFactory(MemQuery.FluentQueryOptions! options) -> void
+MemQuery.QueryFlattenExtensions
+MemQuery.QueueMaterializationExtensions
+MemQuery.RecursionLimitExceededException
+MemQuery.RecursionLimitExceededException.RecursionLimitExceededException() -> void
+MemQuery.RecursionLimitExceededException.RecursionLimitExceededException(string! message) -> void
+MemQuery.RecursionLimitExceededException.RecursionLimitExceededException(string! message, System.Exception! innerException) -> void
+MemQuery.RecursionLimitExceededException.SqlState.get -> string!
+MemQuery.RowChange<T>
+MemQuery.RowChange<T>.New.get -> T
+MemQuery.RowChange<T>.New.init -> void
+MemQuery.RowChange<T>.Old.get -> T
+MemQuery.RowChange<T>.Old.init -> void
+MemQuery.RowChange<T>.RowChange() -> void
+MemQuery.RowChange<T>.RowChange(T Old, T New) -> void
+MemQuery.SetMaterializationExtensions
+MemQuery.SqlBool
+MemQuery.SqlBool.Equals(MemQuery.SqlBool other) -> bool
+MemQuery.SqlBool.IsFalse.get -> bool
+MemQuery.SqlBool.IsTrue.get -> bool
+MemQuery.SqlBool.IsUnknown.get -> bool
+MemQuery.SqlBool.SqlBool() -> void
+MemQuery.SqlBool.ToNullable() -> bool?
+MemQuery.SqlComparison
+MemQuery.SqlComparison.Equal = 0 -> MemQuery.SqlComparison
+MemQuery.SqlComparison.GreaterThan = 2 -> MemQuery.SqlComparison
+MemQuery.SqlComparison.GreaterThanOrEqual = 3 -> MemQuery.SqlComparison
+MemQuery.SqlComparison.LessThan = 4 -> MemQuery.SqlComparison
+MemQuery.SqlComparison.LessThanOrEqual = 5 -> MemQuery.SqlComparison
+MemQuery.SqlComparison.NotEqual = 1 -> MemQuery.SqlComparison
+MemQuery.StringConditionExtensions
+MemQuery.TextConditionExtensions
+MemQuery.WindowFrame
+MemQuery.WindowFrame.End.get -> MemQuery.FrameBound
+MemQuery.WindowFrame.Exclude.get -> MemQuery.FrameExclusion
+MemQuery.WindowFrame.Excluding(MemQuery.FrameExclusion exclusion) -> MemQuery.WindowFrame!
+MemQuery.WindowFrame.Start.get -> MemQuery.FrameBound
+MemQuery.WindowFrame.Unit.get -> MemQuery.FrameUnit
+MemQuery.WindowFunctions
+MemQuery.WindowPartition<T>
+MemQuery.WindowPartition<T>.Count.get -> int
+MemQuery.WindowPartition<T>.FrameIndexes(int position, MemQuery.WindowFrame! frame) -> System.Collections.Generic.IReadOnlyList<int>!
+MemQuery.WindowPartition<T>.IsPeer(int a, int b) -> bool
+MemQuery.WindowPartition<T>.Rows.get -> System.Collections.Generic.IReadOnlyList<T>!
+MemQuery.WindowSpec<T, TOrder>
+MemQuery.WindowSpec<T, TOrder>.Descending.get -> bool
+MemQuery.WindowSpec<T, TOrder>.Nulls.get -> MemQuery.NullOrdering
+MemQuery.WindowSpec<T, TOrder>.OrderBy.get -> System.Linq.Expressions.Expression<System.Func<T, TOrder>!>!
+MemQuery.WindowSpec<T, TOrder>.PartitionBy.get -> System.Func<T, object?>?
+MemQuery.WindowSpec<T, TOrder>.WindowSpec(System.Linq.Expressions.Expression<System.Func<T, TOrder>!>! orderBy, System.Func<T, object?>? partitionBy = null, bool descending = false, MemQuery.NullOrdering nulls = MemQuery.NullOrdering.Default) -> void
+override MemQuery.DmlResult<T>.ToString() -> string!
+override MemQuery.DuplicateKeyException.SqlState.get -> string?
+override MemQuery.FrameBound.Equals(object? obj) -> bool
+override MemQuery.FrameBound.GetHashCode() -> int
+override MemQuery.FrameBound.ToString() -> string!
+override MemQuery.Maybe<T>.Equals(object? obj) -> bool
+override MemQuery.Maybe<T>.GetHashCode() -> int
+override MemQuery.Maybe<T>.ToString() -> string!
+override MemQuery.MergeBuilder<T, TSource, TKey>.ToString() -> string!
+override MemQuery.NullKeyException.SqlState.get -> string?
+override MemQuery.Query<T>.ToString() -> string!
+override MemQuery.SqlBool.Equals(object? obj) -> bool
+override MemQuery.SqlBool.GetHashCode() -> int
+override MemQuery.SqlBool.ToString() -> string!
+override MemQuery.WindowFrame.ToString() -> string!
+static MemQuery.AggregatorExtensions.AggregateWith<T, TValue, TResult>(this System.Collections.Generic.IEnumerable<T>! rows, System.Func<T, TValue>! value, MemQuery.IAggregator<TValue, TResult>! aggregator) -> TResult
+static MemQuery.AggregatorExtensions.AggregateWith<T, TValue, TResult>(this System.Collections.Generic.IEnumerable<T>! rows, System.Func<T, TValue?>! value, MemQuery.IAggregator<TValue, TResult>! aggregator) -> TResult
+static MemQuery.AggregatorExtensions.Distinct<TValue, TResult>(this MemQuery.IAggregator<TValue, TResult>! aggregator, System.Collections.Generic.IEqualityComparer<TValue>? comparer = null) -> MemQuery.IAggregator<TValue, TResult>!
+static MemQuery.AggregatorExtensions.Filter<TValue, TResult>(this MemQuery.IAggregator<TValue, TResult>! aggregator, System.Func<TValue, bool>! filter) -> MemQuery.IAggregator<TValue, TResult>!
+static MemQuery.Aggregators.AnyValue<TValue>() -> MemQuery.IAggregator<TValue, MemQuery.Maybe<TValue>>!
+static MemQuery.Aggregators.ArrayAgg<TValue>() -> MemQuery.IAggregator<TValue, System.Collections.Generic.IReadOnlyList<TValue>?>!
+static MemQuery.Aggregators.Average<TNumber>() -> MemQuery.IAggregator<TNumber, TNumber?>!
+static MemQuery.Aggregators.AverageAsDouble<TNumber>() -> MemQuery.IAggregator<TNumber, double?>!
+static MemQuery.Aggregators.BitAnd<TNumber>() -> MemQuery.IAggregator<TNumber, TNumber?>!
+static MemQuery.Aggregators.BitOr<TNumber>() -> MemQuery.IAggregator<TNumber, TNumber?>!
+static MemQuery.Aggregators.BitXor<TNumber>() -> MemQuery.IAggregator<TNumber, TNumber?>!
+static MemQuery.Aggregators.BoolAnd() -> MemQuery.IAggregator<bool, bool?>!
+static MemQuery.Aggregators.BoolOr() -> MemQuery.IAggregator<bool, bool?>!
+static MemQuery.Aggregators.Count<TValue>() -> MemQuery.IAggregator<TValue, int>!
+static MemQuery.Aggregators.CountDistinct<TValue>(System.Collections.Generic.IEqualityComparer<TValue>? comparer = null) -> MemQuery.IAggregator<TValue, int>!
+static MemQuery.Aggregators.CountRows<T>() -> MemQuery.IAggregator<T, int>!
+static MemQuery.Aggregators.Max<TValue>(System.Collections.Generic.IComparer<TValue>? comparer = null) -> MemQuery.IAggregator<TValue, MemQuery.Maybe<TValue>>!
+static MemQuery.Aggregators.Median<TNumber>() -> MemQuery.IAggregator<TNumber, double?>!
+static MemQuery.Aggregators.Min<TValue>(System.Collections.Generic.IComparer<TValue>? comparer = null) -> MemQuery.IAggregator<TValue, MemQuery.Maybe<TValue>>!
+static MemQuery.Aggregators.Mode<TValue>(System.Collections.Generic.IComparer<TValue>? comparer = null) -> MemQuery.IAggregator<TValue, MemQuery.Maybe<TValue>>!
+static MemQuery.Aggregators.PercentileCont<TNumber>(double fraction) -> MemQuery.IAggregator<TNumber, double?>!
+static MemQuery.Aggregators.PercentileDisc<TValue>(double fraction, System.Collections.Generic.IComparer<TValue>? comparer = null) -> MemQuery.IAggregator<TValue, MemQuery.Maybe<TValue>>!
+static MemQuery.Aggregators.StdDevPopulation<TNumber>() -> MemQuery.IAggregator<TNumber, double?>!
+static MemQuery.Aggregators.StdDevSample<TNumber>() -> MemQuery.IAggregator<TNumber, double?>!
+static MemQuery.Aggregators.StringAgg(string! separator, System.Collections.Generic.IComparer<string?>? order = null) -> MemQuery.IAggregator<string?, string?>!
+static MemQuery.Aggregators.Sum<TNumber>() -> MemQuery.IAggregator<TNumber, TNumber?>!
+static MemQuery.Aggregators.SumOrZero<TNumber>() -> MemQuery.IAggregator<TNumber, TNumber>!
+static MemQuery.Aggregators.VariancePopulation<TNumber>() -> MemQuery.IAggregator<TNumber, double?>!
+static MemQuery.Aggregators.VarianceSample<TNumber>() -> MemQuery.IAggregator<TNumber, double?>!
+static MemQuery.AsyncMaterializationExtensions.ToAsyncEnumerable<T>(this MemQuery.Query<T>! query, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<T>!
+static MemQuery.AsyncMaterializationExtensions.ToChannel<T>(this MemQuery.Query<T>! query, int capacity = 1024, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Channels.ChannelReader<T>!
+static MemQuery.BoolConditionExtensions.IsFalse<T>(this MemQuery.ICondition<T, bool>! condition) -> MemQuery.Query<T>!
+static MemQuery.BoolConditionExtensions.IsFalse<T>(this MemQuery.ICondition<T, bool?>! condition) -> MemQuery.Query<T>!
+static MemQuery.BoolConditionExtensions.IsTrue<T>(this MemQuery.ICondition<T, bool>! condition) -> MemQuery.Query<T>!
+static MemQuery.BoolConditionExtensions.IsTrue<T>(this MemQuery.ICondition<T, bool?>! condition) -> MemQuery.Query<T>!
+static MemQuery.BufferMaterializationExtensions.CopyTo<T>(this MemQuery.Query<T>! query, System.Span<T> destination) -> int
+static MemQuery.BufferMaterializationExtensions.ToArraySegment<T>(this MemQuery.Query<T>! query) -> System.ArraySegment<T>
+static MemQuery.BufferMaterializationExtensions.ToBitArray(this MemQuery.Query<bool>! query) -> System.Collections.BitArray!
+static MemQuery.CachingExpressionCompiler.Shared.get -> MemQuery.CachingExpressionCompiler!
+static MemQuery.Case.Of<T, TResult>() -> MemQuery.CaseExpression<T, TResult>!
+static MemQuery.DateConditionExtensions.InMonth<T>(this MemQuery.ICondition<T, System.DateTime>! condition, int year, int month) -> MemQuery.Query<T>!
+static MemQuery.DateConditionExtensions.InTheFuture<T>(this MemQuery.ICondition<T, System.DateTime>! condition) -> MemQuery.Query<T>!
+static MemQuery.DateConditionExtensions.InThePast<T>(this MemQuery.ICondition<T, System.DateTime>! condition) -> MemQuery.Query<T>!
+static MemQuery.DateConditionExtensions.InYear<T>(this MemQuery.ICondition<T, System.DateTime>! condition, int year) -> MemQuery.Query<T>!
+static MemQuery.DateConditionExtensions.OnDate<T>(this MemQuery.ICondition<T, System.DateTime>! condition, System.DateTime date) -> MemQuery.Query<T>!
+static MemQuery.FluentQueryOptions.Default.get -> MemQuery.FluentQueryOptions!
+static MemQuery.FrameBound.CurrentRow.get -> MemQuery.FrameBound
+static MemQuery.FrameBound.Following(double offset) -> MemQuery.FrameBound
+static MemQuery.FrameBound.operator !=(MemQuery.FrameBound left, MemQuery.FrameBound right) -> bool
+static MemQuery.FrameBound.operator ==(MemQuery.FrameBound left, MemQuery.FrameBound right) -> bool
+static MemQuery.FrameBound.Preceding(double offset) -> MemQuery.FrameBound
+static MemQuery.FrameBound.UnboundedFollowing.get -> MemQuery.FrameBound
+static MemQuery.FrameBound.UnboundedPreceding.get -> MemQuery.FrameBound
+static MemQuery.Functions.SqlFunctions.Abs<TNumber>(TNumber? value) -> TNumber?
+static MemQuery.Functions.SqlFunctions.Ceiling(decimal? value) -> decimal?
+static MemQuery.Functions.SqlFunctions.Coalesce<TValue>(TValue? first, params TValue?[]! rest) -> TValue?
+static MemQuery.Functions.SqlFunctions.Concat(params string?[]! values) -> string?
+static MemQuery.Functions.SqlFunctions.ConcatWs(string? separator, params string?[]! values) -> string?
+static MemQuery.Functions.SqlFunctions.DateAdd(MemQuery.Functions.DatePart part, int amount, System.DateTime? value) -> System.DateTime?
+static MemQuery.Functions.SqlFunctions.DateDiff(MemQuery.Functions.DatePart part, System.DateTime? start, System.DateTime? end) -> long?
+static MemQuery.Functions.SqlFunctions.DateTrunc(MemQuery.Functions.DatePart part, System.DateTime? value) -> System.DateTime?
+static MemQuery.Functions.SqlFunctions.Extract(MemQuery.Functions.DatePart part, System.DateTime? value) -> int?
+static MemQuery.Functions.SqlFunctions.Floor(decimal? value) -> decimal?
+static MemQuery.Functions.SqlFunctions.Greatest<TValue>(params TValue?[]! values) -> TValue?
+static MemQuery.Functions.SqlFunctions.Least<TValue>(params TValue?[]! values) -> TValue?
+static MemQuery.Functions.SqlFunctions.Left(string? value, int count) -> string?
+static MemQuery.Functions.SqlFunctions.Length(string? value) -> int?
+static MemQuery.Functions.SqlFunctions.Lower(string? value) -> string?
+static MemQuery.Functions.SqlFunctions.LPad(string? value, int length) -> string?
+static MemQuery.Functions.SqlFunctions.LPad(string? value, int length, string? fill) -> string?
+static MemQuery.Functions.SqlFunctions.LTrim(string? value) -> string?
+static MemQuery.Functions.SqlFunctions.LTrim(string? value, string? characters) -> string?
+static MemQuery.Functions.SqlFunctions.Mod<TNumber>(TNumber? dividend, TNumber? divisor) -> TNumber?
+static MemQuery.Functions.SqlFunctions.NullIf<TValue>(TValue? value, TValue? other) -> TValue?
+static MemQuery.Functions.SqlFunctions.Position(string? substring, string? value) -> int?
+static MemQuery.Functions.SqlFunctions.Power(double? value, double? exponent) -> double?
+static MemQuery.Functions.SqlFunctions.Repeat(string? value, int count) -> string?
+static MemQuery.Functions.SqlFunctions.Replace(string? value, string? oldValue, string? newValue) -> string?
+static MemQuery.Functions.SqlFunctions.Reverse(string? value) -> string?
+static MemQuery.Functions.SqlFunctions.Right(string? value, int count) -> string?
+static MemQuery.Functions.SqlFunctions.Round(decimal? value) -> decimal?
+static MemQuery.Functions.SqlFunctions.Round(decimal? value, int digits) -> decimal?
+static MemQuery.Functions.SqlFunctions.Round(double? value) -> double?
+static MemQuery.Functions.SqlFunctions.Round(double? value, int digits) -> double?
+static MemQuery.Functions.SqlFunctions.RPad(string? value, int length) -> string?
+static MemQuery.Functions.SqlFunctions.RPad(string? value, int length, string? fill) -> string?
+static MemQuery.Functions.SqlFunctions.RTrim(string? value) -> string?
+static MemQuery.Functions.SqlFunctions.RTrim(string? value, string? characters) -> string?
+static MemQuery.Functions.SqlFunctions.Sign<TNumber>(TNumber? value) -> int?
+static MemQuery.Functions.SqlFunctions.Sqrt(double? value) -> double?
+static MemQuery.Functions.SqlFunctions.Substring(string? value, int start) -> string?
+static MemQuery.Functions.SqlFunctions.Substring(string? value, int start, int length) -> string?
+static MemQuery.Functions.SqlFunctions.Trim(string? value) -> string?
+static MemQuery.Functions.SqlFunctions.Trim(string? value, string? characters) -> string?
+static MemQuery.Functions.SqlFunctions.Upper(string? value) -> string?
+static MemQuery.GroupedMaterializationExtensions.ToLookup<TKey, T>(this MemQuery.GroupedQuery<TKey, T>! grouped) -> System.Linq.ILookup<TKey, T>!
+static MemQuery.GroupedMaterializationExtensions.ToMap<TKey, T, TValue>(this MemQuery.GroupedQuery<TKey, T>! grouped, System.Func<System.Linq.IGrouping<TKey, T>!, TValue>! valueSelector) -> System.Collections.Generic.Dictionary<TKey, TValue>!
+static MemQuery.GroupedMaterializationExtensions.ToMultiMap<TKey, T>(this MemQuery.GroupedQuery<TKey, T>! grouped) -> System.Collections.Generic.Dictionary<TKey, System.Collections.Generic.IReadOnlyList<T>!>!
+static MemQuery.ListMaterializationExtensions.ToArray<T>(this MemQuery.Query<T>! query) -> T[]!
+static MemQuery.ListMaterializationExtensions.ToImmutableArray<T>(this MemQuery.Query<T>! query) -> System.Collections.Immutable.ImmutableArray<T>
+static MemQuery.ListMaterializationExtensions.ToImmutableList<T>(this MemQuery.Query<T>! query) -> System.Collections.Immutable.ImmutableList<T>!
+static MemQuery.ListMaterializationExtensions.ToLinkedList<T>(this MemQuery.Query<T>! query) -> System.Collections.Generic.LinkedList<T>!
+static MemQuery.ListMaterializationExtensions.ToList<T>(this MemQuery.Query<T>! query) -> System.Collections.Generic.List<T>!
+static MemQuery.ListMaterializationExtensions.ToObservableCollection<T>(this MemQuery.Query<T>! query) -> System.Collections.ObjectModel.ObservableCollection<T>!
+static MemQuery.ListMaterializationExtensions.ToReadOnlyList<T>(this MemQuery.Query<T>! query) -> System.Collections.ObjectModel.ReadOnlyCollection<T>!
+static MemQuery.MapMaterializationExtensions.ToConcurrentMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToConcurrentMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToConcurrentMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Concurrent.ConcurrentDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToConcurrentMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.Concurrent.ConcurrentDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToConcurrentMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Concurrent.ConcurrentDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToConcurrentMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Concurrent.ConcurrentDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToFrozenMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.Frozen.FrozenDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToFrozenMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Frozen.FrozenDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToFrozenMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Frozen.FrozenDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToFrozenMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.Frozen.FrozenDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToFrozenMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Frozen.FrozenDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToFrozenMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Frozen.FrozenDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToImmutableMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.Immutable.ImmutableDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToImmutableMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Immutable.ImmutableDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToImmutableMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Immutable.ImmutableDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToImmutableMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.Immutable.ImmutableDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToImmutableMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Immutable.ImmutableDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToImmutableMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Immutable.ImmutableDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.Generic.Dictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.Dictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.Dictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.Generic.Dictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.Dictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.Dictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToReadOnlyMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.ObjectModel.ReadOnlyDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToReadOnlyMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.ObjectModel.ReadOnlyDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToReadOnlyMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.ObjectModel.ReadOnlyDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToReadOnlyMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.ObjectModel.ReadOnlyDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToReadOnlyMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.ObjectModel.ReadOnlyDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToReadOnlyMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.ObjectModel.ReadOnlyDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToSortedList<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.Generic.SortedList<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToSortedList<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.SortedList<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToSortedList<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.SortedList<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToSortedList<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.Generic.SortedList<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToSortedList<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.SortedList<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToSortedList<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.SortedList<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToSortedMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.Generic.SortedDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToSortedMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.SortedDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToSortedMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.SortedDictionary<TKey, TValue>!
+static MemQuery.MapMaterializationExtensions.ToSortedMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.Generic.SortedDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToSortedMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.SortedDictionary<TKey, T>!
+static MemQuery.MapMaterializationExtensions.ToSortedMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IComparer<TKey>? comparer, MemQuery.DuplicateKeyPolicy duplicates) -> System.Collections.Generic.SortedDictionary<TKey, T>!
+static MemQuery.Maybe<T>.None.get -> MemQuery.Maybe<T>
+static MemQuery.Maybe<T>.Null.get -> MemQuery.Maybe<T>
+static MemQuery.Maybe<T>.operator !=(MemQuery.Maybe<T> left, MemQuery.Maybe<T> right) -> bool
+static MemQuery.Maybe<T>.operator ==(MemQuery.Maybe<T> left, MemQuery.Maybe<T> right) -> bool
+static MemQuery.Maybe<T>.Some(T value) -> MemQuery.Maybe<T>
+static MemQuery.MaybeExtensions.OrNull<T>(this MemQuery.Maybe<T> maybe) -> T?
+static MemQuery.MaybeExtensions.ToNullable<T>(this MemQuery.Maybe<T> maybe) -> T?
+static MemQuery.MultiMapMaterializationExtensions.ToLookup<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Linq.ILookup<TKey, TValue>!
+static MemQuery.MultiMapMaterializationExtensions.ToLookup<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer) -> System.Linq.ILookup<TKey, TValue>!
+static MemQuery.MultiMapMaterializationExtensions.ToLookup<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Linq.ILookup<TKey, T>!
+static MemQuery.MultiMapMaterializationExtensions.ToLookup<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer) -> System.Linq.ILookup<TKey, T>!
+static MemQuery.MultiMapMaterializationExtensions.ToMultiMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector) -> System.Collections.Generic.Dictionary<TKey, System.Collections.Generic.IReadOnlyList<TValue>!>!
+static MemQuery.MultiMapMaterializationExtensions.ToMultiMap<T, TKey, TValue>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Func<T, TValue>! valueSelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer) -> System.Collections.Generic.Dictionary<TKey, System.Collections.Generic.IReadOnlyList<TValue>!>!
+static MemQuery.MultiMapMaterializationExtensions.ToMultiMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector) -> System.Collections.Generic.Dictionary<TKey, System.Collections.Generic.IReadOnlyList<T>!>!
+static MemQuery.MultiMapMaterializationExtensions.ToMultiMap<T, TKey>(this MemQuery.Query<T>! query, System.Func<T, TKey>! keySelector, System.Collections.Generic.IEqualityComparer<TKey>? comparer) -> System.Collections.Generic.Dictionary<TKey, System.Collections.Generic.IReadOnlyList<T>!>!
+static MemQuery.NullSafeExpressionCompiler.Instance.get -> MemQuery.NullSafeExpressionCompiler!
+static MemQuery.Query.Coalesce<T, TProp>(T item, params System.Linq.Expressions.Expression<System.Func<T, TProp>!>![]! columns) -> MemQuery.Maybe<TProp>
+static MemQuery.Query.Condition<T>(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build, MemQuery.FluentQueryOptions? options = null) -> System.Func<T, MemQuery.SqlBool>!
+static MemQuery.Query.From<T>(System.Collections.Generic.IEnumerable<T>! source, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.Query.FromItem<T>(T item, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.Query.GenerateSeries(System.DateTime start, System.DateTime stop, System.TimeSpan step) -> MemQuery.Query<System.DateTime>!
+static MemQuery.Query.GenerateSeries<TNumber>(TNumber start, TNumber stop) -> MemQuery.Query<TNumber>!
+static MemQuery.Query.GenerateSeries<TNumber>(TNumber start, TNumber stop, TNumber step) -> MemQuery.Query<TNumber>!
+static MemQuery.Query.Predicate<T>(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build, MemQuery.FluentQueryOptions? options = null) -> System.Func<T, bool>!
+static MemQuery.Query.WithRecursive<T>(System.Collections.Generic.IEnumerable<T>! anchor, System.Func<MemQuery.Query<T>!, System.Collections.Generic.IEnumerable<T>!>! step, int maxRecursion = 1000, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.Query.WithRecursiveDistinct<T>(System.Collections.Generic.IEnumerable<T>! anchor, System.Func<MemQuery.Query<T>!, System.Collections.Generic.IEnumerable<T>!>! step, System.Collections.Generic.IEqualityComparer<T>? comparer = null, int maxRecursion = 1000, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.QueryExtensions.AsQuery<T>(this System.Collections.Generic.IEnumerable<T>! source, MemQuery.FluentQueryOptions? options = null) -> MemQuery.Query<T>!
+static MemQuery.QueryFlattenExtensions.Flatten<T>(this System.Collections.Generic.IEnumerable<System.Collections.Generic.IEnumerable<T>?>! source) -> MemQuery.Query<T>!
+static MemQuery.QueueMaterializationExtensions.ToConcurrentBag<T>(this MemQuery.Query<T>! query) -> System.Collections.Concurrent.ConcurrentBag<T>!
+static MemQuery.QueueMaterializationExtensions.ToConcurrentQueue<T>(this MemQuery.Query<T>! query) -> System.Collections.Concurrent.ConcurrentQueue<T>!
+static MemQuery.QueueMaterializationExtensions.ToConcurrentStack<T>(this MemQuery.Query<T>! query) -> System.Collections.Concurrent.ConcurrentStack<T>!
+static MemQuery.QueueMaterializationExtensions.ToImmutableQueue<T>(this MemQuery.Query<T>! query) -> System.Collections.Immutable.ImmutableQueue<T>!
+static MemQuery.QueueMaterializationExtensions.ToImmutableStack<T>(this MemQuery.Query<T>! query) -> System.Collections.Immutable.ImmutableStack<T>!
+static MemQuery.QueueMaterializationExtensions.ToPriorityQueue<T, TPriority>(this MemQuery.Query<T>! query, System.Func<T, TPriority>! prioritySelector) -> System.Collections.Generic.PriorityQueue<T, TPriority>!
+static MemQuery.QueueMaterializationExtensions.ToPriorityQueue<T, TPriority>(this MemQuery.Query<T>! query, System.Func<T, TPriority>! prioritySelector, MemQuery.NullOrdering nulls) -> System.Collections.Generic.PriorityQueue<T, TPriority>!
+static MemQuery.QueueMaterializationExtensions.ToPriorityQueue<T, TPriority>(this MemQuery.Query<T>! query, System.Func<T, TPriority>! prioritySelector, System.Collections.Generic.IComparer<TPriority>? comparer, MemQuery.NullOrdering nulls) -> System.Collections.Generic.PriorityQueue<T, TPriority>!
+static MemQuery.QueueMaterializationExtensions.ToQueue<T>(this MemQuery.Query<T>! query) -> System.Collections.Generic.Queue<T>!
+static MemQuery.QueueMaterializationExtensions.ToStack<T>(this MemQuery.Query<T>! query) -> System.Collections.Generic.Stack<T>!
+static MemQuery.SetMaterializationExtensions.ToFrozenSet<T>(this MemQuery.Query<T>! query, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> System.Collections.Frozen.FrozenSet<T>!
+static MemQuery.SetMaterializationExtensions.ToImmutableSet<T>(this MemQuery.Query<T>! query, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> System.Collections.Immutable.ImmutableHashSet<T>!
+static MemQuery.SetMaterializationExtensions.ToImmutableSortedSet<T>(this MemQuery.Query<T>! query, System.Collections.Generic.IComparer<T>? comparer = null) -> System.Collections.Immutable.ImmutableSortedSet<T>!
+static MemQuery.SetMaterializationExtensions.ToSet<T>(this MemQuery.Query<T>! query, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> System.Collections.Generic.HashSet<T>!
+static MemQuery.SetMaterializationExtensions.ToSortedSet<T>(this MemQuery.Query<T>! query, System.Collections.Generic.IComparer<T>? comparer = null) -> System.Collections.Generic.SortedSet<T>!
+static MemQuery.SqlBool.And(MemQuery.SqlBool left, MemQuery.SqlBool right) -> MemQuery.SqlBool
+static MemQuery.SqlBool.BitwiseAnd(MemQuery.SqlBool left, MemQuery.SqlBool right) -> MemQuery.SqlBool
+static MemQuery.SqlBool.BitwiseOr(MemQuery.SqlBool left, MemQuery.SqlBool right) -> MemQuery.SqlBool
+static MemQuery.SqlBool.False.get -> MemQuery.SqlBool
+static MemQuery.SqlBool.FromBoolean(bool value) -> MemQuery.SqlBool
+static MemQuery.SqlBool.FromNullable(bool? value) -> MemQuery.SqlBool
+static MemQuery.SqlBool.implicit operator MemQuery.SqlBool(bool value) -> MemQuery.SqlBool
+static MemQuery.SqlBool.LogicalNot(MemQuery.SqlBool value) -> MemQuery.SqlBool
+static MemQuery.SqlBool.Not(MemQuery.SqlBool value) -> MemQuery.SqlBool
+static MemQuery.SqlBool.operator !(MemQuery.SqlBool value) -> MemQuery.SqlBool
+static MemQuery.SqlBool.operator !=(MemQuery.SqlBool left, MemQuery.SqlBool right) -> bool
+static MemQuery.SqlBool.operator &(MemQuery.SqlBool left, MemQuery.SqlBool right) -> MemQuery.SqlBool
+static MemQuery.SqlBool.operator ==(MemQuery.SqlBool left, MemQuery.SqlBool right) -> bool
+static MemQuery.SqlBool.operator false(MemQuery.SqlBool value) -> bool
+static MemQuery.SqlBool.operator true(MemQuery.SqlBool value) -> bool
+static MemQuery.SqlBool.operator |(MemQuery.SqlBool left, MemQuery.SqlBool right) -> MemQuery.SqlBool
+static MemQuery.SqlBool.Or(MemQuery.SqlBool left, MemQuery.SqlBool right) -> MemQuery.SqlBool
+static MemQuery.SqlBool.True.get -> MemQuery.SqlBool
+static MemQuery.SqlBool.Unknown.get -> MemQuery.SqlBool
+static MemQuery.StringConditionExtensions.Contains<T>(this MemQuery.ICondition<T, string?>! condition, string! value, System.StringComparison comparison = System.StringComparison.Ordinal) -> MemQuery.Query<T>!
+static MemQuery.StringConditionExtensions.EndsWith<T>(this MemQuery.ICondition<T, string?>! condition, string! suffix, System.StringComparison comparison = System.StringComparison.Ordinal) -> MemQuery.Query<T>!
+static MemQuery.StringConditionExtensions.EqualToIgnoreCase<T>(this MemQuery.ICondition<T, string?>! condition, string! value) -> MemQuery.Query<T>!
+static MemQuery.StringConditionExtensions.ILike<T>(this MemQuery.ICondition<T, string?>! condition, string! pattern, char? escape = null) -> MemQuery.Query<T>!
+static MemQuery.StringConditionExtensions.Like<T>(this MemQuery.ICondition<T, string?>! condition, string! pattern, char? escape = null) -> MemQuery.Query<T>!
+static MemQuery.StringConditionExtensions.SimilarTo<T>(this MemQuery.ICondition<T, string?>! condition, string! pattern, char? escape = null) -> MemQuery.Query<T>!
+static MemQuery.StringConditionExtensions.StartsWith<T>(this MemQuery.ICondition<T, string?>! condition, string! prefix, System.StringComparison comparison = System.StringComparison.Ordinal) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsEmpty<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.LengthBetween<T>(this MemQuery.ICondition<T, string?>! condition, int min, int max) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.Matches<T>(this MemQuery.ICondition<T, string?>! condition, string! pattern, System.Text.RegularExpressions.RegexOptions options = System.Text.RegularExpressions.RegexOptions.None) -> MemQuery.Query<T>!
+static MemQuery.WindowFrame.Default.get -> MemQuery.WindowFrame!
+static MemQuery.WindowFrame.EntirePartition.get -> MemQuery.WindowFrame!
+static MemQuery.WindowFrame.Groups(MemQuery.FrameBound start, MemQuery.FrameBound end) -> MemQuery.WindowFrame!
+static MemQuery.WindowFrame.Range(MemQuery.FrameBound start, MemQuery.FrameBound end) -> MemQuery.WindowFrame!
+static MemQuery.WindowFrame.Rows(MemQuery.FrameBound start, MemQuery.FrameBound end) -> MemQuery.WindowFrame!
+static MemQuery.WindowFunctions.Aggregate<T, TValue, TResult>(System.Func<T, TValue>! value, MemQuery.IAggregator<TValue, TResult>! aggregator, MemQuery.WindowFrame? frame = null) -> MemQuery.IWindowFunction<T, TResult>!
+static MemQuery.WindowFunctions.Aggregate<T, TValue, TResult>(System.Func<T, TValue?>! value, MemQuery.IAggregator<TValue, TResult>! aggregator, MemQuery.WindowFrame? frame = null) -> MemQuery.IWindowFunction<T, TResult>!
+static MemQuery.WindowFunctions.CumeDist<T>() -> MemQuery.IWindowFunction<T, double>!
+static MemQuery.WindowFunctions.DenseRank<T>() -> MemQuery.IWindowFunction<T, int>!
+static MemQuery.WindowFunctions.FirstValue<T, TValue>(System.Func<T, TValue>! value, MemQuery.WindowFrame? frame = null) -> MemQuery.IWindowFunction<T, MemQuery.Maybe<TValue>>!
+static MemQuery.WindowFunctions.Lag<T, TValue>(System.Func<T, TValue>! value, int offset = 1, MemQuery.Maybe<TValue> defaultValue = default(MemQuery.Maybe<TValue>)) -> MemQuery.IWindowFunction<T, MemQuery.Maybe<TValue>>!
+static MemQuery.WindowFunctions.LastValue<T, TValue>(System.Func<T, TValue>! value, MemQuery.WindowFrame? frame = null) -> MemQuery.IWindowFunction<T, MemQuery.Maybe<TValue>>!
+static MemQuery.WindowFunctions.Lead<T, TValue>(System.Func<T, TValue>! value, int offset = 1, MemQuery.Maybe<TValue> defaultValue = default(MemQuery.Maybe<TValue>)) -> MemQuery.IWindowFunction<T, MemQuery.Maybe<TValue>>!
+static MemQuery.WindowFunctions.NthValue<T, TValue>(System.Func<T, TValue>! value, int n, MemQuery.WindowFrame? frame = null) -> MemQuery.IWindowFunction<T, MemQuery.Maybe<TValue>>!
+static MemQuery.WindowFunctions.Ntile<T>(int buckets) -> MemQuery.IWindowFunction<T, int>!
+static MemQuery.WindowFunctions.PercentRank<T>() -> MemQuery.IWindowFunction<T, double>!
+static MemQuery.WindowFunctions.Rank<T>() -> MemQuery.IWindowFunction<T, int>!
+static MemQuery.WindowFunctions.RowNumber<T>() -> MemQuery.IWindowFunction<T, int>!
+static MemQuery.WindowFunctions.RunningTotal<T, TNumber>(System.Func<T, TNumber>! value) -> MemQuery.IWindowFunction<T, TNumber>!
+virtual MemQuery.FluentQueryException.SqlState.get -> string?

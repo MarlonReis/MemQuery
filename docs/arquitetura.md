@@ -8,11 +8,11 @@ dependência os testes garantem e onde cada decisão está registrada. O funcion
 
 ```text
                         ┌──────────────────────────────┐
-                        │ FluentQuery (núcleo, só BCL) │  Query<T>, predicados, agregações, janelas, DML,
-                        │ + FluentQuery.Analyzers      │  FluentQueryException, analisadores FQ0001–FQ0004
+                        │ MemQuery (núcleo, só BCL) │  Query<T>, predicados, agregações, janelas, DML,
+                        │ + MemQuery.Analyzers      │  FluentQueryException, analisadores FQ0001–FQ0004
                         └──────────────▲───────────────┘
         ┌──────────────┬───────────────┼───────────────┬──────────────────┬──────────────────────────┐
-FluentQuery.InPlace  FluentQuery.Xml  FluentQuery.Json  FluentQuery.Csv  FluentQuery.Extensions.DependencyInjection
+MemQuery.InPlace  MemQuery.Xml  MemQuery.Json  MemQuery.Csv  MemQuery.Extensions.DependencyInjection
  DML na própria lista  XmlQuery        JsonQuery         CsvQuery, ToCsv   AddFluentQuery()
                         (System.Xml)   (System.Text.Json) (só BCL)         (DI Abstractions)
 ```

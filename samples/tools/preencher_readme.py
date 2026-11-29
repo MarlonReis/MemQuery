@@ -1,9 +1,9 @@
 """Preenche os blocos de código marcados no README com os trechos dos samples.
 
 Cada bloco precedido de <!-- snippet: id --> recebe o trecho entre "// begin-snippet: id" e "// end-snippet" dos
-fontes de samples/FluentQuery.Docs.Samples. Blocos csharp ganham as diretivas using do arquivo de origem que o
-trecho usa (os doc-tests já importam System, System.Collections.Generic, System.Linq, FluentQuery e
-FluentQuery.Functions). As tabelas de resultado são preenchidas pelo teste ReadmeTests com FQ_ATUALIZAR_README=1.
+fontes de samples/MemQuery.Docs.Samples. Blocos csharp ganham as diretivas using do arquivo de origem que o
+trecho usa (os doc-tests já importam System, System.Collections.Generic, System.Linq, MemQuery e
+MemQuery.Functions). As tabelas de resultado são preenchidas pelo teste ReadmeTests com FQ_ATUALIZAR_README=1.
 
 Uso: python3 samples/tools/preencher_readme.py README.md
 """
@@ -12,19 +12,19 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
-SAMPLES = RAIZ / "samples" / "FluentQuery.Docs.Samples"
-PADRAO = {"System", "System.Collections.Generic", "System.Linq", "FluentQuery", "FluentQuery.Functions"}
+SAMPLES = RAIZ / "samples" / "MemQuery.Docs.Samples"
+PADRAO = {"System", "System.Collections.Generic", "System.Linq", "MemQuery", "MemQuery.Functions"}
 
 # namespace -> expressões que indicam que o trecho usa algo dele
 USO = {
-    "FluentQuery.Docs.Samples": r".",
-    "FluentQuery.Docs.Samples.ESocial.S1010": r"\b(ESocialS1010|S1010Json|Alteracao|Inclusao|IdeRubrica|DadosRubrica)\b",
-    "FluentQuery.Docs.Samples.ESocial.S1200": r"\b(ESocialS1200|S1200Json|DmDev|ItensRemun)\b",
-    "FluentQuery.Docs.Samples.ESocial.S1210": r"\b(ESocialS1210|S1210Json|LotePagamentos)\b",
-    "FluentQuery.Xml": r"\bXmlQuery\b",
-    "FluentQuery.Json": r"\b(JsonQuery|JsonSourceOptions|JsonDeserializationException)\b",
-    "FluentQuery.Csv": r"\b(CsvQuery|CsvOptions|CsvReport|CsvInvalidRowHandling|CsvFormatException|ToCsv)\b",
-    "FluentQuery.InPlace": r"InPlace\(",
+    "MemQuery.Docs.Samples": r".",
+    "MemQuery.Docs.Samples.ESocial.S1010": r"\b(ESocialS1010|S1010Json|Alteracao|Inclusao|IdeRubrica|DadosRubrica)\b",
+    "MemQuery.Docs.Samples.ESocial.S1200": r"\b(ESocialS1200|S1200Json|DmDev|ItensRemun)\b",
+    "MemQuery.Docs.Samples.ESocial.S1210": r"\b(ESocialS1210|S1210Json|LotePagamentos)\b",
+    "MemQuery.Xml": r"\bXmlQuery\b",
+    "MemQuery.Json": r"\b(JsonQuery|JsonSourceOptions|JsonDeserializationException)\b",
+    "MemQuery.Csv": r"\b(CsvQuery|CsvOptions|CsvReport|CsvInvalidRowHandling|CsvFormatException|ToCsv)\b",
+    "MemQuery.InPlace": r"InPlace\(",
     "Microsoft.Extensions.DependencyInjection": r"\bServiceCollection\b",
     "System.Globalization": r"\bCultureInfo\b",
     "System.Xml.Linq": r"\b(XDocument|XNamespace)\b",

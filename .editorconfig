@@ -1,4 +1,4 @@
-# FluentQuery: estilo e analisadores.
+# MemQuery: estilo e analisadores.
 # Regra geral: todos os analisadores (AnalysisLevel=latest-all) valem como erro.
 # Cada supressão abaixo tem justificativa e está registrada em docs/adr/0003-analisadores.md.
 root = true

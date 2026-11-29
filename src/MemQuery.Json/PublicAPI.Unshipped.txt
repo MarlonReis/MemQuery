@@ -1,0 +1,51 @@
+#nullable enable
+const MemQuery.Json.JsonDeserializationException.Code = "22032" -> string!
+MemQuery.Json.IJsonDeserializable<TSelf>
+MemQuery.Json.IJsonDeserializable<TSelf>.Deserialize(ref System.Text.Json.Utf8JsonReader reader) -> TSelf
+MemQuery.Json.JsonDeserializationException
+MemQuery.Json.JsonDeserializationException.BytePositionInLine.get -> long?
+MemQuery.Json.JsonDeserializationException.JsonDeserializationException() -> void
+MemQuery.Json.JsonDeserializationException.JsonDeserializationException(string! message) -> void
+MemQuery.Json.JsonDeserializationException.JsonDeserializationException(string! message, System.Exception! innerException) -> void
+MemQuery.Json.JsonDeserializationException.LineNumber.get -> long?
+MemQuery.Json.JsonDeserializationException.Path.get -> string?
+MemQuery.Json.JsonDeserializationException.TargetType.get -> System.Type?
+MemQuery.Json.JsonDocumentSource<T>
+MemQuery.Json.JsonDocumentSource<T>.Deserialize() -> T
+MemQuery.Json.JsonDocumentSource<T>.FromArray() -> MemQuery.Query<T>!
+MemQuery.Json.JsonDocumentSource<T>.FromArray(string! path) -> MemQuery.Query<T>!
+MemQuery.Json.JsonDocumentSource<T>.FromItem() -> MemQuery.Query<T>!
+MemQuery.Json.JsonItemParser<T>
+MemQuery.Json.JsonLinesSource
+MemQuery.Json.JsonLinesSource.As<T>() -> MemQuery.Query<T>!
+MemQuery.Json.JsonLinesSource.As<T>(MemQuery.Json.JsonItemParser<T>! parser) -> MemQuery.Query<T>!
+MemQuery.Json.JsonLinesSource.As<T>(System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> MemQuery.Query<T>!
+MemQuery.Json.JsonLinesSource.AsDeserializable<T>() -> MemQuery.Query<T>!
+MemQuery.Json.JsonQuery
+MemQuery.Json.JsonSource
+MemQuery.Json.JsonSource.As<T>() -> MemQuery.Json.JsonDocumentSource<T>!
+MemQuery.Json.JsonSource.As<T>(MemQuery.Json.JsonItemParser<T>! parser) -> MemQuery.Json.JsonDocumentSource<T>!
+MemQuery.Json.JsonSource.As<T>(System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>! typeInfo) -> MemQuery.Json.JsonDocumentSource<T>!
+MemQuery.Json.JsonSource.AsDeserializable<T>() -> MemQuery.Json.JsonDocumentSource<T>!
+MemQuery.Json.JsonSourceOptions
+MemQuery.Json.JsonSourceOptions.JsonSourceOptions() -> void
+MemQuery.Json.JsonSourceOptions.MaxBytes.get -> long
+MemQuery.Json.JsonSourceOptions.MaxBytes.init -> void
+MemQuery.Json.JsonSourceOptions.MaxDepth.get -> int
+MemQuery.Json.JsonSourceOptions.MaxDepth.init -> void
+MemQuery.Json.JsonSourceOptions.MaxItems.get -> long
+MemQuery.Json.JsonSourceOptions.MaxItems.init -> void
+MemQuery.Json.JsonSourceOptions.SerializerOptions.get -> System.Text.Json.JsonSerializerOptions?
+MemQuery.Json.JsonSourceOptions.SerializerOptions.init -> void
+override MemQuery.Json.JsonDeserializationException.SqlState.get -> string!
+static MemQuery.Json.JsonQuery.FromJson(string! json) -> MemQuery.Json.JsonSource!
+static MemQuery.Json.JsonQuery.FromJson(string! json, MemQuery.Json.JsonSourceOptions! options) -> MemQuery.Json.JsonSource!
+static MemQuery.Json.JsonQuery.FromJson(System.IO.Stream! utf8Json) -> MemQuery.Json.JsonSource!
+static MemQuery.Json.JsonQuery.FromJson(System.IO.Stream! utf8Json, MemQuery.Json.JsonSourceOptions! options) -> MemQuery.Json.JsonSource!
+static MemQuery.Json.JsonQuery.FromJson(System.ReadOnlyMemory<byte> utf8Json) -> MemQuery.Json.JsonSource!
+static MemQuery.Json.JsonQuery.FromJson(System.ReadOnlyMemory<byte> utf8Json, MemQuery.Json.JsonSourceOptions! options) -> MemQuery.Json.JsonSource!
+static MemQuery.Json.JsonQuery.FromJsonLines(string! jsonLines) -> MemQuery.Json.JsonLinesSource!
+static MemQuery.Json.JsonQuery.FromJsonLines(string! jsonLines, MemQuery.Json.JsonSourceOptions! options) -> MemQuery.Json.JsonLinesSource!
+static MemQuery.Json.JsonQuery.FromJsonLines(System.IO.Stream! utf8JsonLines) -> MemQuery.Json.JsonLinesSource!
+static MemQuery.Json.JsonQuery.FromJsonLines(System.IO.Stream! utf8JsonLines, MemQuery.Json.JsonSourceOptions! options) -> MemQuery.Json.JsonLinesSource!
+static MemQuery.Json.JsonSourceOptions.Default.get -> MemQuery.Json.JsonSourceOptions!

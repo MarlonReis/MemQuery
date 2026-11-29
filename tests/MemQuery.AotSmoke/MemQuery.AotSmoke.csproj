@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Prova de Native AOT: publicado com PublishAot e executado no CI. Qualquer aviso IL2xxx/IL3xxx falha o build. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MemQuery\MemQuery.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.InPlace\MemQuery.InPlace.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.Xml\MemQuery.Xml.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.Json\MemQuery.Json.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.Csv\MemQuery.Csv.csproj" />
+  </ItemGroup>
+</Project>

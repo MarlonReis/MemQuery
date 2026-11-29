@@ -1,6 +1,6 @@
 """Gera as tabelas Markdown dos modelos S-1010, S-1200 e S-1210 (uma linha por grupo ou campo) para o README.
 
-Uso: python3 -I samples/tools/tabela_modelos.py samples/FluentQuery.Docs.Samples/ESocial/Leiaute > /tmp/modelos.md
+Uso: python3 -I samples/tools/tabela_modelos.py samples/MemQuery.Docs.Samples/ESocial/Leiaute > /tmp/modelos.md
 
 Cada tabela fica entre <!-- modelo: S1010 --> e <!-- /modelo -->; o mesmo XSD gera os records (gerar_modelos.py).
 """

@@ -1,5 +1,0 @@
-#nullable enable
-FluentQuery.FluentQueryServiceCollectionExtensions
-static FluentQuery.FluentQueryServiceCollectionExtensions.AddFluentQuery(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static FluentQuery.FluentQueryServiceCollectionExtensions.AddFluentQuery(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, FluentQuery.FluentQueryOptions! options) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
-static FluentQuery.FluentQueryServiceCollectionExtensions.AddFluentQuery(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Func<System.IServiceProvider!, FluentQuery.FluentQueryOptions!>! optionsFactory) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

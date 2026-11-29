@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="FsCheck" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MemQuery\MemQuery.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.Xml\MemQuery.Xml.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.InPlace\MemQuery.InPlace.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.Extensions.DependencyInjection\MemQuery.Extensions.DependencyInjection.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,6 +1,6 @@
 # Publicação no nuget.org quando uma tag vX.Y.Z é enviada (ADR 0012).
 # Trusted Publishing (OIDC): sem API key guardada. A política no nuget.org (owner marlonreis, repositório
-# MarlonReis/FluentQuery, workflow release.yml) troca o token OIDC do GitHub por uma chave de uso único, válida por
+# MarlonReis/MemQuery, workflow release.yml) troca o token OIDC do GitHub por uma chave de uso único, válida por
 # cerca de uma hora. O ambiente "nuget" é opcional na política; use-o para exigir aprovação manual no GitHub.
 name: release
 
