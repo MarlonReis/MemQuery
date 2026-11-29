@@ -44,3 +44,5 @@
   href: 0022-id-do-pacote-principal.md
 - name: "ADR 0023: a biblioteca passa a se chamar MemQuery"
   href: 0023-renomeacao-para-memquery.md
+- name: "ADR 0024: README próprio de cada pacote para o nuget.org"
+  href: 0024-readmes-dos-pacotes-no-nuget.md
