@@ -40,7 +40,7 @@ public static partial class Query
     [Pure]
     public static Query<T> WithRecursive<T>(
         IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, int maxRecursion = DefaultMaxRecursion, MemQueryOptions? options = null)
-        => Recursive(anchor, step, maxRecursion, options, comparer: null, distinct: false);
+        => Recursive(anchor, step, maxRecursion, options, comparer: null);
 
     /// <summary>
     /// <c>WITH RECURSIVE cte AS (âncora UNION passo)</c>: como <see cref="WithRecursive{T}"/>, descartando linhas já
@@ -68,17 +68,17 @@ public static partial class Query
     public static Query<T> WithRecursiveDistinct<T>(
         IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, IEqualityComparer<T>? comparer = null,
         int maxRecursion = DefaultMaxRecursion, MemQueryOptions? options = null)
-        => Recursive(anchor, step, maxRecursion, options, comparer ?? Comparers<T>.Equality, distinct: true);
+        => Recursive(anchor, step, maxRecursion, options, comparer ?? Comparers<T>.Equality);
 
     private static Query<T> Recursive<T>(
         IEnumerable<T> anchor, Func<Query<T>, IEnumerable<T>> step, int maxRecursion, MemQueryOptions? options,
-        IEqualityComparer<T>? comparer, bool distinct)
+        IEqualityComparer<T>? comparer)   // comparer nulo: UNION ALL (mantém repetidas); senão, UNION
     {
         ArgumentNullException.ThrowIfNull(anchor);
         ArgumentNullException.ThrowIfNull(step);
         ArgumentOutOfRangeException.ThrowIfNegative(maxRecursion);
         var opts = options ?? MemQueryOptions.Default;
-        return new Query<T>(RecursiveRows(anchor, step, maxRecursion, opts, distinct ? comparer : null), opts, distinct ? "WITH RECURSIVE ... UNION" : "WITH RECURSIVE ... UNION ALL");
+        return new Query<T>(RecursiveRows(anchor, step, maxRecursion, opts, comparer), opts, comparer is null ? "WITH RECURSIVE ... UNION ALL" : "WITH RECURSIVE ... UNION");
     }
 
     private static IEnumerable<T> RecursiveRows<T>(

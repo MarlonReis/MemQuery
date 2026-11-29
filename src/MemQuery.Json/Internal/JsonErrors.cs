@@ -17,7 +17,8 @@ internal static class JsonErrors
 
     public static JsonDeserializationException Invalid(string path, JsonException e, int maxDepth, long? lineOverride = null)
     {
-        var line = lineOverride ?? (e.LineNumber + 1);
+        // Só recebe exceções do Utf8JsonReader, que sempre informam linha e posição.
+        var line = lineOverride ?? (e.LineNumber.GetValueOrDefault() + 1);
         var position = e.BytePositionInLine;
         return new(
             string.Create(CultureInfo.InvariantCulture, $"JSON inválido perto de '{path}' (linha {line}, posição {position}). Confira a sintaxe nesse ponto: comentários e vírgulas finais não são aceitos, e a profundidade máxima é {maxDepth}."),

@@ -32,6 +32,27 @@ Decisões no ADR 0025, que substitui o ADR 0021.
 
 - O módulo `samples/` (`MemQuery.Docs.Samples`), com a massa de dados, `preencher_readme.py` e `gerar_massa.py`.
 
+### Qualidade: mutação e cobertura em 100%
+
+Decisões no ADR 0026.
+
+#### Adicionado
+
+- Configuração do Stryker.NET para os sete pacotes publicados (`stryker-config.*.json`), todas com `break` em 100,
+  e `mutation.yml` rodando os sete numa matriz.
+- Testes de borda em `tests/MemQuery.Tests/Mutation/` e nos `*EdgeCaseTests.cs` do JSON, do CSV e dos analisadores:
+  texto SQL de cada operação, limites de frames, paginação de grupos, comparadores dos agregadores, funções de
+  texto e data, chaves de junção, MERGE com chave nula e mensagens de erro.
+
+#### Alterado
+
+- `coverage_gate.py` passa a exigir 100% de linhas e de ramos nos sete pacotes (antes 95% e 90%, só no núcleo).
+- Simplificações sem mudança de comportamento, para eliminar mutantes equivalentes: `BETWEEN` usa só o teste de
+  três valores, o resolvedor de frames usa sentinelas fora da partição, o CSV tem um conversor por tipo, `LPAD` e
+  `RPAD` montam o preenchimento sem laço, e guardas redundantes saíram (`NULLIF`, `Comparers.Equality`,
+  `JoinIndex.Matches`, um `catch` inalcançável do XML).
+- `Maybe<T>.GetHashCode` combina estado e valor numa só chamada; o resultado continua consistente com `Equals`.
+
 ### Documentação: README de cada pacote para o nuget.org
 
 Decisões no ADR 0024.

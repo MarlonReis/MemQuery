@@ -39,7 +39,7 @@ internal static class MemberPath
     {
         ArgumentNullException.ThrowIfNull(selector);
 
-        var returnTarget = Expression.Label(typeof(Maybe<TProp>), "result");
+        var returnTarget = Expression.Label(typeof(Maybe<TProp>));
         var rewriter = new NullSafeRewriter(returnTarget);
         var body = rewriter.Visit(selector.Body);
 
@@ -82,14 +82,14 @@ internal static class MemberPath
         {
             if (node.Object is null)
             {
-                return node.Method.IsDefined(typeof(ExtensionAttribute), inherit: false) && node.Arguments.Count > 0
+                return node.Method.IsDefined(typeof(ExtensionAttribute))   // um método de extensão sempre tem o "this"
                     ? VisitExtensionCall(node)
                     : VisitStaticCall(node);
             }
 
             var target = Visit(node.Object);
             var isSafeOnNullable = Nullable.GetUnderlyingType(target.Type) is not null
-                && node.Method.Name is nameof(Nullable<int>.GetValueOrDefault) or nameof(Nullable<int>.HasValue);
+                && node.Method.Name == nameof(Nullable<int>.GetValueOrDefault);   // HasValue é propriedade: VisitMember
 
             return node.Update(isSafeOnNullable ? target : Checked(target), Visit(node.Arguments));
         }
@@ -123,10 +123,9 @@ internal static class MemberPath
         }
 
         // params de funções escalares (Concat(a, b, c)): cada elemento é um argumento independente.
+        // Em new T[n] os limites são int ou long, nunca anuláveis: o mesmo código visita os dois tipos de array.
         protected override Expression VisitNewArray(NewArrayExpression node)
-            => node.NodeType == ExpressionType.NewArrayInit
-                ? node.Update([.. node.Expressions.Select(e => CanBeNull(e.Type) ? NullPropagating(e) : Visit(e))])
-                : base.VisitNewArray(node);
+            => node.Update([.. node.Expressions.Select(e => CanBeNull(e.Type) ? NullPropagating(e) : Visit(e))]);
 
         protected override Expression VisitLambda<TDelegate>(Expression<TDelegate> node) => node;
 
@@ -145,16 +144,11 @@ internal static class MemberPath
 
         // Avalia a expressão em um bloco próprio: se um objeto intermediário for nulo, o bloco vale null
         // (em vez de abandonar a coluna inteira).
-        private static Expression NullPropagating(Expression argument)
+        private static BlockExpression NullPropagating(Expression argument)
         {
-            var label = Expression.Label(argument.Type, "argument");
+            var label = Expression.Label(argument.Type);
             var inner = new NullSafeRewriter(label);
             var body = inner.Visit(argument);
-            if (inner.Statements.Count == 0)
-            {
-                return body;
-            }
-
             return Expression.Block(argument.Type, inner.Variables, [.. inner.Statements, Expression.Label(label, body)]);
         }
 

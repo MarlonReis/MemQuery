@@ -79,3 +79,46 @@ public sealed record Linha(string Sku, int Quantidade) : ICsvRecord<Linha>
 }
 
 public sealed record Medida(string Sensor, int Valor, decimal? Fator);
+
+/// <summary>O construtor normaliza o nome; a propriedade tem setter, mas já foi preenchida pelo construtor.</summary>
+public sealed class Normalizado(string nome)
+{
+    public string Nome { get; set; } = nome.ToUpperInvariant();
+}
+
+/// <summary>Só propriedades graváveis, sem construtor com parâmetros.</summary>
+public sealed class SoPropriedades
+{
+    public string? X { get; set; }
+
+    [CsvColumn(Index = 2)]
+    public string? Terceira { get; set; } = "padrão";
+}
+
+/// <summary>O atributo do parâmetro vale mais que o da propriedade de mesmo nome.</summary>
+public sealed record DoisAtributos([CsvColumn("a")][property: CsvColumn("b")] string Valor);
+
+/// <summary>Parâmetro do construtor sem propriedade de mesmo nome.</summary>
+public sealed class SemPropriedade(string codigo)
+{
+    public string Valor => codigo;
+}
+
+/// <summary>Propriedade gravável de um tipo que o CSV não converte.</summary>
+public sealed class ComSetterDeUri
+{
+    public string? Nome { get; set; }
+
+    public Uri? Site { get; set; }
+}
+
+/// <summary>Coluna pedida por nome que não existe no arquivo.</summary>
+public sealed record ComNomeInexistente([CsvColumn("inexistente")] string A);
+
+public sealed record TresComPadrao(string A, string B, string C = "c");
+
+/// <summary>Valor cujo <see cref="object.ToString"/> devolve <see langword="null"/>.</summary>
+public sealed class SemTexto
+{
+    public override string? ToString() => null;
+}

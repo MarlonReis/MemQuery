@@ -139,9 +139,7 @@ public sealed class Condition<T, TProp> : ICondition<T, TProp>, IBooleanTest<T>
     /// </example>
     [Pure]
     public Query<T> Between(TProp low, TProp high)
-        => low is null || high is null
-            ? ThreeValued(v => BoundTest(v, low, 1) & BoundTest(v, high, -1), $"BETWEEN {SqlLiteral.Format(low)} AND {SqlLiteral.Format(high)}")
-            : Satisfies(new BetweenOperator<TProp>(low, high, Comparers<TProp>.Default));
+        => ThreeValued(v => AtLeast(v, low) & AtMost(v, high), $"BETWEEN {SqlLiteral.Format(low)} AND {SqlLiteral.Format(high)}");
 
     /// <summary><c>coluna IN (v1, v2, ...)</c>.</summary>
     /// <param name="values">Valores aceitos.</param>
@@ -425,6 +423,7 @@ public sealed class Condition<T, TProp> : ICondition<T, TProp>, IBooleanTest<T>
             {
                 var step = SqlComparer.Compare(value, comparison, item);
                 result = all ? result & step : result | step;
+                // Stryker disable once Statement,Block : só encerra cedo; depois de FALSE (ALL) ou TRUE (ANY) o resultado não muda mais.
                 if (all ? result.IsFalse : result.IsTrue)
                 {
                     break;
@@ -447,7 +446,10 @@ public sealed class Condition<T, TProp> : ICondition<T, TProp>, IBooleanTest<T>
     private Query<T> ThreeValued(Func<TProp, SqlBool> test, string description)
         => _query.Combine(_op, new ThreeValuedPredicate<T, TProp>(_column, test, description, _negated));
 
-    // Compara o valor com um limite: limite nulo dá UNKNOWN. sign = 1 para ">=", -1 para "<=".
-    private static SqlBool BoundTest(TProp value, TProp bound, int sign)
-        => bound is null ? SqlBool.Unknown : SqlBool.FromBoolean(Math.Sign(Comparers<TProp>.Default.Compare(value, bound)) * sign >= 0);
+    // Compara o valor com um limite do BETWEEN: limite nulo dá UNKNOWN.
+    private static SqlBool AtLeast(TProp value, TProp bound)
+        => bound is null ? SqlBool.Unknown : SqlBool.FromBoolean(Comparers<TProp>.Default.Compare(value, bound) >= 0);
+
+    private static SqlBool AtMost(TProp value, TProp bound)
+        => bound is null ? SqlBool.Unknown : SqlBool.FromBoolean(Comparers<TProp>.Default.Compare(value, bound) <= 0);
 }

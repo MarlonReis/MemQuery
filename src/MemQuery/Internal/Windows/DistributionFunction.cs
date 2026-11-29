@@ -13,7 +13,7 @@ internal static class DistributionFunction
         var size = partition.Count / buckets;
         var bigger = partition.Count % buckets;
         var p = 0;
-        for (var bucket = 1; bucket <= buckets && p < values.Length; bucket++)
+        for (var bucket = 1; bucket <= buckets && p < values.Length; bucket++)   // com mais grupos que linhas, para na última linha
         {
             var rows = size + (bucket <= bigger ? 1 : 0);
             for (var i = 0; i < rows; i++)

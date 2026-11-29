@@ -8,7 +8,7 @@ internal static class Buffers
 {
     public static List<T> List<T>(IEnumerable<T> rows, MaterializationContext context)
     {
-        var list = new List<T>(context.CountHint ?? 0);
+        var list = new List<T>(context.Capacity);
         list.AddRange(rows);
         return list;
     }
@@ -22,6 +22,7 @@ internal static class Buffers
         {
             if (count == buffer.Length)
             {
+                // Stryker disable once Checked : estourar exigiria um array de mais de 2³⁰ linhas, inviável num teste.
                 Array.Resize(ref buffer, checked(buffer.Length * 2));
             }
 

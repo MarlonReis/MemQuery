@@ -46,16 +46,6 @@ internal static class ExpressionKey
 
         public override string ToString() => _key.ToString();
 
-        protected override Expression VisitLambda<T>(Expression<T> node)
-        {
-            foreach (var p in node.Parameters)
-            {
-                _parameters.TryAdd(p, _parameters.Count);
-            }
-
-            return base.VisitLambda(node);
-        }
-
         protected override Expression VisitParameter(ParameterExpression node)
         {
             if (!_parameters.TryGetValue(node, out var index))
@@ -80,13 +70,10 @@ internal static class ExpressionKey
                     _key.Append('"').Append(s.Replace("\"", "\"\"", StringComparison.Ordinal)).Append('"');
                     break;
                 case IFormattable f when node.Type.IsPrimitive || node.Type.IsEnum || node.Value is decimal or DateTime or DateTimeOffset or Guid or TimeSpan:
-                    _key.Append(f.ToString(null, CultureInfo.InvariantCulture));
+                    _key.Append(f.ToString(null, CultureInfo.InvariantCulture));   // inclui char, que é IFormattable desde o .NET 7
                     break;
                 case bool b:
                     _key.Append(b ? "true" : "false");
-                    break;
-                case char c:
-                    _key.Append('\'').Append(c).Append('\'');
                     break;
                 default:
                     Cacheable = false;
@@ -192,7 +179,11 @@ internal static class ExpressionKey
             _key.Append(']');
         }
 
+        /// <remarks>
+        /// <see langword="null"/> só como tipo que declara um método global (de módulo). Uma árvore de expressão válida
+        /// não tem tipos com parâmetros genéricos abertos, então o nome qualificado nunca falta.
+        /// </remarks>
         private void AppendType(Type? type)
-            => _key.Append(type is null ? "?" : type.AssemblyQualifiedName ?? type.FullName ?? type.Name);
+            => _key.Append(type is null ? "?" : type.AssemblyQualifiedName);
     }
 }

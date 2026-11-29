@@ -1,0 +1,43 @@
+# ADR 0026: mutação e cobertura em 100% em todos os pacotes
+
+- Status: aceito.
+- Data: 2026-11-29
+
+## Contexto
+
+O Stryker.NET rodava só no núcleo, no JSON e no CSV, com meta de 80% (ADR 0018), e o CI exigia 95% de linhas e
+90% de ramos só do núcleo. Os mutantes sobreviventes mostravam testes que executavam o código sem conferir o
+resultado: o texto SQL de `ToString`, os limites exatos de frames, paginação e leitores, os comparadores
+personalizados dos agregadores e as mensagens de erro. O Stryker 5.1 também não roda em modo solução com o SDK 10
+(o Buildalyzer não lê o build) e encerrava sem erro.
+
+## Decisão
+
+- Cada pacote publicado (MemQuery, Json, Csv, Xml, InPlace, Extensions.DependencyInjection e Analyzers) tem um
+  `stryker-config.*.json` com `thresholds.break` em 100, rodado a partir de `src/<pacote>` com os projetos de teste
+  explícitos. O `mutation.yml` roda os sete numa matriz, toda segunda e sob demanda.
+- O `coverage_gate.py` exige 100% de linhas e de ramos de cada pacote, medidos no relatório do projeto de teste
+  que mais o cobre (a regra de antes, agora para os sete pacotes).
+- Os testes conferem comportamento: valores, ordem, mensagens e texto SQL exatos. Ficam em `tests/*/Mutation/` e
+  nos arquivos `*EdgeCaseTests.cs` dos pacotes.
+- Mutante equivalente (que não muda nenhum resultado observável) é resolvido primeiro simplificando o código
+  sem mudar o comportamento: guarda redundante removida, sentinela no lugar de recorte duplicado, um conversor
+  por tipo no CSV em vez do `switch` com braço inalcançável.
+- O que sobra é anotado no próprio código com `// Stryker disable once <Mutador> : motivo`, sempre na instrução
+  mínima, para não esconder mutantes que um teste mataria. Os casos aceitos são:
+  - capacidade inicial de coleções e de `StringBuilder` (só desempenho);
+  - estouro que exigiria 2³⁰ ou mais elementos num teste (`checked` de contagens e de crescimento de buffer);
+  - laços que só encerram mais cedo (o resultado já não muda);
+  - dicas de execução sem efeito no resultado (`EnableConcurrentExecution`, `SingleWriter`, `ConfigureAwait`);
+  - `First` depois de a existência do elemento já ter sido verificada;
+  - verificação de cancelamento que o `CodeAction` já faz antes de chamar o corretor;
+  - fronteiras em que os dois lados dão o mesmo valor (distância 0 e -0, chave já no grupo de pares).
+- `ignore-methods` continua só com as validações de argumento da BCL e os construtores de exceção, como antes.
+
+## Consequências
+
+- Uma mudança que derruba um mutante ou um ramo quebra o CI (cobertura) ou o `mutation.yml` (semanal), e o
+  autor decide entre um teste novo, uma simplificação ou uma anotação justificada, revisada no PR.
+- O `mutation.yml` leva cerca de duas horas somando os sete pacotes; o núcleo é o mais lento.
+- As anotações são procuráveis com `grep -rn "Stryker disable" src`, e cada uma diz por que o mutante é
+  equivalente.

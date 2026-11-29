@@ -39,6 +39,7 @@ public sealed class MaterializationAnalyzer : DiagnosticAnalyzer
         }
 
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        // Stryker disable once Statement : só permite que o compilador rode a análise em paralelo; o resultado é o mesmo.
         context.EnableConcurrentExecution();
         context.RegisterOperationAction(AnalyzeCreation, OperationKind.ObjectCreation);
         context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
@@ -51,9 +52,13 @@ public sealed class MaterializationAnalyzer : DiagnosticAnalyzer
             || type.ContainingNamespace.ToDisplayString() != "System.Collections.Generic"
             || creation.Arguments.Length is 0 or > 2
             || creation.Initializer is not null
-            || creation.Arguments[0].Parameter?.Type is not INamedTypeSymbol { Name: "IEnumerable" }
-            || Unwrap(creation.Arguments[0].Value) is not { } source
-            || !IsQuery(source.Type))
+            || creation.Arguments[0].Parameter!.Type is not INamedTypeSymbol { Name: "IEnumerable" })   // construtor resolvido: todo argumento tem parâmetro
+        {
+            return;
+        }
+
+        var source = Unwrap(creation.Arguments[0].Value);
+        if (!IsQuery(source.Type))
         {
             return;
         }
@@ -65,13 +70,15 @@ public sealed class MaterializationAnalyzer : DiagnosticAnalyzer
     {
         var invocation = (IInvocationOperation)context.Operation;
         var method = invocation.TargetMethod;
-        if (method.Name is not ("ToHashSet" or "ToDictionary") || method.ContainingType?.ToDisplayString() != "System.Linq.Enumerable")
+        if (method.Name is not ("ToHashSet" or "ToDictionary") || method.ContainingType!.ToDisplayString() != "System.Linq.Enumerable")
         {
             return;
         }
 
-        var source = QuerySource(Receiver(invocation));
-        var rest = invocation.Arguments.Skip(1).OrderBy(a => a.Parameter?.Ordinal ?? int.MaxValue).ToList();
+        // Enumerable.ToHashSet/ToDictionary são de extensão: o primeiro argumento é a fonte, também na forma estática.
+        // Os argumentos de um método resolvido sempre têm parâmetro.
+        var source = QuerySource(Unwrap(invocation.Arguments[0].Value));
+        var rest = invocation.Arguments.Skip(1).OrderBy(a => a.Parameter!.Ordinal).ToList();
         if (source is null || rest.Any(a => a.ArgumentKind != ArgumentKind.Explicit))
         {
             return;
@@ -81,21 +88,16 @@ public sealed class MaterializationAnalyzer : DiagnosticAnalyzer
         {
             Report(context, invocation.Syntax, source, rest.Select(a => a.Value), "ToSet", policy: false);
         }
-        else if (rest.Count > 0 && rest[0].Parameter?.Name == "keySelector")
+        else if (rest.Count > 0 && rest[0].Parameter!.Name == "keySelector")
         {
-            var hasComparer = rest.Any(a => a.Parameter?.Name == "comparer");
+            var hasComparer = rest.Any(a => a.Parameter!.Name == "comparer");
             Report(context, invocation.Syntax, source, rest.Select(a => a.Value), "ToMap", hasComparer);
         }
     }
 
     /// <summary>A própria consulta, ou a consulta antes de um <c>ToList()</c>/<c>ToArray()</c> sem argumentos.</summary>
-    private static IOperation? QuerySource(IOperation? receiver)
+    private static IOperation? QuerySource(IOperation receiver)
     {
-        if (receiver is null)
-        {
-            return null;
-        }
-
         if (IsQuery(receiver.Type))
         {
             return receiver;
@@ -123,7 +125,7 @@ public sealed class MaterializationAnalyzer : DiagnosticAnalyzer
 
     private static IOperation? Receiver(IInvocationOperation invocation)
         => invocation.Instance is { } instance ? Unwrap(instance)
-            : invocation.TargetMethod.IsExtensionMethod && invocation.Arguments.Length > 0 ? Unwrap(invocation.Arguments[0].Value)
+            : invocation.TargetMethod.IsExtensionMethod ? Unwrap(invocation.Arguments[0].Value)   // o primeiro argumento de um método de extensão é o this
             : null;
 
     private static IOperation Unwrap(IOperation operation)

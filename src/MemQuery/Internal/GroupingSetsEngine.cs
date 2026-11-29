@@ -13,6 +13,7 @@ internal static class GroupingSetsEngine
         Func<T, bool[], TKey> keyFor,
         Func<TKey, int, IReadOnlyList<T>, TResult> make)
     {
+        // Stryker disable once NullCoalescing : só evita copiar o que já é coleção; a cópia tem as mesmas linhas.
         var rows = source as IReadOnlyCollection<T> ?? source.ToList();
         foreach (var set in sets)
         {

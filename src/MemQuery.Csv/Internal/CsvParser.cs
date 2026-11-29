@@ -217,6 +217,7 @@ internal sealed partial class CsvParser
             Next();
         }
 
+        // Stryker disable once Equality : c é -1, '\r' ou '\n' em todas as chamadas, nunca 0.
         if (c >= 0)
         {
             Line++;
@@ -284,25 +285,25 @@ internal sealed partial class CsvParser
     /// <summary>Há caracteres no buffer; lê mais do <see cref="TextReader"/> quando acabam. Ignora o BOM no início.</summary>
     private bool Available()
     {
-        if (_position < _length)
+        while (_position >= _length)
         {
-            return true;
+            if (_eof)
+            {
+                return false;
+            }
+
+            _length = _reader.Read(_buffer, 0, _buffer.Length);
+            _position = 0;
+            _eof = _length == 0;
+            // Stryker disable once Equality : com _length == 0 o texto acabou e o BOM não importa mais; ">= 0" só marca o início à toa.
+            var first = !_started && _length > 0;
+            if (first)
+            {
+                _started = true;
+                _position = _buffer[0] == '﻿' ? 1 : 0;
+            }
         }
 
-        if (_eof)
-        {
-            return false;
-        }
-
-        _length = _reader.Read(_buffer, 0, _buffer.Length);
-        _position = 0;
-        _eof = _length == 0;
-        if (!_started && _length > 0)
-        {
-            _started = true;
-            _position = _buffer[0] == '﻿' ? 1 : 0;
-        }
-
-        return _position < _length || Available();
+        return true;
     }
 }

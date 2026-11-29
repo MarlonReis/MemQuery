@@ -38,6 +38,22 @@ public class XmlTests
         Assert.Throws<FormatException>(() => XmlQuery.FromXml("<Outro/>").As<Pedido>().Deserialize());
         Assert.Throws<ArgumentNullException>(() => XmlQuery.FromXml(null!));
     }
+
+    [Fact]
+    public void FromXml_DiscardsComments()
+    {
+        const string xml = "<Anotado><Conteudo><a>1<!-- interno --></a></Conteudo></Anotado>";
+
+        var doc = XmlQuery.FromXml(xml).As<Anotado>().Deserialize();
+
+        Assert.Equal("<a>1</a>", doc.Conteudo!.OuterXml);
+    }
+}
+
+/// <summary>Guarda um trecho de XML como veio, para mostrar o que o leitor entregou.</summary>
+public sealed class Anotado
+{
+    public System.Xml.XmlElement? Conteudo { get; set; }
 }
 
 [XmlRoot("Pedido")]

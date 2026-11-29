@@ -58,15 +58,10 @@ internal static class XmlDeserializers
             using var reader = XmlReader.Create(text, SafeSettings());
             return (T)serializer.Deserialize(reader)!;
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException ex)   // o XmlSerializer embrulha aqui também o XML malformado e o DTD (XmlException)
         {
             throw new FormatException(
                 $"Não foi possível desserializar o XML como {typeof(T).Name}: {ex.Message} Verifique o elemento raiz, o namespace e os tipos dos campos.",
                 ex);
-        }
-        catch (XmlException ex)
-        {
-            throw new FormatException($"XML malformado ou com DTD (proibido por segurança): {ex.Message}", ex);
-        }
-    }
+        }    }
 }

@@ -92,7 +92,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static Dictionary<TKey, T> ToMap<T, TKey>(this Query<T> query, Func<T, TKey> keySelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new Dictionary<TKey, T>(c.CountHint ?? 0, c.EqualityFor(comparer)), Keyed.Same<TKey, T, Dictionary<TKey, T>>);
+        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new Dictionary<TKey, T>(c.Capacity, c.EqualityFor(comparer)), Keyed.Same<TKey, T, Dictionary<TKey, T>>);
 
     /// <summary>Dicionário (hash): busca O(1); não garante ordem. Uma entrada por linha, com o valor de <paramref name="valueSelector"/>.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -160,7 +160,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static Dictionary<TKey, TValue> ToMap<T, TKey, TValue>(this Query<T> query, Func<T, TKey> keySelector, Func<T, TValue> valueSelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new Dictionary<TKey, TValue>(c.CountHint ?? 0, c.EqualityFor(comparer)), Keyed.Same<TKey, TValue, Dictionary<TKey, TValue>>);
+        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new Dictionary<TKey, TValue>(c.Capacity, c.EqualityFor(comparer)), Keyed.Same<TKey, TValue, Dictionary<TKey, TValue>>);
 
     /// <summary>Dicionário ordenado pela chave (árvore): busca e inclusão O(log n). Uma entrada por linha, com a própria linha como valor.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -356,7 +356,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static SortedList<TKey, T> ToSortedList<T, TKey>(this Query<T> query, Func<T, TKey> keySelector, IComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new SortedList<TKey, T>(c.CountHint ?? 0, c.OrderFor(comparer)), Keyed.Same<TKey, T, SortedList<TKey, T>>);
+        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new SortedList<TKey, T>(c.Capacity, c.OrderFor(comparer)), Keyed.Same<TKey, T, SortedList<TKey, T>>);
 
     /// <summary>Lista ordenada pela chave (arrays): pouca memória e busca O(log n); inclusão fora de ordem é O(n), então a montagem vai de O(n) (consulta já ordenada pela chave) a O(n²). Uma entrada por linha, com o valor de <paramref name="valueSelector"/>.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -424,7 +424,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static SortedList<TKey, TValue> ToSortedList<T, TKey, TValue>(this Query<T> query, Func<T, TKey> keySelector, Func<T, TValue> valueSelector, IComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new SortedList<TKey, TValue>(c.CountHint ?? 0, c.OrderFor(comparer)), Keyed.Same<TKey, TValue, SortedList<TKey, TValue>>);
+        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new SortedList<TKey, TValue>(c.Capacity, c.OrderFor(comparer)), Keyed.Same<TKey, TValue, SortedList<TKey, TValue>>);
 
     /// <summary>Dicionário imutável (hash): cada alteração devolve um dicionário novo; não garante ordem. Uma entrada por linha, com a própria linha como valor.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -622,7 +622,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static FrozenDictionary<TKey, T> ToFrozenMap<T, TKey>(this Query<T> query, Func<T, TKey> keySelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new Dictionary<TKey, T>(c.CountHint ?? 0, c.EqualityFor(comparer)), (d, c) => FrozenDictionary.ToFrozenDictionary((Dictionary<TKey, T>)d, c.EqualityFor(comparer)));
+        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new Dictionary<TKey, T>(c.Capacity, c.EqualityFor(comparer)), (d, c) => FrozenDictionary.ToFrozenDictionary((Dictionary<TKey, T>)d, c.EqualityFor(comparer)));
 
     /// <summary>Dicionário congelado: montagem mais cara, leitura mais rápida que <see cref="Dictionary{TKey, TValue}"/>; para tabelas montadas uma vez e lidas muitas. Uma entrada por linha, com o valor de <paramref name="valueSelector"/>.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -690,7 +690,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static FrozenDictionary<TKey, TValue> ToFrozenMap<T, TKey, TValue>(this Query<T> query, Func<T, TKey> keySelector, Func<T, TValue> valueSelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new Dictionary<TKey, TValue>(c.CountHint ?? 0, c.EqualityFor(comparer)), (d, c) => FrozenDictionary.ToFrozenDictionary((Dictionary<TKey, TValue>)d, c.EqualityFor(comparer)));
+        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new Dictionary<TKey, TValue>(c.Capacity, c.EqualityFor(comparer)), (d, c) => FrozenDictionary.ToFrozenDictionary((Dictionary<TKey, TValue>)d, c.EqualityFor(comparer)));
 
     /// <summary>Dicionário somente leitura (uma cópia que ninguém pode alterar); não garante ordem. Uma entrada por linha, com a própria linha como valor.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -752,7 +752,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static ReadOnlyDictionary<TKey, T> ToReadOnlyMap<T, TKey>(this Query<T> query, Func<T, TKey> keySelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new Dictionary<TKey, T>(c.CountHint ?? 0, c.EqualityFor(comparer)), (d, _) => new ReadOnlyDictionary<TKey, T>(d));
+        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new Dictionary<TKey, T>(c.Capacity, c.EqualityFor(comparer)), (d, _) => new ReadOnlyDictionary<TKey, T>(d));
 
     /// <summary>Dicionário somente leitura (uma cópia que ninguém pode alterar); não garante ordem. Uma entrada por linha, com o valor de <paramref name="valueSelector"/>.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -820,7 +820,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static ReadOnlyDictionary<TKey, TValue> ToReadOnlyMap<T, TKey, TValue>(this Query<T> query, Func<T, TKey> keySelector, Func<T, TValue> valueSelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new Dictionary<TKey, TValue>(c.CountHint ?? 0, c.EqualityFor(comparer)), (d, _) => new ReadOnlyDictionary<TKey, TValue>(d));
+        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new Dictionary<TKey, TValue>(c.Capacity, c.EqualityFor(comparer)), (d, _) => new ReadOnlyDictionary<TKey, TValue>(d));
 
     /// <summary>Dicionário concorrente: leituras e escritas seguras de várias threads; não garante ordem. Uma entrada por linha, com a própria linha como valor.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -884,7 +884,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static ConcurrentDictionary<TKey, T> ToConcurrentMap<T, TKey>(this Query<T> query, Func<T, TKey> keySelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new ConcurrentDictionary<TKey, T>(Environment.ProcessorCount, Math.Max(c.CountHint ?? 0, 31), c.EqualityFor(comparer)), Keyed.Same<TKey, T, ConcurrentDictionary<TKey, T>>);
+        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new ConcurrentDictionary<TKey, T>(Environment.ProcessorCount, c.ConcurrentCapacity, c.EqualityFor(comparer)), Keyed.Same<TKey, T, ConcurrentDictionary<TKey, T>>);
 
     /// <summary>Dicionário concorrente: leituras e escritas seguras de várias threads; não garante ordem. Uma entrada por linha, com o valor de <paramref name="valueSelector"/>.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -952,5 +952,5 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static ConcurrentDictionary<TKey, TValue> ToConcurrentMap<T, TKey, TValue>(this Query<T> query, Func<T, TKey> keySelector, Func<T, TValue> valueSelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new ConcurrentDictionary<TKey, TValue>(Environment.ProcessorCount, Math.Max(c.CountHint ?? 0, 31), c.EqualityFor(comparer)), Keyed.Same<TKey, TValue, ConcurrentDictionary<TKey, TValue>>);
+        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new ConcurrentDictionary<TKey, TValue>(Environment.ProcessorCount, c.ConcurrentCapacity, c.EqualityFor(comparer)), Keyed.Same<TKey, TValue, ConcurrentDictionary<TKey, TValue>>);
 }

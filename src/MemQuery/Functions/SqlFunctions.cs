@@ -621,7 +621,7 @@ public static class SqlFunctions
     /// </example>
     [Pure]
     public static TValue? NullIf<TValue>(TValue? value, TValue? other) where TValue : class
-        => value is not null && other is not null && Internal.Comparers<TValue>.Equality.Equals(value, other) ? null : value;
+        => Internal.Comparers<TValue>.Equality.Equals(value, other) ? null : value;   // NULL com NULL também dá NULL
 
     /// <summary><c>NULLIF(a, b)</c> para tipos de valor.</summary>
     /// <typeparam name="TValue">Tipo dos valores.</typeparam>
@@ -804,19 +804,20 @@ public static class SqlFunctions
             return null;
         }
 
-        if (value.Length >= length || fill.Length == 0)
+        if (fill.Length == 0)
         {
             return value[..Math.Min(length, value.Length)];
         }
 
-        var padding = new StringBuilder(length);
-        while (padding.Length < length - value.Length)
+        // O preenchimento repete fill até completar; um texto mais longo que length é cortado à direita.
+        var pad = string.Create(Math.Max(length - value.Length, 0), fill, static (span, f) =>
         {
-            padding.Append(fill);
-        }
-
-        var pad = padding.ToString(0, length - value.Length);
-        return left ? pad + value : value + pad;
+            for (var i = 0; i < span.Length; i++)
+            {
+                span[i] = f[i % f.Length];
+            }
+        });
+        return (left ? pad + value : value + pad)[..length];
     }
 
     private static TValue? Extreme<TValue>(TValue?[] values, int sign)

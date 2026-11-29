@@ -43,7 +43,7 @@ internal static class CsvReflection
         }
         catch (TargetInvocationException e)
         {
-            throw CsvErrors.Row($"{typeof(T).Name} rejeitou o registro", parser.PositionOf(0), null, options, e.InnerException ?? e);
+            throw CsvErrors.Row($"{typeof(T).Name} rejeitou o registro", parser.PositionOf(0), null, options, e.InnerException!);   // TargetInvocationException sempre embrulha a exceção do construtor
         }
 
         return (T)item;
@@ -61,7 +61,7 @@ internal static class CsvReflection
             var arguments = constructor.GetParameters().Select((p, i) => (Index: Resolve(Attribute(p, properties), p.Name!, i, header, options), p.ParameterType, p)).ToArray();
             if (arguments.All(a => a.Index >= 0 || a.p.HasDefaultValue))
             {
-                return (constructor, [.. arguments.Select(a => (a.Index, a.ParameterType, a.Index < 0 ? a.p.DefaultValue : null))]);
+                return (constructor, [.. arguments.Select(a => (a.Index, a.ParameterType, a.p.DefaultValue))]);   // o padrão só é usado sem coluna
             }
         }
 
@@ -89,8 +89,13 @@ internal static class CsvReflection
             return byIndex.Index < header.Count ? byIndex.Index : -1;
         }
 
-        var byName = header.IndexOf(attribute?.Name ?? member);
-        return byName >= 0 || attribute?.Name is not null || options.HasHeader || position < 0 || position >= header.Count ? byName : position;
+        if (attribute?.Name is not null || options.HasHeader)
+        {
+            return header.IndexOf(attribute?.Name ?? member);
+        }
+
+        // Sem cabeçalho as colunas se chamam "0", "1"...: nenhum nome de membro em C# casa com elas, então vale a posição.
+        return position >= 0 && position < header.Count ? position : -1;
     }
 
     private static void CheckTypes(Type owner, IEnumerable<Type> types)

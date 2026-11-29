@@ -59,10 +59,12 @@ internal static class Statistics
         }
 
         // Empate: o menor valor, para o resultado ser determinístico.
-        var best = values.GroupBy(v => v, equality)
+        var ranked = values.GroupBy(v => v, equality)
             .OrderByDescending(g => g.Count())
-            .ThenBy(g => g.Key, order)
-            .First();
+            .ThenBy(g => g.Key, order);
+
+        // Stryker disable once Linq : a lista não está vazia (verificado acima), então First e FirstOrDefault dão o mesmo grupo.
+        var best = ranked.First();
         return Maybe<TValue>.Some(best.Key);
     }
 }

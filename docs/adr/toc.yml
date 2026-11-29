@@ -48,3 +48,5 @@
   href: 0024-readmes-dos-pacotes-no-nuget.md
 - name: "ADR 0025: os exemplos moram no próprio README, com a entrada serializada"
   href: 0025-exemplos-no-proprio-readme.md
+- name: "ADR 0026: mutação e cobertura em 100% em todos os pacotes"
+  href: 0026-mutacao-e-cobertura-em-100.md

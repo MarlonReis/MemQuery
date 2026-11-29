@@ -64,6 +64,7 @@ internal static class DmlEngine
             if (k is not null && byKey.Contains(k))
             {
                 matched.Add(k);
+                // Stryker disable once Linq : Contains acabou de confirmar o grupo, então First e FirstOrDefault dão a mesma linha.
                 result.Add(Change(row, onConflict(row, byKey[k].First()), updated));
             }
             else
