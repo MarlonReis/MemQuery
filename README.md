@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/memquery-fundo-escuro.svg">
+    <img alt="MemQuery" src="assets/logo/memquery-fundo-claro.svg" width="420">
+  </picture>
+</p>
+
 # MemQuery
 
 [![NuGet](https://img.shields.io/nuget/v/MemQuery.svg?label=NuGet)](https://www.nuget.org/packages/MemQuery)

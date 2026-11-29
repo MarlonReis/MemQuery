@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Identidade visual: logo do MemQuery
+
+#### Adicionado
+
+- Logo em `assets/logo/`: ícone (`icon.svg` e `icon.png` 128x128) e logotipo com o nome em duas versões, para fundo
+  claro e para fundo escuro. O texto está convertido em curvas e não depende de fonte instalada.
+- Todos os pacotes levam o ícone (`PackageIcon`), e o `check_packages.py` passa a exigi-lo no `.nupkg` e no nuspec.
+- README abre com o logotipo, que acompanha o tema claro ou escuro do GitHub.
+
 ### Renomeação: FluentQuery passa a se chamar MemQuery
 
 Decisões no ADR 0023, que substitui a decisão do ADR 0022 sobre o id `FluentQuery.Core`. Nenhum pacote tinha sido
