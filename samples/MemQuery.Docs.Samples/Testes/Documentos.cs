@@ -20,7 +20,7 @@ internal static partial class Documentos
     public static string CaminhoReadme => Path.Combine(Raiz, "README.md");
 
     /// <summary>Os pacotes publicados: cada um tem o próprio README, que vai para a página do nuget.org.</summary>
-    public static IReadOnlyList<string> Pacotes { get; } = ["MemQuery"];
+    public static IReadOnlyList<string> Pacotes { get; } = ["MemQuery", "MemQuery.Xml"];
 
     /// <summary>README de um pacote (<c>src/&lt;pacote&gt;/README.md</c>).</summary>
     public static string CaminhoReadmeDoPacote(string pacote) => Path.Combine(Raiz, "src", pacote, "README.md");
