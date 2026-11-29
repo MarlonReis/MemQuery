@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -84,11 +85,15 @@ public partial class ReadmeTests
         Assert.True(problemas.Count == 0, string.Join('\n', problemas));
     }
 
-    /// <summary>Cada tabela de resultado dos READMEs é o que o exemplo devolve, formatado por <see cref="TabelaMarkdown"/>.</summary>
+    /// <summary>
+    /// Cada tabela de resultado dos READMEs é o que o exemplo devolve, formatado por <see cref="TabelaMarkdown"/>.
+    /// Os exemplos rodam com a cultura invariante, a mesma do CI, para que o resultado não dependa do idioma da máquina
+    /// (num Mac em pt-BR, <c>$"{decimal}"</c> sairia com vírgula).
+    /// </summary>
     [Fact]
     public void Resultados_SaoOsDoReadme()
     {
-        var calculadas = Exemplos().ToDictionary(e => e.Id, e => TabelaMarkdown.De(e.Metodo.Invoke(null, null)), StringComparer.Ordinal);
+        var calculadas = ComCulturaInvariante(() => Exemplos().ToDictionary(e => e.Id, e => TabelaMarkdown.De(e.Metodo.Invoke(null, null)), StringComparer.Ordinal));
         if (Environment.GetEnvironmentVariable("FQ_IMPRIMIR") is { Length: > 0 } destino)
         {
             File.WriteAllText(destino, string.Join("\n\n", calculadas.Select(c => $"## {c.Key}\n{c.Value}")));
@@ -110,6 +115,38 @@ public partial class ReadmeTests
                 .Select(t => $"{Documentos.Relativo(r.Caminho)} {t.Key}:\n--- README\n{t.Value}\n--- calculado\n{calculadas.GetValueOrDefault(t.Key)}"))
             .ToArray();
         Assert.True(divergentes.Length == 0, string.Join('\n', divergentes));
+    }
+
+    /// <summary>A cultura da máquina não muda o resultado dos exemplos: <c>$"{decimal}"</c> usa a cultura da thread.</summary>
+    [Fact]
+    public void Resultados_NaoDependemDaCulturaDaMaquina()
+    {
+        var anterior = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("pt-BR");
+            var texto = ComCulturaInvariante(() => $"{14.00m}");
+            Assert.Equal("14.00", texto);
+            Assert.Same(CultureInfo.GetCultureInfo("pt-BR"), CultureInfo.CurrentCulture);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = anterior;
+        }
+    }
+
+    private static T ComCulturaInvariante<T>(Func<T> acao)
+    {
+        var anterior = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            return acao();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = anterior;
+        }
     }
 
     internal static IEnumerable<(string Id, MethodInfo Metodo)> Exemplos()
