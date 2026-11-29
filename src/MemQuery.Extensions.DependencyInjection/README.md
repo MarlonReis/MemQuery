@@ -47,7 +47,7 @@ Um serviço da folha recebe a fábrica pelo construtor:
 [//]: # (snippet: pkg-di-servico)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 
 public sealed class ConferenciaDaFolha(IQueryFactory consultas)
 {
@@ -65,15 +65,50 @@ public sealed class ConferenciaDaFolha(IQueryFactory consultas)
             .Select(g => new TotalDaRubrica(g.Key, g.Sum(i => i.VrRubr)))
             .ToList();
 }
+
+/// <summary>O total de uma rubrica no período.</summary>
+/// <param name="CodRubr">Código da rubrica (S-1010).</param>
+/// <param name="Total">Soma de <c>vrRubr</c>.</param>
+public sealed record TotalDaRubrica(string CodRubr, decimal Total);
 ```
 
-O registro e o uso, com os itens do S-1200 da competência 2026-10:
+O registro e o uso, com os itens do S-1200 da Ana na competência 2026-10:
 
 [//]: # (snippet: pkg-di-inicio)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using ESocial.S1200;
+using MemQuery.Xml;
 using Microsoft.Extensions.DependencyInjection;
+
+const string XML = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+      <evtRemun Id="ID1973164820000002026110109000000001">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideTrabalhador><cpfTrab>91234567016</cpfTrab></ideTrabalhador>
+        <dmDev>
+          <ideDmDev>FOL202610-1001</ideDmDev><codCateg>101</codCateg>
+          <infoPerApur>
+            <ideEstabLot>
+              <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>ADM</codLotacao>
+              <remunPerApur>
+                <matricula>1001</matricula>
+                <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>6500.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>HE50</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>10.00</qtdRubr><fatorRubr>50.00</fatorRubr><vrRubr>443.18</vrRubr></itensRemun>
+                <itensRemun><codRubr>DSR</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>88.64</vrRubr></itensRemun>
+                <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>828.39</vrRubr></itensRemun>
+                <itensRemun><codRubr>IRRF</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>27.50</fatorRubr><vrRubr>912.47</vrRubr></itensRemun>
+                <itensRemun><codRubr>PLSAU</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>310.00</vrRubr></itensRemun>
+              </remunPerApur>
+            </ideEstabLot>
+          </infoPerApur>
+        </dmDev>
+      </evtRemun>
+    </eSocial>
+    """;
+
+var itens = XmlQuery.FromXml(XML).As<EventoS1200>().FromItem().Itens().ToList();
 
 var servicos = new ServiceCollection()
     .AddMemQuery()                                    // IQueryFactory singleton com MemQueryOptions.Default
@@ -87,9 +122,9 @@ var maiores = provedor.GetRequiredService<ConferenciaDaFolha>().MaioresRubricas(
 
 | CodRubr | Total |
 | --- | --- |
-| SAL | 29050.00 |
-| FER | 13066.67 |
-| INSS | 2983.61 |
+| SAL | 6500.00 |
+| IRRF | 912.47 |
+| INSS | 828.39 |
 
 Numa aplicação ASP.NET Core ou num worker, o registro fica no `Program.cs`, sobre o `builder.Services`. O serviço
 pode ter qualquer tempo de vida, porque a fábrica é singleton:
@@ -97,17 +132,24 @@ pode ter qualquer tempo de vida, porque a fábrica é singleton:
 [//]: # (snippet: pkg-di-registro)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using Microsoft.Extensions.DependencyInjection;
 
-services.AddMemQuery();                       // no Program.cs: builder.Services.AddMemQuery();
+var services = new ServiceCollection();       // no Program.cs: builder.Services
+services.AddMemQuery();
 services.AddScoped<ConferenciaDaFolha>();
+
+var resultado = new
+{
+    Fabrica = services.Single(s => s.ServiceType == typeof(IQueryFactory)).Lifetime,
+    Servico = services.Single(s => s.ServiceType == typeof(ConferenciaDaFolha)).Lifetime,
+};
 ```
 
 [//]: # (result: pkg-di-registro)
 
-| Fabrica | Servico | CodRubr | Total |
-| --- | --- | --- | --- |
-| Singleton | Scoped | SAL | 29050.00 |
+| Fabrica | Servico |
+| --- | --- |
+| Singleton | Scoped |
 
 ## Como o pacote se encaixa
 
@@ -124,16 +166,11 @@ Os três eventos do eSocial usados nos exemplos e como eles se ligam:
 
 ### Os dados dos exemplos
 
-Os exemplos usam uma massa fictícia do eSocial, leiaute S-1.3, na competência 2026-10:
-
-- 15 eventos **S-1010** (tabela de rubricas do empregador);
-- 6 eventos **S-1200** (remuneração de 6 trabalhadores, um deles com férias e diferenças de período anterior);
-- 5 eventos **S-1210** (pagamentos; um trabalhador ficou sem pagamento de propósito).
-
-`Eventos.S1010()`, `Eventos.S1200()` e `Eventos.S1210()` leem os XML com o MemQuery.Xml, e `Rubricas()`, `Itens()`
-e `Pagamentos()` achatam os eventos nos records abaixo. Os modelos completos dos três eventos foram gerados dos XSDs
-oficiais. O código das visões está em
-[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/samples/MemQuery.Docs.Samples/ESocial/Visoes.cs).
+Os exemplos usam dados fictícios do eSocial, leiaute S-1.3, na competência 2026-10: a tabela de rubricas (S-1010),
+a remuneração de 6 trabalhadores (S-1200) e os pagamentos (S-1210). Cada exemplo começa com a entrada serializada
+(XML, JSON ou CSV) e a lê com o pacote do formato. `Rubricas()`, `Itens()` e `Pagamentos()` achatam os eventos nos
+records abaixo; os modelos completos dos três eventos foram gerados dos XSDs oficiais. O código das visões está em
+[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/tests/MemQuery.DocTests/ESocial/Visoes.cs).
 
 ### Opções da aplicação
 
@@ -151,15 +188,24 @@ Com `Collation = StringComparer.OrdinalIgnoreCase`, o mapa das rubricas do S-101
 [//]: # (snippet: from-fabrica)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 using Microsoft.Extensions.DependencyInjection;
+
+const string CSV = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    """;
 
 using var servicos = new ServiceCollection()
     .AddMemQuery(new MemQueryOptions { Collation = StringComparer.OrdinalIgnoreCase })
     .BuildServiceProvider();
 
 var fabrica = servicos.GetRequiredService<IQueryFactory>();          // singleton com as opções
-var porCodigo = fabrica.From(Eventos.S1010().Rubricas()).ToMap(r => r.CodRubr);
+var rubricas = CsvQuery.FromCsv(CSV, CsvOptions.PtBr).As<Rubrica>();
+var porCodigo = fabrica.From(rubricas).ToMap(r => r.CodRubr);
 
 var resultado = new[] { "sal", "Irrf", "PREMIO" }.Select(c => new { Busca = c, Achou = porCodigo.ContainsKey(c) });
 ```
@@ -180,7 +226,7 @@ primeira vez. O segundo `AddMemQuery` abaixo é ignorado, porque já existe um r
 [//]: # (snippet: pkg-di-fabrica-de-opcoes)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 using Microsoft.Extensions.DependencyInjection;
 
 var servicos = new ServiceCollection()
@@ -211,19 +257,40 @@ A fábrica é uma classe comum do núcleo. Num teste, ou numa aplicação sem in
 [//]: # (snippet: pkg-di-sem-conteiner)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+    """;
+
+var itens = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>().ToList();
 
 var fabrica = new QueryFactory(new MemQueryOptions { TimeProvider = new RelogioDaFolha() });   // relógio fixo
 var servico = new ConferenciaDaFolha(fabrica);
 
 var maior = servico.MaioresRubricas(itens, "2026-10", 1).Single();
+var hoje = fabrica.From(itens).Options.TimeProvider.GetUtcNow();
+
+var resultado = new { maior.CodRubr, maior.Total, Hoje = hoje.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) };
 ```
 
 [//]: # (result: pkg-di-sem-conteiner)
 
 | CodRubr | Total | Hoje |
 | --- | --- | --- |
-| SAL | 29050.00 | 2026-11-03 |
+| SAL | 10700.00 | 2026-11-03 |
 
 ## Desempenho, AOT e segurança
 
@@ -251,6 +318,6 @@ contêiner.
 - Documentação completa, com todos os recursos: [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
 - Mudanças de cada versão: [CHANGELOG](https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md).
 - Código e testes dos exemplos deste README:
-  [samples/MemQuery.Docs.Samples](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Docs.Samples).
+  [tests/MemQuery.DocTests](https://github.com/MarlonReis/MemQuery/tree/main/tests/MemQuery.DocTests).
 
 Dúvidas, erros e sugestões: [issues no GitHub](https://github.com/MarlonReis/MemQuery/issues). Licença [MIT](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE).

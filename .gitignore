@@ -44,7 +44,7 @@ legacy-original/
 Thumbs.db
 Desktop.ini
 
-# Python (scripts de samples/tools)
+# Python (scripts de tools/)
 __pycache__/
 *.pyc
 .venv/

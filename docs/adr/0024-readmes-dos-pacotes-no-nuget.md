@@ -1,6 +1,6 @@
 # ADR 0024: README próprio de cada pacote para o nuget.org
 
-- Status: aceito.
+- Status: aceito. A origem dos exemplos e os caminhos dos scripts foram revistos pelo [ADR 0025](0025-exemplos-no-proprio-readme.md).
 - Data: 2026-11-29
 
 ## Contexto

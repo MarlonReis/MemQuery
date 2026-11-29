@@ -40,12 +40,44 @@ Para ler XML, JSON ou CSV, instale também o pacote do formato (lista no fim des
 
 ## Início rápido
 
-As três rubricas de maior total na folha de outubro (S-1200), com a descrição da tabela de rubricas (S-1010):
+As três rubricas de maior total na folha de outubro (S-1200), com a descrição da tabela de rubricas (S-1010). As
+entradas são CSV, lidas com o MemQuery.Csv; o núcleo aceita qualquer `IEnumerable<T>`:
 
 [//]: # (snippet: pkg-inicio)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+    """;
+
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    HE50;TAB01;2026-01;Horas extras 50%;1003;1;11;11;11
+    DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    PLSAU;TAB01;2026-01;Plano de saúde;9219;2;00;67;00
+    ALIM;TAB01;2026-01;Desconto de alimentação;9220;2;00;9;00
+    """;
+
+var itens = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>();                       // S-1200 achatado (MemQuery.Csv)
+var rubricas = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>();       // S-1010
 
 var maiores = itens
     .Where(i => i.PerRef).EqualTo("2026-10")                          // WHERE perRef = '2026-10'
@@ -62,9 +94,9 @@ var maiores = itens
 
 | CodRubr | DscRubr | TpRubr | Total |
 | --- | --- | --- | --- |
-| SAL | Salário base | 1 | 29050.00 |
-| FER | Férias | 1 | 13066.67 |
-| INSS | INSS do empregado | 2 | 2983.61 |
+| SAL | Salário base | 1 | 10700.00 |
+| INSS | INSS do empregado | 2 | 1254.54 |
+| IRRF | IRRF mensal | 2 | 1125.13 |
 
 O SQL equivalente:
 
@@ -95,16 +127,11 @@ As classes principais do núcleo:
 
 ### Os dados dos exemplos
 
-Os exemplos usam uma massa fictícia do eSocial, leiaute S-1.3, na competência 2026-10:
-
-- 15 eventos **S-1010** (tabela de rubricas do empregador);
-- 6 eventos **S-1200** (remuneração de 6 trabalhadores, um deles com férias e diferenças de período anterior);
-- 5 eventos **S-1210** (pagamentos; um trabalhador ficou sem pagamento de propósito).
-
-`Eventos.S1010()`, `Eventos.S1200()` e `Eventos.S1210()` leem os XML com o MemQuery.Xml, e `Rubricas()`, `Itens()`
-e `Pagamentos()` achatam os eventos nos records abaixo. Os modelos completos dos três eventos foram gerados dos XSDs
-oficiais. O código das visões está em
-[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/samples/MemQuery.Docs.Samples/ESocial/Visoes.cs).
+Os exemplos usam dados fictícios do eSocial, leiaute S-1.3, na competência 2026-10: a tabela de rubricas (S-1010),
+a remuneração de 6 trabalhadores (S-1200) e os pagamentos (S-1210). Cada exemplo começa com a entrada serializada
+(XML, JSON ou CSV) e a lê com o pacote do formato. `Rubricas()`, `Itens()` e `Pagamentos()` achatam os eventos nos
+records abaixo; os modelos completos dos três eventos foram gerados dos XSDs oficiais. O código das visões está em
+[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/tests/MemQuery.DocTests/ESocial/Visoes.cs).
 
 [//]: # (snippet: visao-rubrica)
 
@@ -142,15 +169,25 @@ CREATE VIEW documentos AS SELECT * FROM s1200;
 [//]: # (snippet: conceito-adiado)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
+
+const string CSV = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+    """;
 
 var lidos = 0;
-var documentos = Massa.XmlS1200.AsQuery().Select(xml => { lidos++; return xml; });
+var itens = CsvQuery.FromCsv(CSV).As<ItemRemuneracao>().Select(i => { lidos++; return i; });
 
 var antes = lidos;                       // 0: montar a consulta não lê nada
-var dois = documentos.Take(2).ToList();  // enumera: lê só o necessário
+var dois = itens.Take(2).ToList();       // enumera: lê só o necessário
 var depois = lidos;                      // 2
-var deNovo = documentos.Count();         // cada enumeração lê de novo: +6
+var deNovo = itens.Count();              // cada enumeração lê o CSV de novo: +5
 
 var resultado = new { Antes = antes, DepoisDoTake = depois, DepoisDoCount = lidos };
 ```
@@ -159,7 +196,7 @@ var resultado = new { Antes = antes, DepoisDoTake = depois, DepoisDoCount = lido
 
 | Antes | DepoisDoTake | DepoisDoCount |
 | --- | --- | --- |
-| 0 | 2 | 8 |
+| 0 | 2 | 7 |
 
 ### Condition e a lógica de três valores
 
@@ -174,9 +211,37 @@ SELECT COUNT(*) FROM itens WHERE fatorRubr IS DISTINCT FROM 50;     -- NULL entr
 [//]: # (snippet: conceito-tres-valores)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using ESocial.S1200;
+using MemQuery.Xml;
 
-var itens = Eventos.S1200().Itens();
+const string XML = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+      <evtRemun Id="ID1973164820000002026110109000000001">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideTrabalhador><cpfTrab>91234567016</cpfTrab></ideTrabalhador>
+        <dmDev>
+          <ideDmDev>FOL202610-1001</ideDmDev><codCateg>101</codCateg>
+          <infoPerApur>
+            <ideEstabLot>
+              <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>ADM</codLotacao>
+              <remunPerApur>
+                <matricula>1001</matricula>
+                <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>6500.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>HE50</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>10.00</qtdRubr><fatorRubr>50.00</fatorRubr><vrRubr>443.18</vrRubr></itensRemun>
+                <itensRemun><codRubr>DSR</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>88.64</vrRubr></itensRemun>
+                <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>828.39</vrRubr></itensRemun>
+                <itensRemun><codRubr>IRRF</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>27.50</fatorRubr><vrRubr>912.47</vrRubr></itensRemun>
+                <itensRemun><codRubr>PLSAU</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>310.00</vrRubr></itensRemun>
+              </remunPerApur>
+            </ideEstabLot>
+          </infoPerApur>
+        </dmDev>
+      </evtRemun>
+    </eSocial>
+    """;
+
+var itens = XmlQuery.FromXml(XML).As<EventoS1200>().FromItem().Itens();
 
 var diferente = itens.Where(i => i.FatorRubr).NotEqualTo(50m).Count();     // fatorRubr <> 50: NULL fica de fora
 var distinto = itens.Where(i => i.FatorRubr).IsDistinctFrom(50m).Count();  // IS DISTINCT FROM 50: NULL entra
@@ -189,7 +254,7 @@ var resultado = new { Total = itens.Count(), Diferente = diferente, Distinto = d
 
 | Total | Diferente | Distinto | Nulos |
 | --- | --- | --- | --- |
-| 33 | 18 | 32 | 14 |
+| 6 | 2 | 5 | 3 |
 
 ### WHERE
 
@@ -204,9 +269,40 @@ WHERE vrRubr BETWEEN 1000 AND 5000 AND codLotacao <> 'DIR' AND perRef >= '2026-1
 [//]: # (snippet: where-comparacoes)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var itens = Eventos.S1200().Itens()
+const string CSV = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,SAL,TAB01,220.00,,3100.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,ADNOT,TAB01,40.00,20.00,112.73
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,DSR,TAB01,,,22.55
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSAL,TAB01,,20.00,303.60
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSS,TAB01,,12.00,306.89
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,VT,TAB01,,6.00,186.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,SAL,TAB01,220.00,,9800.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,FER,TAB01,30.00,,13066.67
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,INSS,TAB01,,14.00,951.63
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRF,TAB01,,27.50,1589.80
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRFFER,TAB01,,27.50,2618.22
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PLSAU,TAB01,,,480.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PENS,TAB01,,15.00,1470.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,SAL,TAB01,,,392.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,INSS,TAB01,,14.00,54.88
+    """;
+
+var itens = CsvQuery.FromCsv(CSV).As<ItemRemuneracao>()
     .Where(i => i.VrRubr).Between(1000m, 5000m)          // vrRubr BETWEEN 1000 AND 5000
     .And(i => i.CodLotacao).NotEqualTo("DIR")            // AND codLotacao <> 'DIR'
     .And(i => i.PerRef).GreaterThanOrEqualTo("2026-10")  // AND perRef >= '2026-10'
@@ -219,8 +315,6 @@ var itens = Eventos.S1200().Itens()
 | --- | --- | --- |
 | 1002 | SAL | 4200.00 |
 | 2001 | SAL | 3100.00 |
-| 2002 | SAL | 2800.00 |
-| 2003 | SAL | 2650.00 |
 
 Com `IN` e `NOT IN`, um `NULL` na coluna nunca é contado como fora da lista:
 
@@ -231,9 +325,35 @@ SELECT COUNT(*) FROM itens WHERE fatorRubr NOT IN (14, 27.5);   -- linhas com fa
 [//]: # (snippet: where-in)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var itens = Eventos.S1200().Itens();
+const string CSV = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,SAL,TAB01,220.00,,3100.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,ADNOT,TAB01,40.00,20.00,112.73
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,DSR,TAB01,,,22.55
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSAL,TAB01,,20.00,303.60
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSS,TAB01,,12.00,306.89
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,VT,TAB01,,6.00,186.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,SAL,TAB01,220.00,,9800.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,FER,TAB01,30.00,,13066.67
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,INSS,TAB01,,14.00,951.63
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRF,TAB01,,27.50,1589.80
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRFFER,TAB01,,27.50,2618.22
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PLSAU,TAB01,,,480.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PENS,TAB01,,15.00,1470.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,SAL,TAB01,,,392.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,INSS,TAB01,,14.00,54.88
+    """;
+
+var itens = CsvQuery.FromCsv(CSV).As<ItemRemuneracao>();
 
 var tributos = itens.Where(i => i.CodRubr).In("INSS", "IRRF", "IRRFFER").Count();         // IN (...)
 var foraDaLoja = itens.Where(i => i.CodLotacao).Not().In("LOJA").Count();                 // NOT IN ('LOJA')
@@ -246,7 +366,7 @@ var resultado = new { Tributos = tributos, ForaDaLoja = foraDaLoja, FatorForaDe1
 
 | Tributos | ForaDaLoja | FatorForaDe14e27 |
 | --- | --- | --- |
-| 11 | 20 | 13 |
+| 7 | 15 | 6 |
 
 ### ORDER BY com NULLS FIRST/LAST
 
@@ -261,10 +381,37 @@ ORDER BY qtdRubr DESC NULLS LAST, codRubr;
 [//]: # (snippet: order-nulls)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using ESocial.S1200;
+using MemQuery.Xml;
 
-var itensDaAna = Eventos.S1200().Itens()
-    .Where(i => i.Matricula).EqualTo("1001")
+const string XML = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+      <evtRemun Id="ID1973164820000002026110109000000001">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideTrabalhador><cpfTrab>91234567016</cpfTrab></ideTrabalhador>
+        <dmDev>
+          <ideDmDev>FOL202610-1001</ideDmDev><codCateg>101</codCateg>
+          <infoPerApur>
+            <ideEstabLot>
+              <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>ADM</codLotacao>
+              <remunPerApur>
+                <matricula>1001</matricula>
+                <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>6500.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>HE50</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>10.00</qtdRubr><fatorRubr>50.00</fatorRubr><vrRubr>443.18</vrRubr></itensRemun>
+                <itensRemun><codRubr>DSR</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>88.64</vrRubr></itensRemun>
+                <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>828.39</vrRubr></itensRemun>
+                <itensRemun><codRubr>IRRF</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>27.50</fatorRubr><vrRubr>912.47</vrRubr></itensRemun>
+                <itensRemun><codRubr>PLSAU</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>310.00</vrRubr></itensRemun>
+              </remunPerApur>
+            </ideEstabLot>
+          </infoPerApur>
+        </dmDev>
+      </evtRemun>
+    </eSocial>
+    """;
+
+var itensDaAna = XmlQuery.FromXml(XML).As<EventoS1200>().FromItem().Itens()
     .OrderByDescending(i => i.QtdRubr, NullOrdering.Last)   // ORDER BY qtdRubr DESC NULLS LAST
     .ThenBy(i => i.CodRubr)                                 //        , codRubr
     .Select(i => new { i.CodRubr, i.QtdRubr });
@@ -294,10 +441,40 @@ SELECT * FROM itens WHERE codRubr = 'INSS' ORDER BY fatorRubr DESC FETCH FIRST 2
 [//]: # (snippet: paginacao)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var porCodigo = Eventos.S1010().Rubricas().OrderBy(r => r.CodRubr).Select(r => r.CodRubr);
-var inss = Eventos.S1200().Itens().Where(i => i.CodRubr).EqualTo("INSS").OrderByDescending(i => i.FatorRubr);
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    HE50;TAB01;2026-01;Horas extras 50%;1003;1;11;11;11
+    DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+    ADNOT;TAB01;2026-01;Adicional noturno;1205;1;11;11;11
+    INSAL;TAB01;2026-01;Adicional de insalubridade;1202;1;11;11;11
+    FER;TAB01;2026-01;Férias;1016;1;11;13;11
+    D13;TAB01;2026-01;13º salário;5001;1;12;12;12
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    IRRFFER;TAB01;2026-01;IRRF sobre férias;9203;2;00;9;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    PLSAU;TAB01;2026-01;Plano de saúde;9219;2;00;67;00
+    PENS;TAB01;2026-01;Pensão alimentícia;9213;2;00;51;00
+    ALIM;TAB01;2026-01;Desconto de alimentação;9220;2;00;9;00
+    """;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSS,TAB01,,12.00,306.89
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,INSS,TAB01,,9.00,244.52
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,INSS,TAB01,,14.00,951.63
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,INSS,TAB01,,14.00,54.88
+    96789012508,2026-10,FOL202610-2003,2026-10,97316482000206,LOJA,2003,INSS,TAB01,,9.00,226.03
+    """;
+
+var porCodigo = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>().OrderBy(r => r.CodRubr).Select(r => r.CodRubr);
+var inss = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>().OrderByDescending(i => i.FatorRubr);
 
 var resultado = new[]
 {
@@ -335,10 +512,59 @@ GROUP BY codLotacao HAVING SUM(vrRubr) > 10000 ORDER BY SUM(vrRubr) DESC;
 [//]: # (snippet: group-having)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var vencimentos = Eventos.S1200().Itens()
-    .InnerJoin(Eventos.S1010().Rubricas(), i => i.CodRubr, r => r.CodRubr, (i, r) => new { i.CodLotacao, i.CpfTrab, r.TpRubr, i.VrRubr })
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,SAL,TAB01,220.00,,3100.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,ADNOT,TAB01,40.00,20.00,112.73
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,DSR,TAB01,,,22.55
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSAL,TAB01,,20.00,303.60
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSS,TAB01,,12.00,306.89
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,VT,TAB01,,6.00,186.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,SAL,TAB01,220.00,,9800.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,FER,TAB01,30.00,,13066.67
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,INSS,TAB01,,14.00,951.63
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRF,TAB01,,27.50,1589.80
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRFFER,TAB01,,27.50,2618.22
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PLSAU,TAB01,,,480.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PENS,TAB01,,15.00,1470.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,SAL,TAB01,,,392.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,INSS,TAB01,,14.00,54.88
+    """;
+
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    HE50;TAB01;2026-01;Horas extras 50%;1003;1;11;11;11
+    DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+    ADNOT;TAB01;2026-01;Adicional noturno;1205;1;11;11;11
+    INSAL;TAB01;2026-01;Adicional de insalubridade;1202;1;11;11;11
+    FER;TAB01;2026-01;Férias;1016;1;11;13;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    IRRFFER;TAB01;2026-01;IRRF sobre férias;9203;2;00;9;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    PLSAU;TAB01;2026-01;Plano de saúde;9219;2;00;67;00
+    PENS;TAB01;2026-01;Pensão alimentícia;9213;2;00;51;00
+    ALIM;TAB01;2026-01;Desconto de alimentação;9220;2;00;9;00
+    """;
+
+var vencimentos = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>()
+    .InnerJoin(CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>(), i => i.CodRubr, r => r.CodRubr,
+        (i, r) => new { i.CodLotacao, i.CpfTrab, r.TpRubr, i.VrRubr })
     .Where(x => x.TpRubr).EqualTo(1);
 
 var porLotacao = vencimentos
@@ -368,9 +594,35 @@ FROM itens GROUP BY codLotacao;
 [//]: # (snippet: agregacoes-grupo)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var porLotacao = Eventos.S1200().Itens()
+const string CSV = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,SAL,TAB01,220.00,,3100.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,ADNOT,TAB01,40.00,20.00,112.73
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,DSR,TAB01,,,22.55
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSAL,TAB01,,20.00,303.60
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSS,TAB01,,12.00,306.89
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,VT,TAB01,,6.00,186.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,SAL,TAB01,220.00,,9800.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,FER,TAB01,30.00,,13066.67
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,INSS,TAB01,,14.00,951.63
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRF,TAB01,,27.50,1589.80
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRFFER,TAB01,,27.50,2618.22
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PLSAU,TAB01,,,480.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PENS,TAB01,,15.00,1470.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,SAL,TAB01,,,392.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,INSS,TAB01,,14.00,54.88
+    """;
+
+var porLotacao = CsvQuery.FromCsv(CSV).As<ItemRemuneracao>()
     .GroupBy(i => i.CodLotacao)
     .OrderBy(g => g.Key)
     .Select(g => new
@@ -385,9 +637,9 @@ var porLotacao = Eventos.S1200().Itens()
 
 | Lotacao | Rubricas | Mediana |
 | --- | --- | --- |
-| ADM | ALIM,DSR,HE50,INSS,IRRF,PLSAU,SAL,VT | 426.15 |
+| ADM | DSR,HE50,INSS,IRRF,PLSAU,SAL | 635.785 |
 | DIR | FER,INSS,IRRF,IRRFFER,PENS,PLSAU,SAL | 1470 |
-| LOJA | ADNOT,DSR,INSAL,INSS,PREMIO,SAL,VT | 244.52 |
+| LOJA | ADNOT,DSR,INSAL,INSS,SAL,VT | 244.8 |
 
 ### JOINs e Maybe&lt;T&gt;
 
@@ -403,11 +655,31 @@ FROM itens i JOIN rubricas r ON i.codRubr = r.codRubr WHERE i.matricula = '2001'
 [//]: # (snippet: join-inner)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var itensDaCarla = Eventos.S1200().Itens()
-    .Where(i => i.Matricula).EqualTo("2001")
-    .InnerJoin(Eventos.S1010().Rubricas(),
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,SAL,TAB01,220.00,,3100.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,ADNOT,TAB01,40.00,20.00,112.73
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,DSR,TAB01,,,22.55
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSAL,TAB01,,20.00,303.60
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSS,TAB01,,12.00,306.89
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,VT,TAB01,,6.00,186.00
+    """;
+
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+    ADNOT;TAB01;2026-01;Adicional noturno;1205;1;11;11;11
+    INSAL;TAB01;2026-01;Adicional de insalubridade;1202;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    """;
+
+var itensDaCarla = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>()
+    .InnerJoin(CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>(),
         i => i.CodRubr,                                  // ON i.codRubr = r.codRubr
         r => r.CodRubr,
         (i, r) => new { i.CodRubr, r.DscRubr, r.NatRubr, r.TpRubr, i.VrRubr });
@@ -432,11 +704,45 @@ FROM itens i LEFT JOIN rubricas r ON i.codRubr = r.codRubr WHERE i.matricula = '
 [//]: # (snippet: join-left)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using ESocial.S1200;
+using MemQuery.Csv;
+using MemQuery.Xml;
 
-var itensDoDiego = Eventos.S1200().Itens()
-    .Where(i => i.Matricula).EqualTo("2002")
-    .LeftJoin(Eventos.S1010().Rubricas(), i => i.CodRubr, r => r.CodRubr,
+const string XML = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+      <evtRemun Id="ID1973164820000002026110109000000004">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideTrabalhador><cpfTrab>94567890396</cpfTrab></ideTrabalhador>
+        <dmDev>
+          <ideDmDev>FOL202610-2002</ideDmDev><codCateg>101</codCateg>
+          <infoPerApur>
+            <ideEstabLot>
+              <tpInsc>1</tpInsc><nrInsc>97316482000206</nrInsc><codLotacao>LOJA</codLotacao>
+              <remunPerApur>
+                <matricula>2002</matricula>
+                <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>2800.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>PREMIO</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>350.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>9.00</fatorRubr><vrRubr>244.52</vrRubr></itensRemun>
+                <itensRemun><codRubr>VT</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>6.00</fatorRubr><vrRubr>168.00</vrRubr></itensRemun>
+              </remunPerApur>
+            </ideEstabLot>
+          </infoPerApur>
+        </dmDev>
+      </evtRemun>
+    </eSocial>
+    """;
+
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    """;
+
+var itensDoDiego = XmlQuery.FromXml(XML).As<EventoS1200>().FromItem().Itens()
+    .LeftJoin(CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>(), i => i.CodRubr, r => r.CodRubr,
         (i, r) => new { i.CodRubr, i.VrRubr, Cadastrada = r.HasValue, Natureza = r.Select(x => (int?)x.NatRubr).GetValueOrDefault() });
 ```
 
@@ -460,12 +766,50 @@ SELECT cpfTrab FROM s1200 EXCEPT SELECT cpfBenef FROM s1210;   -- remunerados se
 [//]: # (snippet: conjuntos)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var remunerados = Eventos.S1200().Select(e => e.EvtRemun.IdeTrabalhador.CpfTrab);
-var pagos = Eventos.S1210().Select(e => e.EvtPgtos.IdeBenef.CpfBenef);
-var codigosUsados = Eventos.S1200().Itens().Select(i => i.CodRubr);           // com repetição
-var codigosCadastrados = Eventos.S1010().Rubricas().Select(r => r.CodRubr);
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+    96789012508,2026-10,FOL202610-2003,2026-10,97316482000206,LOJA,2003,SAL,TAB01,220.00,,2650.00
+    96789012508,2026-10,FOL202610-2003,2026-10,97316482000206,LOJA,2003,INSS,TAB01,,9.00,226.03
+    96789012508,2026-10,FOL202610-2003,2026-10,97316482000206,LOJA,2003,VT,TAB01,,6.00,159.00
+    """;
+
+const string PAGAMENTOS = """
+    cpfBenef;perApur;dtPgto;tpPgto;perRef;ideDmDev;vrLiq
+    91234567016;2026-10;2026-11-05;1;2026-10;FOL202610-1001;4980,96
+    92345678119;2026-10;2026-11-05;1;2026-10;FOL202610-1002;3225,19
+    93456789211;2026-10;2026-11-05;1;2026-10;FOL202610-2001;2945,99
+    """;
+
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    HE50;TAB01;2026-01;Horas extras 50%;1003;1;11;11;11
+    DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    PLSAU;TAB01;2026-01;Plano de saúde;9219;2;00;67;00
+    """;
+
+var itens = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>();
+var remunerados = itens.Select(i => i.CpfTrab).Distinct();
+var pagos = CsvQuery.FromCsv(PAGAMENTOS, CsvOptions.PtBr).As<Pagamento>().Select(p => p.CpfBenef);
+var codigosUsados = itens.Select(i => i.CodRubr);           // com repetição
+var codigosCadastrados = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>().Select(r => r.CodRubr);
 
 var resultado = new[]
 {
@@ -484,14 +828,14 @@ var resultado = new[]
 
 | Operacao | Linhas |
 | --- | --- |
-| UNION | 6 |
-| UNION ALL | 11 |
-| INTERSECT | 5 |
+| UNION | 4 |
+| UNION ALL | 6 |
+| INTERSECT | 2 |
 | EXCEPT (sem S-1210) | 1 |
-| INTERSECT ALL (códigos) | 13 |
-| EXCEPT ALL (códigos) | 20 |
+| INTERSECT ALL (códigos) | 7 |
+| EXCEPT ALL (códigos) | 7 |
 | EXCEPT (códigos sem cadastro) | 1 |
-| Append + Prepend | 7 |
+| Append + Prepend | 5 |
 
 ### Subconsultas
 
@@ -506,10 +850,39 @@ SELECT * FROM rubricas r WHERE NOT EXISTS (SELECT 1 FROM itens i WHERE i.codRubr
 [//]: # (snippet: subconsulta-exists)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var itens = Eventos.S1200().Itens().ToList();
-var rubricas = Eventos.S1010().Rubricas();
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+    """;
+
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    HE50;TAB01;2026-01;Horas extras 50%;1003;1;11;11;11
+    DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+    FER;TAB01;2026-01;Férias;1016;1;11;13;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    PLSAU;TAB01;2026-01;Plano de saúde;9219;2;00;67;00
+    PENS;TAB01;2026-01;Pensão alimentícia;9213;2;00;51;00
+    """;
+
+var itens = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>().ToList();
+var rubricas = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>();
 
 var usadas = rubricas.WhereExists(r => itens.Where(i => i.CodRubr == r.CodRubr));          // WHERE EXISTS (SELECT ...)
 var semUso = rubricas.WhereNotExists(r => itens.Where(i => i.CodRubr == r.CodRubr));       // WHERE NOT EXISTS (...)
@@ -531,7 +904,7 @@ var resultado = new
 
 | Usadas | SemUso | DescontoOuSemUso | VencimentoOuUsada |
 | --- | --- | --- | --- |
-| 13 | D13 | 8 | 14 |
+| 7 | FER, PENS | 6 | 8 |
 
 ### CASE
 
@@ -549,7 +922,17 @@ FROM rubricas WHERE codRubr IN ('SAL', 'INSS', 'IRRF', 'IRRFFER', 'VT');
 [//]: # (snippet: case)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
+
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    IRRFFER;TAB01;2026-01;IRRF sobre férias;9203;2;00;9;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    """;
 
 Func<Rubrica, string> tipo = Case.Of<Rubrica, string>()
     .When(r => r.TpRubr == 1, "Vencimento")
@@ -561,8 +944,7 @@ Func<Rubrica, Maybe<string>> retencao = Case.Of<Rubrica, string>()
     .WhenQuery(w => w.Where(r => r.NatRubr).EqualTo(9203), "IRRF sem incidência de retenção")
     .End();                                                                         // sem ELSE: NULL
 
-var resultado = Eventos.S1010().Rubricas()
-    .Where(r => r.CodRubr).In("SAL", "INSS", "IRRF", "IRRFFER", "VT")
+var resultado = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>()
     .Select(r => new { r.CodRubr, Tipo = tipo(r), Retencao = retencao(r) });
 ```
 
@@ -570,10 +952,10 @@ var resultado = Eventos.S1010().Rubricas()
 
 | CodRubr | Tipo | Retencao |
 | --- | --- | --- |
+| SAL | Vencimento | NULL |
 | INSS | Desconto | NULL |
 | IRRF | Desconto | Retenção de IRRF |
 | IRRFFER | Desconto | IRRF sem incidência de retenção |
-| SAL | Vencimento | NULL |
 | VT | Desconto | NULL |
 
 ### Funções de janela
@@ -592,9 +974,24 @@ FROM itens WHERE codRubr IN ('INSS', 'IRRF') AND perRef = '2026-10';
 [//]: # (snippet: janela-ranking)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var tributos = Eventos.S1200().Itens()
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSS,TAB01,,12.00,306.89
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,INSS,TAB01,,9.00,244.52
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,INSS,TAB01,,14.00,951.63
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRF,TAB01,,27.50,1589.80
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,INSS,TAB01,,14.00,54.88
+    96789012508,2026-10,FOL202610-2003,2026-10,97316482000206,LOJA,2003,INSS,TAB01,,9.00,226.03
+    """;
+
+var tributos = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>()
     .Where(i => i.CodRubr).In("INSS", "IRRF")
     .And(i => i.PerRef).EqualTo("2026-10");
 
@@ -645,10 +1042,38 @@ using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var rubricas = Eventos.S1010().Rubricas();
-var itens = Eventos.S1200().Itens();
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    HE50;TAB01;2026-01;Horas extras 50%;1003;1;11;11;11
+    DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+    ADNOT;TAB01;2026-01;Adicional noturno;1205;1;11;11;11
+    INSAL;TAB01;2026-01;Adicional de insalubridade;1202;1;11;11;11
+    FER;TAB01;2026-01;Férias;1016;1;11;13;11
+    D13;TAB01;2026-01;13º salário;5001;1;12;12;12
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    IRRFFER;TAB01;2026-01;IRRF sobre férias;9203;2;00;9;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    PLSAU;TAB01;2026-01;Plano de saúde;9219;2;00;67;00
+    PENS;TAB01;2026-01;Pensão alimentícia;9213;2;00;51;00
+    ALIM;TAB01;2026-01;Desconto de alimentação;9220;2;00;9;00
+    """;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,SAL,TAB01,220.00,,3100.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,SAL,TAB01,220.00,,9800.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,SAL,TAB01,,,392.00
+    """;
+
+var rubricas = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>();
+var itens = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>();
 
 Dictionary<string, Rubrica> porCodigo = rubricas.ToMap(r => r.CodRubr);                   // chave repetida: DuplicateKeyException
 FrozenDictionary<string, string> descricao = rubricas.ToFrozenMap(r => r.CodRubr, r => r.DscRubr);
@@ -684,18 +1109,123 @@ Como os três eventos se relacionam:
 
 ![Relação entre S-1010, S-1200 e S-1210](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/esocial-er.svg)
 
+As receitas usam a competência inteira, já achatada nas visões e serializada em CSV (lida com o MemQuery.Csv). A
+massa tem problemas plantados: uma diferença de R$ 100,00 no líquido da Carla, a rubrica `PREMIO` sem S-1010, um
+trabalhador sem S-1210 e duas incidências de IRRF erradas.
+
+[//]: # (snippet: tipo-competencia)
+
+```csharp
+public static class Competencia
+{
+    /// <summary>S-1010: 14 rubricas da tabela TAB01, já com a alteração da HE50 (pt-BR: ';' e vírgula decimal).</summary>
+    public const string CsvRubricas = """
+        codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+        SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+        HE50;TAB01;2026-01;Horas extras 50% (acordo 2026);1003;1;11;11;11
+        DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+        ADNOT;TAB01;2026-01;Adicional noturno;1205;1;11;11;11
+        INSAL;TAB01;2026-01;Adicional de insalubridade;1202;1;11;11;11
+        FER;TAB01;2026-01;Férias;1016;1;11;13;11
+        D13;TAB01;2026-01;13º salário;5001;1;12;12;12
+        INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+        IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+        IRRFFER;TAB01;2026-01;IRRF sobre férias;9203;2;00;9;00
+        VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+        PLSAU;TAB01;2026-01;Plano de saúde;9219;2;00;67;00
+        PENS;TAB01;2026-01;Pensão alimentícia;9213;2;00;51;00
+        ALIM;TAB01;2026-01;Desconto de alimentação;9220;2;00;9;00
+        """;
+
+    /// <summary>S-1200: os itens de remuneração dos 6 trabalhadores, do período e de períodos anteriores (RFC 4180).</summary>
+    public const string CsvRemuneracao = """
+        cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+        91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+        91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+        91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+        91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+        91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+        91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+        92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+        92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+        92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+        92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+        92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+        93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,SAL,TAB01,220.00,,3100.00
+        93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,ADNOT,TAB01,40.00,20.00,112.73
+        93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,DSR,TAB01,,,22.55
+        93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSAL,TAB01,,20.00,303.60
+        93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,INSS,TAB01,,12.00,306.89
+        93456789211,2026-10,FOL202610-2001,2026-10,97316482000206,LOJA,2001,VT,TAB01,,6.00,186.00
+        94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,SAL,TAB01,220.00,,2800.00
+        94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,PREMIO,TAB01,,,350.00
+        94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,INSS,TAB01,,9.00,244.52
+        94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,VT,TAB01,,6.00,168.00
+        95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,SAL,TAB01,220.00,,9800.00
+        95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,FER,TAB01,30.00,,13066.67
+        95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,INSS,TAB01,,14.00,951.63
+        95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRF,TAB01,,27.50,1589.80
+        95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRFFER,TAB01,,27.50,2618.22
+        95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PLSAU,TAB01,,,480.00
+        95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PENS,TAB01,,15.00,1470.00
+        95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,SAL,TAB01,,,392.00
+        95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,INSS,TAB01,,14.00,54.88
+        96789012508,2026-10,FOL202610-2003,2026-10,97316482000206,LOJA,2003,SAL,TAB01,220.00,,2650.00
+        96789012508,2026-10,FOL202610-2003,2026-10,97316482000206,LOJA,2003,INSS,TAB01,,9.00,226.03
+        96789012508,2026-10,FOL202610-2003,2026-10,97316482000206,LOJA,2003,VT,TAB01,,6.00,159.00
+        """;
+
+    /// <summary>S-1210: os 5 pagamentos da competência (pt-BR).</summary>
+    public const string CsvPagamentos = """
+        cpfBenef;perApur;dtPgto;tpPgto;perRef;ideDmDev;vrLiq
+        91234567016;2026-10;2026-11-05;1;2026-10;FOL202610-1001;4980,96
+        92345678119;2026-10;2026-11-05;1;2026-10;FOL202610-1002;3225,19
+        93456789211;2026-10;2026-11-05;1;2026-10;FOL202610-2001;2945,99
+        94567890396;2026-10;2026-11-05;1;2026-10;FOL202610-2002;2737,48
+        95678901451;2026-10;2026-11-05;1;2026-10;FOL202610-1003;16094,14
+        """;
+
+    /// <summary>Cadastro dos trabalhadores, que não vem do eSocial (RFC 4180).</summary>
+    public const string CsvTrabalhadores = """
+        cpf,nome,dtNascto,matricula,nrInscEstab,codLotacao
+        91234567016,Ana Souza,1988-03-14,1001,97316482000125,ADM
+        92345678119,Bruno Lima,1992-07-02,1002,97316482000125,ADM
+        93456789211,Carla Mendes,1995-11-23,2001,97316482000206,LOJA
+        94567890396,Diego Rocha,1999-01-30,2002,97316482000206,LOJA
+        95678901451,Elisa Prado,1981-05-09,1003,97316482000125,DIR
+        96789012508,Fábio Nunes,1990-09-17,2003,97316482000206,LOJA
+        """;
+
+    /// <summary>As rubricas do S-1010.</summary>
+    /// <returns>Uma linha por rubrica.</returns>
+    public static Query<Rubrica> Rubricas() => CsvQuery.FromCsv(CsvRubricas, CsvOptions.PtBr).As<Rubrica>();
+
+    /// <summary>Os itens de remuneração do S-1200.</summary>
+    /// <returns>Uma linha por <c>itensRemun</c>.</returns>
+    public static Query<ItemRemuneracao> Itens() => CsvQuery.FromCsv(CsvRemuneracao).As<ItemRemuneracao>();
+
+    /// <summary>Os pagamentos do S-1210.</summary>
+    /// <returns>Uma linha por <c>infoPgto</c>.</returns>
+    public static Query<Pagamento> Pagamentos() => CsvQuery.FromCsv(CsvPagamentos, CsvOptions.PtBr).As<Pagamento>();
+
+    /// <summary>O cadastro dos trabalhadores.</summary>
+    /// <returns>Uma linha por trabalhador.</returns>
+    public static Query<Trabalhador> Trabalhadores() => CsvQuery.FromCsv(CsvTrabalhadores).As<Trabalhador>();
+}
+```
+
 ### Totais por rubrica (S-1010 × S-1200)
 
 [//]: # (snippet: receita-totais-rubrica)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 
 Func<Rubrica, string> tipo = Case.Of<Rubrica, string>()
     .When(r => r.TpRubr == 1, "Vencimento").When(r => r.TpRubr == 2, "Desconto").Else("Informativa");
 
-var totais = Eventos.S1200().Itens()
-    .LeftJoin(Eventos.S1010().Rubricas(), i => i.CodRubr, r => r.CodRubr, (i, r) => new { Item = i, Rubrica = r })
+var totais = Competencia.Itens()
+    .LeftJoin(Competencia.Rubricas(), i => i.CodRubr, r => r.CodRubr, (i, r) => new { Item = i, Rubrica = r })
     .GroupBy(x => x.Item.CodRubr)
     .Select(g => new
     {
@@ -735,12 +1265,12 @@ O líquido de cada demonstrativo (vencimentos menos descontos) contra o valor pa
 [//]: # (snippet: receita-conferencia)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 
-var tipos = Eventos.S1010().Rubricas().ToMap(r => r.CodRubr, r => r.TpRubr);
+var tipos = Competencia.Rubricas().ToMap(r => r.CodRubr, r => r.TpRubr);
 
 // líquido apurado no S-1200: vencimentos (tpRubr 1) menos descontos (tpRubr 2); rubrica sem cadastro não entra
-var apurado = Eventos.S1200().Itens()
+var apurado = Competencia.Itens()
     .GroupBy(i => i.IdeDmDev)
     .Select(g => new
     {
@@ -751,7 +1281,7 @@ var apurado = Eventos.S1200().Itens()
     });
 
 var conferencia = apurado
-    .FullJoin(Eventos.S1210().Pagamentos(), a => a.IdeDmDev, p => p.IdeDmDev, (a, p) => new
+    .FullJoin(Competencia.Pagamentos(), a => a.IdeDmDev, p => p.IdeDmDev, (a, p) => new
     {
         IdeDmDev = a.Select(x => x.IdeDmDev).Or(p.Select(x => x.IdeDmDev)).Value,
         Apurado = a.Select(x => (decimal?)x.Liquido).GetValueOrDefault(),
@@ -792,10 +1322,10 @@ IRRF descontado com incidência que não é de retenção, e férias tributávei
 [//]: # (snippet: receita-irrf)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 
-var rubricas = Eventos.S1010().Rubricas();
-var itens = Eventos.S1200().Itens()
+var rubricas = Competencia.Rubricas();
+var itens = Competencia.Itens()
     .InnerJoin(rubricas, i => i.CodRubr, r => r.CodRubr, (i, r) => new { i.IdeDmDev, i.Matricula, i.CodRubr, r.NatRubr, r.CodIncIRRF, i.VrRubr });
 
 // 1. desconto de IRRF (natRubr 9203) cuja incidência não é de retenção (Tabela 21: 31, 32 ou 33)
@@ -825,24 +1355,28 @@ var divergencias = irrfSemRetencao.UnionAll(feriasSemRetencao);
 [//]: # (snippet: receita-sem-pagamento)
 
 ```csharp
-using MemQuery.Docs.Samples;
-using MemQuery.Csv;
+using ESocial;
 
-var pagamentos = Eventos.S1210().Pagamentos().ToList();
-var cadastro = CsvQuery.FromCsv(Massa.CsvTrabalhadores).As<Trabalhador>();
-var tipos = Eventos.S1010().Rubricas().ToMap(r => r.CodRubr, r => r.TpRubr);
+var pagamentos = Competencia.Pagamentos().ToList();
+var tipos = Competencia.Rubricas().ToMap(r => r.CodRubr, r => r.TpRubr);
 
-var semPagamento = Eventos.S1200().Select(e => e.EvtRemun)
-    .WhereNotExists(e => pagamentos.Where(p => p.CpfBenef == e.IdeTrabalhador.CpfTrab))      // NOT EXISTS no S-1210
-    .Select(e => new { e.IdeTrabalhador.CpfTrab, Competencia = e.IdeEvento.PerApur, Demonstrativos = e.DmDev.Count })
-    .LeftJoin(cadastro, s => s.CpfTrab, t => t.Cpf, (s, t) => new
+var semPagamento = Competencia.Itens()
+    .WhereNotExists(i => pagamentos.Where(p => p.CpfBenef == i.CpfTrab))                    // NOT EXISTS no S-1210
+    .GroupBy(i => i.CpfTrab)
+    .Select(g => new
+    {
+        CpfTrab = g.Key,
+        Periodo = g.First().PerApur,
+        Demonstrativos = g.Select(i => i.IdeDmDev).Distinct().Count(),
+        Liquido = g.Sum(i => tipos[i.CodRubr] == 2 ? -i.VrRubr : i.VrRubr),
+    })
+    .LeftJoin(Competencia.Trabalhadores(), s => s.CpfTrab, t => t.Cpf, (s, t) => new
     {
         Nome = t.Select(x => x.Nome).GetValueOrDefault(),
         s.CpfTrab,
-        s.Competencia,
+        Competencia = s.Periodo,
         s.Demonstrativos,
-        Liquido = Eventos.S1200().Itens().Where(i => i.CpfTrab).EqualTo(s.CpfTrab)
-            .Sum(i => tipos[i.CodRubr] == 2 ? -i.VrRubr : i.VrRubr),
+        s.Liquido,
     });
 ```
 
@@ -859,10 +1393,10 @@ Itens do S-1200 cuja rubrica (código e tabela) não existe no S-1010:
 [//]: # (snippet: receita-nao-cadastradas)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 
-var naoCadastradas = Eventos.S1200().Itens()
-    .LeftJoin(Eventos.S1010().Rubricas(),
+var naoCadastradas = Competencia.Itens()
+    .LeftJoin(Competencia.Rubricas(),
         i => (i.CodRubr, i.IdeTabRubr),                      // chave composta: código e tabela
         r => (r.CodRubr, r.IdeTabRubr),
         (i, r) => new { Item = i, Cadastrada = r.HasValue })
@@ -918,12 +1452,28 @@ As exceções têm a propriedade `SqlState` com o código SQLSTATE equivalente. 
 [//]: # (snippet: erro-chave-duplicada)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+    """;
 
 object resultado;
 try
 {
-    var porRubrica = Eventos.S1200().Itens().ToMap(i => i.CodRubr);         // SAL aparece 7 vezes
+    var porRubrica = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>().ToMap(i => i.CodRubr);   // SAL aparece 2 vezes
     resultado = porRubrica.Count;
 }
 catch (DuplicateKeyException e)
@@ -954,6 +1504,6 @@ catch (DuplicateKeyException e)
 - Documentação completa, com todos os recursos: [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
 - Mudanças de cada versão: [CHANGELOG](https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md).
 - Código e testes dos exemplos deste README:
-  [samples/MemQuery.Docs.Samples](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Docs.Samples).
+  [tests/MemQuery.DocTests](https://github.com/MarlonReis/MemQuery/tree/main/tests/MemQuery.DocTests).
 
 Dúvidas, erros e sugestões: [issues no GitHub](https://github.com/MarlonReis/MemQuery/issues). Licença [MIT](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE).

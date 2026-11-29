@@ -76,7 +76,7 @@ Todas estão no `CHANGELOG.md` com a ADR correspondente. As que mais podem afeta
 | --- | --- | --- |
 | Publicação no nuget.org e primeira execução do CI | Não há repositório no GitHub nem chave da NuGet; nada foi enviado sem confirmação | Criar o repositório, cadastrar `NUGET_API_KEY`, enviar e criar a tag `v0.1.0` |
 | Alvos `net9.0`/`net10.0` e matriz Windows/macOS | O ambiente local tem só o SDK 8 em Linux e não alcança o download de outros SDKs | Comprovar na primeira execução do `ci.yml` |
-| Amostra eSocial S-3000 (`samples/`) | `EventoS300.cs` e o PDF nunca estiveram na pasta | Enviar os arquivos para criar a amostra |
+| Amostra eSocial S-3000 (`tests/MemQuery.DocTests/ESocial`) | `EventoS300.cs` e o PDF nunca estiveram na pasta | Enviar os arquivos para criar a amostra |
 | `ToSql`, `IQueryable`, API assíncrona (seção 4.9 do brief) | O próprio brief os deixa para depois da 1.0 (8 a 12 dias) | Planejar para a 1.1 |
 | CodeQL | Em repositório privado exige GitHub Advanced Security | Ativar se o repositório for público ou tiver GHAS |
 | 167 mutantes sobreviventes | Concentrados em `ExpressionKey`, extensões de data, `SqlFunctions` e `MemberPath`; a meta já foi atingida | Revisar o relatório do Stryker e acrescentar testes |

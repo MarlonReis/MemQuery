@@ -34,9 +34,23 @@ internal static partial class ExampleCompiler
         ["CS1702"] = ReportDiagnostic.Suppress,
     };
 
+    /// <summary>
+    /// Diretivas dos tipos declarados nos exemplos (blocos <c>cs</c> do README): o bloco mostra só o tipo, e o tipo usa
+    /// as fontes, a leitura de JSON e as visões do eSocial.
+    /// </summary>
+    private static readonly string[] TypeUsings =
+    [
+        "System", "System.Collections.Generic", "System.Linq", "System.Text.Json", "MemQuery", "MemQuery.Functions",
+        "MemQuery.Csv", "MemQuery.Json", "ESocial",
+    ];
+
     public sealed record Result(IReadOnlyList<string> Errors, Assembly? Assembly, IReadOnlyDictionary<string, DocExample> Methods);
 
-    public static Result Compile(IReadOnlyList<DocExample> examples)
+    /// <summary>Compila os exemplos numa só assembly: os tipos declarados num exemplo valem para os outros.</summary>
+    /// <param name="examples">Os exemplos.</param>
+    /// <param name="assemblyName">Nome da assembly gerada.</param>
+    /// <returns>Os erros, a assembly carregada (sem erros) e o exemplo de cada método.</returns>
+    public static Result Compile(IReadOnlyList<DocExample> examples, string assemblyName)
     {
         var methods = new Dictionary<string, DocExample>(StringComparer.Ordinal);
         var trees = new List<SyntaxTree> { Parse(Resource("Vocabulario.cs"), "Vocabulario.cs") };
@@ -45,11 +59,16 @@ internal static partial class ExampleCompiler
         {
             var name = "Exemplo" + i.ToString(System.Globalization.CultureInfo.InvariantCulture);
             methods[name] = examples[i];
-            trees.Add(Parse(Wrap(name, examples[i].Code), examples[i].Origin));
+            var (method, types) = Wrap(name, examples[i]);
+            trees.Add(Parse(method, examples[i].Origin));
+            if (types is not null)
+            {
+                trees.Add(Parse(types, examples[i].Origin));
+            }
         }
 
         var compilation = CSharpCompilation.Create(
-            "MemQuery.DocExamples",
+            assemblyName,
             trees,
             References(),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)
@@ -68,24 +87,36 @@ internal static partial class ExampleCompiler
     private static string Line(Diagnostic d)
         => d.Location.SourceTree is { } tree ? tree.GetText().Lines[d.Location.GetLineSpan().StartLinePosition.Line].ToString().Trim() : "";
 
-    private static SyntaxTree Parse(string code, string path)
-        => CSharpSyntaxTree.ParseText(code, new CSharpParseOptions(LanguageVersion.Latest, preprocessorSymbols: TargetSymbols()), path, Encoding.UTF8);
+    private static SyntaxTree Parse(string code, string path) => CSharpSyntaxTree.ParseText(code, ParseOptions(), path, Encoding.UTF8);
+
+    private static CSharpParseOptions ParseOptions() => new(LanguageVersion.Latest, preprocessorSymbols: TargetSymbols());
 
     // Os mesmos símbolos que o SDK define para o alvo em execução: um exemplo com #if NET9_0_OR_GREATER roda no net9+.
     private static string[] TargetSymbols()
         => [.. Enumerable.Range(8, Math.Max(0, Environment.Version.Major - 7)).Select(v => $"NET{v}_0_OR_GREATER")];
 
-    /// <summary>Diretivas <c>using</c> no início do exemplo sobem para o topo do arquivo; o resto vira o corpo do método.</summary>
-    private static string Wrap(string name, string code)
+    /// <summary>
+    /// Diretivas <c>using</c> no início do exemplo sobem para o topo do arquivo; o resto vira o corpo do método. Um
+    /// exemplo com tabela de resultado devolve <c>resultado</c> ou, sem essa variável, a última variável declarada no
+    /// nível de cima do exemplo.
+    /// </summary>
+    private static (string Method, string? Types) Wrap(string name, DocExample example)
     {
-        var lines = code.Split('\n');
+        var lines = example.Code.Split('\n');
         var usings = lines.TakeWhile(l => UsingDirective().IsMatch(l) || l.Trim().Length == 0).ToArray();   // "using var x = ..." fica no corpo
 
-        // Declarações de tipo (a partir da primeira linha "public ... class/record/struct" sem indentação) ficam fora do método.
+        // Declarações de tipo (a primeira linha "public ... class/record/struct" sem indentação, com os comentários de
+        // documentação e atributos logo acima) ficam fora do método.
         var rest = lines.Skip(usings.Length).ToArray();
         var typesAt = Array.FindIndex(rest, l => TypeDeclaration().IsMatch(l));
+        while (typesAt > 0 && (rest[typesAt - 1].StartsWith("///", StringComparison.Ordinal) || rest[typesAt - 1].StartsWith('[')))
+        {
+            typesAt--;
+        }
+
         var body = string.Join('\n', typesAt < 0 ? rest : rest[..typesAt]);
         var types = typesAt < 0 ? "" : string.Join('\n', rest[typesAt..]);
+        var result = example.HasResult ? ResultVariable(body) : null;      // sem variável, a tabela esperada é NULL
 
         var text = new StringBuilder("#nullable enable\n");
         foreach (var u in Usings)
@@ -95,12 +126,36 @@ internal static partial class ExampleCompiler
 
         text.AppendJoin('\n', usings.Where(u => u.Trim().Length > 0)).Append('\n')
             .Append("public sealed partial class Exemplos : Vocabulario\n{\n")
-            .Append("    public void ").Append(name).Append("()\n    {\n")
+            .Append("    public object? ").Append(name).Append("()\n    {\n")
             .Append("#line 1\n")
             .Append(body)
-            .Append("\n    }\n}\n")
+            .Append("\n#line default\n        return ").Append(result ?? "null").Append(";\n    }\n}\n");
+        if (typesAt < 0)
+        {
+            return (text.ToString(), null);
+        }
+
+        var typeText = new StringBuilder("#nullable enable\n");
+        foreach (var u in TypeUsings)
+        {
+            typeText.Append("using ").Append(u).Append(";\n");
+        }
+
+        typeText.AppendJoin('\n', usings.Where(u => u.Trim().Length > 0 && !TypeUsings.Contains(u.Trim()[6..^1], StringComparer.Ordinal))).Append('\n')
+            .Append("#line ").Append((usings.Length + typesAt + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)).Append('\n')
             .Append(types).Append('\n');
-        return text.ToString();
+        return (text.ToString(), typeText.ToString());
+    }
+
+    /// <summary>A variável <c>resultado</c> do nível de cima do exemplo ou, sem ela, a última declarada nesse nível.</summary>
+    private static string? ResultVariable(string body)
+    {
+        var block = (Microsoft.CodeAnalysis.CSharp.Syntax.BlockSyntax)SyntaxFactory.ParseStatement("{\n" + body + "\n}", options: ParseOptions());
+        var locals = block.Statements.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.LocalDeclarationStatementSyntax>()
+            .SelectMany(s => s.Declaration.Variables)
+            .Select(v => v.Identifier.Text)
+            .ToArray();
+        return locals.Contains("resultado", StringComparer.Ordinal) ? "resultado" : locals.LastOrDefault();
     }
 
     [GeneratedRegex(@"^using (static )?[A-Za-z0-9_.]+( = [A-Za-z0-9_.<>, ]+)?;\s*$")]
@@ -113,8 +168,9 @@ internal static partial class ExampleCompiler
     {
         var trusted = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
         var library = DocSources.LibraryAssemblies.Select(n => Path.Combine(AppContext.BaseDirectory, n + ".dll"));
-        var extra = new[] { "Microsoft.Extensions.DependencyInjection.dll", "Microsoft.Extensions.DependencyInjection.Abstractions.dll", "MemQuery.Docs.Samples.dll" }
-            .Select(n => Path.Combine(AppContext.BaseDirectory, n));
+        var extra = new[] { "Microsoft.Extensions.DependencyInjection.dll", "Microsoft.Extensions.DependencyInjection.Abstractions.dll" }
+            .Select(n => Path.Combine(AppContext.BaseDirectory, n))
+            .Append(typeof(ExampleCompiler).Assembly.Location);          // os modelos e as visões do eSocial (pasta ESocial)
 
         return trusted.Where(p => Path.GetFileName(p).StartsWith("System", StringComparison.Ordinal) || Path.GetFileName(p) is "netstandard.dll" or "mscorlib.dll")
             .Concat(library)

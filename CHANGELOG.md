@@ -4,6 +4,31 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Documentação: exemplos no próprio README, com a entrada serializada
+
+Decisões no ADR 0025, que substitui o ADR 0021.
+
+#### Alterado
+
+- Os exemplos do README e dos READMEs dos pacotes começam com a entrada serializada (XML, JSON ou CSV do evento,
+  num literal de texto) e a leem com `XmlQuery`, `JsonQuery` ou `CsvQuery`, em vez de ler uma massa embutida
+  (`Massa`, `Eventos.S1200()`). A visão geral abre com um S-1200 completo.
+- O XML de S-1200 da visão geral foi corrigido para o leiaute S-1.3: `indRRA`, `vrUnit` e `infoSaudeColet` no
+  lugar certo, e `idePeriodo` dentro de `ideADC` (antes, o item do período anterior se perdia na leitura).
+- Os modelos se chamam `EventoS1010`, `EventoS1200` e `EventoS1210` (antes `ESocialS1010`...), no namespace
+  `ESocial`, e ficam em `tests/MemQuery.DocTests/ESocial`. Os scripts foram para `tools/` e `tools/esocial/`.
+- `MemQuery.DocTests` compila cada README numa compilação própria (os tipos dos blocos `cs` valem para o README) e
+  confere as tabelas de resultado; `MQ_ATUALIZAR_README=1` as reescreve.
+
+#### Adicionado
+
+- `ReadmeConsistencyTests`: um exemplo repetido num README de pacote é igual ao do README raiz, e todo documento
+  XML completo (`<?xml`) dos exemplos valida contra o XSD do leiaute S-1.3 (`tools/esocial/leiaute`).
+
+#### Removido
+
+- O módulo `samples/` (`MemQuery.Docs.Samples`), com a massa de dados, `preencher_readme.py` e `gerar_massa.py`.
+
 ### Documentação: README de cada pacote para o nuget.org
 
 Decisões no ADR 0024.
@@ -13,7 +38,7 @@ Decisões no ADR 0024.
 - README completo para cada um dos seis pacotes (`PackageReadmeFile`), com recursos, instalação, início rápido,
   diagramas, guia, desempenho, AOT, segurança, erros e links. Os exemplos usam os eventos S-1010, S-1200 e S-1210 e
   são testados em net8, net9 e net10, com a tabela de resultado conferida.
-- Diagramas em `docs/diagrams/*.mmd`, renderizados para SVG por `samples/tools/gerar_diagramas.py` (mermaid-cli) e
+- Diagramas em `docs/diagrams/*.mmd`, renderizados para SVG por `tools/gerar_diagramas.py` (mermaid-cli) e
   referenciados por `raw.githubusercontent.com`, porque o nuget.org não exibe Mermaid.
 - Testes: `PackageReadmeTests` recusa Mermaid, HTML, links relativos e imagens fora dos domínios aceitos;
   `DiagramsTests` falha quando um SVG está desatualizado em relação ao `.mmd`; `ReadmeTests` cobre todos os READMEs.

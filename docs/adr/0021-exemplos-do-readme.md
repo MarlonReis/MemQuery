@@ -1,6 +1,7 @@
 # ADR 0021: os exemplos do README vêm de um projeto de samples testado
 
-- Status: aceito (README)
+- Status: substituído pelo [ADR 0025](0025-exemplos-no-proprio-readme.md): os exemplos moram no próprio README
+  e o projeto de samples foi removido.
 - Data: 2026-11-29
 
 ## Contexto
