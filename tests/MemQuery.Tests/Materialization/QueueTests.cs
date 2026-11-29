@@ -139,11 +139,17 @@ public class QueueTests
         var resultados = new ConcurrentBag<int>();
         using var largada = new Barrier(8);
 
-        Parallel.For(0, 8, new ParallelOptions { MaxDegreeOfParallelism = 8 }, _ =>
+        // Threads próprias, e não Parallel.For: as 8 ficam presas na barreira até todas chegarem, e no pool de threads
+        // isso deixava outros testes sem thread (o produtor de ToChannel em AsyncTests passava do limite no Windows).
+        var threads = Enumerable.Range(0, 8).Select(_ => new Thread(() =>
         {
             largada.SignalAndWait();
             resultados.Add(q.ToSet().Count + q.ToMap(x => x).Count + q.ToQueue().Count + q.ToLookup(x => x % 3).Count);
-        });
+        })).ToList();
+        threads.ForEach(t => t.Start());
+        threads.ForEach(t => t.Join());
+
+        Assert.Equal(8, resultados.Count);
 
         Assert.All(resultados, total => Assert.Equal(490 * 3 + 3, total));
     }
