@@ -20,7 +20,7 @@ internal static partial class Documentos
     public static string CaminhoReadme => Path.Combine(Raiz, "README.md");
 
     /// <summary>Os pacotes publicados: cada um tem o próprio README, que vai para a página do nuget.org.</summary>
-    public static IReadOnlyList<string> Pacotes { get; } = [];
+    public static IReadOnlyList<string> Pacotes { get; } = ["MemQuery"];
 
     /// <summary>README de um pacote (<c>src/&lt;pacote&gt;/README.md</c>).</summary>
     public static string CaminhoReadmeDoPacote(string pacote) => Path.Combine(Raiz, "src", pacote, "README.md");
@@ -61,8 +61,8 @@ internal static partial class Documentos
                 continue;
             }
 
-            var marcado = i > 0 && (linhas[i - 1].StartsWith("<!-- snippet: ", StringComparison.Ordinal)
-                || linhas[i - 1].StartsWith("[//]: # (snippet: ", StringComparison.Ordinal));
+            var marcado = (i > 0 && linhas[i - 1].StartsWith("<!-- snippet: ", StringComparison.Ordinal))
+                || (i > 1 && linhas[i - 1].Length == 0 && linhas[i - 2].StartsWith("[//]: # (snippet: ", StringComparison.Ordinal));
             blocos.Add((linhas[i][3..].Trim(), i + 1, marcado));
             i++;
             while (i < linhas.Length && !linhas[i].StartsWith("```", StringComparison.Ordinal))
@@ -110,8 +110,9 @@ internal static partial class Documentos
     private static partial Regex RegiaoSnippet();
 
     // Dois formatos de marcador: o comentário HTML do README do repositório e a definição de link vazia
-    // "[//]: # (...)" dos READMEs de pacote, que é Markdown puro (o nuget.org não aceita HTML).
-    [GeneratedRegex(@"^(?:<!-- snippet: (?<id>[a-z0-9-]+) -->|\[//\]: # \(snippet: (?<id>[a-z0-9-]+)\))\n```(?<lang>[a-z]+)\n(?<codigo>.*?)^```", RegexOptions.Multiline | RegexOptions.Singleline)]
+    // "[//]: # (...)" dos READMEs de pacote, que é Markdown puro (o nuget.org não aceita HTML) e vem separada do
+    // bloco por uma linha em branco (regra MD031 do markdownlint).
+    [GeneratedRegex(@"^(?:<!-- snippet: (?<id>[a-z0-9-]+) -->\n|\[//\]: # \(snippet: (?<id>[a-z0-9-]+)\)\n\n)```(?<lang>[a-z]+)\n(?<codigo>.*?)^```", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex BlocoMarcado();
 
     [GeneratedRegex(@"^(?<marcador><!-- result: (?<id>[a-z0-9-]+) -->|\[//\]: # \(result: (?<id>[a-z0-9-]+)\))\n\n(?<tabela>(?:\|.*\n)+)", RegexOptions.Multiline)]

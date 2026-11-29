@@ -6,7 +6,7 @@ trecho usa (os doc-tests já importam System, System.Collections.Generic, System
 MemQuery.Functions). As tabelas de resultado são preenchidas pelo teste ReadmeTests com MQ_ATUALIZAR_README=1.
 
 Os READMEs de pacote (src/<pacote>/README.md, página do nuget.org) usam o marcador "[//]: # (snippet: id)",
-que é Markdown puro; o README do repositório usa o comentário HTML. Os dois formatos são mantidos como estão.
+que é Markdown puro, seguido de uma linha em branco; o README do repositório usa o comentário HTML. Os dois formatos são mantidos como estão.
 
 Uso: python3 samples/tools/preencher_readme.py README.md [src/MemQuery/README.md ...]
 """
@@ -73,9 +73,10 @@ def preencher(caminho: Path, todos: dict[str, tuple[str, list[str]]]) -> None:
             usados = [u for u in usings if u not in PADRAO and u in USO and re.search(USO[u], codigo)]
             if usados:
                 codigo = "\n".join(f"using {u};" for u in usados) + "\n\n" + codigo
-        return f"{marcador}\n```{lang}\n{codigo}\n```"
+        separador = "\n" if marcador.startswith("<!--") else "\n\n"
+        return f"{marcador}{separador}```{lang}\n{codigo}\n```"
 
-    padrao = r"^(?P<marcador><!-- snippet: (?P<id>[a-z0-9-]+) -->|\[//\]: # \(snippet: (?P<id2>[a-z0-9-]+)\))\n```(?P<lang>[a-z]+)\n.*?^```"
+    padrao = r"^(?P<marcador><!-- snippet: (?P<id>[a-z0-9-]+) -->|\[//\]: # \(snippet: (?P<id2>[a-z0-9-]+)\))\n\n?```(?P<lang>[a-z]+)\n.*?^```"
     novo = re.sub(padrao, trocar, texto, flags=re.M | re.S)
     if faltando:
         raise SystemExit(f"{caminho}: trechos inexistentes: " + ", ".join(faltando))
