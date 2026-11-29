@@ -1,6 +1,7 @@
 # ADR 0022: o pacote principal se chama FluentQuery.Core
 
-- Status: aceito
+- Status: substituído pelo [ADR 0023](0023-renomeacao-para-memquery.md) quanto ao id do pacote; o Trusted
+  Publishing continua valendo.
 - Data: 2026-11-29
 
 ## Contexto

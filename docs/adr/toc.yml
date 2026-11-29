@@ -42,3 +42,5 @@
   href: 0021-exemplos-do-readme.md
 - name: "ADR 0022: o pacote principal se chama FluentQuery.Core"
   href: 0022-id-do-pacote-principal.md
+- name: "ADR 0023: a biblioteca passa a se chamar MemQuery"
+  href: 0023-renomeacao-para-memquery.md

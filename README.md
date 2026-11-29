@@ -5269,7 +5269,7 @@ Para quem usava o código que deu origem à biblioteca, estas mudanças de compo
 
 ### Migração de FluentQuery para MemQuery
 
-A biblioteca se chamava FluentQuery até a renomeação descrita na ADR 0023.
+A biblioteca se chamava FluentQuery até a renomeação descrita na [ADR 0023](docs/adr/0023-renomeacao-para-memquery.md).
 O comportamento não mudou; só os nomes. Para migrar, troque os pacotes, os `using` e os nomes da tabela abaixo:
 
 | Antes | Agora |

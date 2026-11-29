@@ -4,6 +4,27 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Renomeação: FluentQuery passa a se chamar MemQuery
+
+Decisões no ADR 0023, que substitui a decisão do ADR 0022 sobre o id `FluentQuery.Core`. Nenhum pacote tinha sido
+publicado com os nomes antigos. A tabela completa está em "Migração de FluentQuery para MemQuery", no README.
+
+#### Alterado (quebra compatibilidade)
+
+- Pacotes, assemblies e namespaces: `FluentQuery.Core`/`FluentQuery` -> `MemQuery`; `FluentQuery.Xml`, `.Json`,
+  `.Csv`, `.InPlace` e `.Extensions.DependencyInjection` -> `MemQuery.Xml`, `.Json`, `.Csv`, `.InPlace` e
+  `.Extensions.DependencyInjection`.
+- Tipos: `FluentQueryOptions` -> `MemQueryOptions`, `FluentQueryException` -> `MemQueryException`,
+  `FluentQueryServiceCollectionExtensions` -> `MemQueryServiceCollectionExtensions`, `AddFluentQuery` -> `AddMemQuery`.
+- Analisadores: `FQ0001`–`FQ0004` -> `MQ0001`–`MQ0004`, categoria `MemQuery`.
+- Solução `MemQuery.sln`; projetos de testes, samples e benchmarks com o prefixo `MemQuery.`; repositório
+  `MarlonReis/MemQuery` nas URLs do pacote, no SourceLink e nos badges.
+
+#### Alterado (CI)
+
+- `release.yml` publica `MemQuery` antes dos demais pacotes; `check_packages.py` espera os ids novos.
+- Variável `MQ_ATUALIZAR_README` (era `FQ_ATUALIZAR_README`) para regenerar as tabelas do README.
+
 ### Documentação: README do zero com exemplos eSocial testados
 
 Decisões no ADR 0021.
