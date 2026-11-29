@@ -12,6 +12,7 @@ internal static class ChannelProducer
 {
     public static ChannelReader<T> Start<T>(IEnumerable<T> rows, int capacity, CancellationToken cancellationToken)
     {
+        // Stryker disable once Initializer,Boolean : Wait já é o padrão do canal limitado e SingleWriter é só uma dica de desempenho.
         var channel = Channel.CreateBounded<T>(new BoundedChannelOptions(capacity)
         {
             FullMode = BoundedChannelFullMode.Wait,
@@ -28,6 +29,7 @@ internal static class ChannelProducer
         {
             foreach (var row in rows)
             {
+                // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
                 await writer.WriteAsync(row, cancellationToken).ConfigureAwait(false);
             }
 

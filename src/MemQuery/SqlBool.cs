@@ -85,7 +85,7 @@ public readonly struct SqlBool : IEquatable<SqlBool>
     /// </code>
     /// </example>
     [Pure]
-    public bool? ToNullable() => _value == 0 ? null : _value > 0;
+    public bool? ToNullable() => _value == 0 ? null : _value == 1;   // -1, 0 ou 1
 
     /// <summary>Conversão implícita de <see cref="bool"/>.</summary>
     /// <param name="value">Valor booleano.</param>

@@ -85,7 +85,7 @@ internal sealed class CsvFieldWriter(TextWriter writer, CsvOptions options)
         TimeOnly t => t.ToString("HH:mm:ss.FFFFFFF", CultureInfo.InvariantCulture),
         DateTime dt => dt.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFFK", CultureInfo.InvariantCulture),
         DateTimeOffset dto => dto.ToString("yyyy-MM-ddTHH:mm:ss.FFFFFFFzzz", CultureInfo.InvariantCulture),
-        TimeSpan ts => ts.ToString("c", CultureInfo.InvariantCulture),
+        TimeSpan ts => ts.ToString(null, CultureInfo.InvariantCulture),   // sem formato: o constante "c", [-][d.]hh:mm:ss[.fffffff]
         Enum e => e.ToString(),
         IFormattable f => f.ToString(null, culture),
         _ => value.ToString() ?? "",

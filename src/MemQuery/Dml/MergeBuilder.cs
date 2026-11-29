@@ -244,7 +244,7 @@ public sealed class MergeBuilder<T, TSource, TKey>
             .. _clauses.NotMatched.Select(_ => NotMatchedClause<T, TSource>.Describe()),
             .. _clauses.NotMatchedBySource.Select(c => c.Describe()),
         ];
-        return string.Join(" ", clauses.Prepend("MERGE INTO (" + _target + ") USING " + typeof(TSource).Name + " ON chave"));
+        return string.Join(" ", clauses.Prepend("MERGE INTO (" + _target.ToString() + ") USING " + typeof(TSource).Name + " ON chave"));
     }
 
     private MergeBuilder<T, TSource, TKey> With(MergeClauses<T, TSource> clauses) => new(_target, _source, _targetKey, _sourceKey, _comparer, clauses);

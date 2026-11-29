@@ -48,6 +48,7 @@ public sealed class MaterializationCodeFixProvider : CodeFixProvider
 
     private static Task<Document> Replace(Document document, SyntaxNode root, ExpressionSyntax target, Diagnostic diagnostic, string method, CancellationToken cancellationToken)
     {
+        // Stryker disable once Statement : o CodeAction já verifica o cancelamento antes de chamar esta função, que não espera nada.
         cancellationToken.ThrowIfCancellationRequested();
         var nodes = diagnostic.AdditionalLocations.Select(l => (ExpressionSyntax)root.FindNode(l.SourceSpan, getInnermostNodeForTie: true)).ToList();
         var arguments = nodes.Skip(1).Select(n => SyntaxFactory.Argument(n.WithoutTrivia())).ToList();

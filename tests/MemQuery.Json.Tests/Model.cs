@@ -54,6 +54,9 @@ internal sealed class TrickleStream(byte[] data, int chunk) : Stream
 
     public int Reads { get; private set; }
 
+    /// <summary>Maior buffer que o leitor já entregou ao stream: mostra quanta memória a leitura reservou.</summary>
+    public int LargestBuffer { get; private set; }
+
     public override bool CanRead => true;
 
     public override bool CanSeek => false;
@@ -67,6 +70,7 @@ internal sealed class TrickleStream(byte[] data, int chunk) : Stream
     public override int Read(byte[] buffer, int offset, int count)
     {
         Reads++;
+        LargestBuffer = Math.Max(LargestBuffer, buffer.Length);
         var n = Math.Min(Math.Min(chunk, count), data.Length - _position);
         Array.Copy(data, _position, buffer, offset, n);
         _position += n;

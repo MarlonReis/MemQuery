@@ -90,7 +90,7 @@ public sealed partial class Query<T>
         var random = seed is { } s ? new Random(s) : new Random();
         foreach (var row in rows)
         {
-            if (random.NextDouble() < probability)
+            if (random.NextDouble() < probability)   // [0, 1) contra a fração: 100% sempre entra, 0% nunca
             {
                 yield return row;
             }

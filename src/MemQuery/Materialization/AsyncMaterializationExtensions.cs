@@ -85,6 +85,7 @@ public static class AsyncMaterializationExtensions
     public static ChannelReader<T> ToChannel<T>(this Query<T> query, int capacity = DefaultChannelCapacity, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
+        // Stryker disable once Statement : no net8 (onde o Stryker roda) o BoundedChannelOptions também rejeita 0; em versões mais novas do .NET ele aceita, e os testes nessas versões pegam a falta desta guarda.
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
         return ChannelProducer.Start<T>(query, capacity, cancellationToken);
     }

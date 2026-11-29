@@ -13,7 +13,6 @@ internal static class Comparers<T>
         ? (IComparer<T>)(object)StringComparer.Ordinal
         : Comparer<T>.Default;
 
-    public static IEqualityComparer<T> Equality { get; } = typeof(T) == typeof(string)
-        ? (IEqualityComparer<T>)(object)StringComparer.Ordinal
-        : EqualityComparer<T>.Default;
+    // A igualdade padrão de string já é ordinal.
+    public static IEqualityComparer<T> Equality { get; } = EqualityComparer<T>.Default;
 }

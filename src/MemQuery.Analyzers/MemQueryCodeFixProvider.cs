@@ -29,10 +29,11 @@ public sealed class MemQueryCodeFixProvider : CodeFixProvider
     /// <inheritdoc/>
     public override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
-        var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        // Documento C#: sempre tem árvore de sintaxe.
+        var root = (await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false))!;
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (root?.FindNode(diagnostic.Location.SourceSpan) is not SimpleNameSyntax name
+            if (root.FindNode(diagnostic.Location.SourceSpan) is not SimpleNameSyntax name
                 || name.Parent is not MemberAccessExpressionSyntax { Parent: InvocationExpressionSyntax invocation } access)
             {
                 continue;
@@ -56,6 +57,7 @@ public sealed class MemQueryCodeFixProvider : CodeFixProvider
 
     private static Task<Document> Rename(Document document, SyntaxNode root, SimpleNameSyntax name, string newName, CancellationToken cancellationToken)
     {
+        // Stryker disable once Statement : o CodeAction já verifica o cancelamento antes de chamar esta função, que não espera nada.
         cancellationToken.ThrowIfCancellationRequested();
         var renamed = SyntaxFactory.IdentifierName(newName).WithTriviaFrom(name);
         return Task.FromResult(document.WithSyntaxRoot(root.ReplaceNode(name, renamed)));
@@ -64,6 +66,7 @@ public sealed class MemQueryCodeFixProvider : CodeFixProvider
     private static Task<Document> ReplaceWithNullTest(
         Document document, SyntaxNode root, InvocationExpressionSyntax invocation, MemberAccessExpressionSyntax access, string newName, CancellationToken cancellationToken)
     {
+        // Stryker disable once Statement : o CodeAction já verifica o cancelamento antes de chamar esta função, que não espera nada.
         cancellationToken.ThrowIfCancellationRequested();
         var replaced = invocation
             .WithExpression(access.WithName(SyntaxFactory.IdentifierName(newName).WithTriviaFrom(access.Name)))

@@ -17,6 +17,14 @@ namespace MemQuery;
 /// </example>
 public readonly record struct MaterializationContext(int? CountHint, StringComparer Collation)
 {
+    // Capacidade inicial das coleções: só desempenho (as coleções crescem sozinhas), por isso nenhum teste a distingue.
+    // Stryker disable once NullCoalescing : sem a contagem, a capacidade inicial é 0; trocar por outro valor não muda o conteúdo.
+    internal int Capacity => CountHint ?? 0;
+
+    // ConcurrentDictionary: no mínimo 31 buckets, o padrão dele.
+    // Stryker disable once Linq : Max ou Min só mudam a capacidade inicial, não o conteúdo.
+    internal int ConcurrentCapacity => Math.Max(Capacity, 31);
+
     /// <summary>
     /// Comparador de igualdade para <typeparamref name="TKey"/>: o informado; senão o COLLATE para <see cref="string"/>;
     /// senão <see cref="EqualityComparer{T}.Default"/>.

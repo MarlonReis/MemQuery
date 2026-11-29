@@ -227,12 +227,12 @@ public sealed class GroupedQuery<TKey, T> : IEnumerable<IGrouping<TKey, T>>
     {
         var result = _groups;
 
-        if (_orderings.Count > 0)
+        if (_orderings.Count != 0)
         {
             result = result.OrderBy(g => g, Comparer<IGrouping<TKey, T>>.Create(CompareAll));
         }
 
-        if (_skip > 0)
+        if (_skip != 0)   // nunca negativo (Skip valida)
         {
             result = result.Skip(_skip);
         }

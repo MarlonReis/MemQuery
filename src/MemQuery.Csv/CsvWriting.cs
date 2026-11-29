@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using MemQuery.Csv.Internal;
 
@@ -106,7 +107,7 @@ public static class CsvWriting
     /// </example>
     public static string ToCsv<T>(this IEnumerable<T> source, CsvMap<T> map, CsvOptions options)
     {
-        using var writer = new StringWriter(options?.Culture ?? CsvOptions.Default.Culture);
+        using var writer = new StringWriter(CultureInfo.InvariantCulture);   // só recebe texto já formatado com a cultura das opções
         source.ToCsv(writer, map, options!);
         return writer.ToString();
     }

@@ -38,7 +38,7 @@ public static class QueueMaterializationExtensions
         ArgumentNullException.ThrowIfNull(query);
         return query.To(new DelegateMaterializer<T, Queue<T>>(static (rows, context) =>
         {
-            var queue = new Queue<T>(context.CountHint ?? 0);
+            var queue = new Queue<T>(context.Capacity);
             foreach (var row in rows)
             {
                 queue.Enqueue(row);
@@ -65,7 +65,7 @@ public static class QueueMaterializationExtensions
         ArgumentNullException.ThrowIfNull(query);
         return query.To(new DelegateMaterializer<T, Stack<T>>(static (rows, context) =>
         {
-            var stack = new Stack<T>(context.CountHint ?? 0);
+            var stack = new Stack<T>(context.Capacity);
             foreach (var row in rows)
             {
                 stack.Push(row);

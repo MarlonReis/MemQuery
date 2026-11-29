@@ -43,7 +43,7 @@ internal sealed record QueryState<T>(
 
         rows = ApplyOrdering(rows);
 
-        if (Skip > 0)
+        if (Skip != 0)   // nunca negativo (Skip valida)
         {
             rows = rows.Skip(Skip);
         }
