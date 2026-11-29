@@ -22,9 +22,6 @@ internal sealed partial class CsvParser
         return _chars.AsSpan(start, _ends[index] - start);
     }
 
-    /// <summary>O campo estava entre aspas (então <c>""</c> é texto vazio, e não nulo).</summary>
-    public bool IsQuoted(int index) => _quoted[index];
-
     /// <summary>Valor do campo como texto: vazio sem aspas vira <see langword="null"/> com <see cref="CsvOptions.EmptyAsNull"/>.</summary>
     public string? FieldText(int index)
     {
@@ -79,28 +76,27 @@ internal sealed partial class CsvParser
 
     private void Append(ReadOnlySpan<char> chars)
     {
-        if (chars.IsEmpty)
-        {
-            return;
-        }
-
-        if (_charCount - _fieldStart + chars.Length > _options.MaxFieldLength)
+        var needed = _charCount + chars.Length;
+        if (needed - _fieldStart > _options.MaxFieldLength)
         {
             throw CsvErrors.TooLong("O campo", _options.MaxFieldLength, nameof(CsvOptions.MaxFieldLength), Position, _options);
         }
 
-        if (_charCount + chars.Length > _options.MaxRecordLength)
+        if (needed > _options.MaxRecordLength)
         {
             throw CsvErrors.TooLong("O registro", _options.MaxRecordLength, nameof(CsvOptions.MaxRecordLength), Position, _options);
         }
 
-        if (_charCount + chars.Length > _chars.Length)
+        // Stryker disable once Equality : crescer com o buffer exatamente cheio só antecipa a cópia (desempenho), sem mudar o conteúdo.
+        if (needed > _chars.Length)
         {
-            Array.Resize(ref _chars, Math.Max(_chars.Length * 2, _charCount + chars.Length));
+            // Stryker disable once Arithmetic : o fator de crescimento só muda o desempenho; o Math.Max abaixo garante o espaço.
+            var doubled = _chars.Length * 2;
+            Array.Resize(ref _chars, Math.Max(doubled, needed));
         }
 
         chars.CopyTo(_chars.AsSpan(_charCount));
-        _charCount += chars.Length;
+        _charCount = needed;
     }
 
     private string CurrentField() => new(_chars, _fieldStart, _charCount - _fieldStart);

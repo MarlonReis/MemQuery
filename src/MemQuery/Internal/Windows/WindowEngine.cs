@@ -51,6 +51,7 @@ internal static class WindowEngine
             .Select(g => g.OrderBy(i => i, order).ToArray());
     }
 
+    // Stryker disable once Boolean : direção e posição dos nulos mudam a ordem, não a igualdade (== 0).
     private static bool IsPeer<TOrder>(Maybe<TOrder> a, Maybe<TOrder> b)
         => KeyComparer.Compare(a, b, descending: false, nullsFirst: true, Comparers<TOrder>.Default) == 0;
 

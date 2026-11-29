@@ -124,6 +124,7 @@ public static class Aggregators
     /// int linhas = q.Aggregate(Aggregators.CountRows&lt;Funcionario&gt;());   // COUNT(*) = 5
     /// </code>
     /// </example>
+    // Stryker disable once Checked : estourar o int exigiria 2³¹ linhas numa só agregação, inviável num teste.
     [Pure]
     public static IAggregator<T, int> CountRows<T>() => new FoldAggregator<T, int, int>(static () => 0, static (n, _) => checked(n + 1), static n => n);
 

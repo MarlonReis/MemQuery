@@ -42,3 +42,11 @@ internal static class Dados
         new(5, 9, 10m, 2023),
     ];
 }
+
+/// <summary>Tipo de referência com um método chamado como o de <see cref="Nullable{T}"/>.</summary>
+public sealed class ComPadrao(int padrao)
+{
+    public int GetValueOrDefault(int acrescimo) => padrao + acrescimo;
+}
+
+public sealed record ComReferencia(ComPadrao? Valor, int? Numero);

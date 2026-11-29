@@ -6,6 +6,10 @@ namespace MemQuery.Internal.Windows;
 /// <summary>Calcula quais linhas da partição estão no frame de cada linha (ROWS, RANGE, GROUPS e EXCLUDE).</summary>
 internal sealed class FrameResolver
 {
+    // Limites fora da partição: antes da primeira linha e depois da última. Resolve recorta o frame em [0, _count - 1].
+    private const int Before = int.MinValue;
+    private const int After = int.MaxValue;
+
     private readonly int _count;
     private readonly int[] _group;        // grupo de pares de cada posição
     private readonly List<int> _groupStart = [];
@@ -39,8 +43,11 @@ internal sealed class FrameResolver
             _ => (RangeBound(p, frame.Start, isStart: true), RangeBound(p, frame.End, isStart: false)),
         };
 
-        var rows = new List<int>(Math.Max(end - start + 1, 0));
-        for (var q = Math.Max(start, 0); q <= Math.Min(end, _count - 1); q++)
+        var first = Math.Max(start, 0);
+        var last = Math.Min(end, _count - 1);
+        // Stryker disable once Arithmetic,Linq : só a capacidade inicial da lista (desempenho); o laço abaixo decide as linhas.
+        var rows = new List<int>(Math.Max(last - first + 1, 0));
+        for (var q = first; q <= last; q++)
         {
             if (!Excluded(p, q, frame.Exclude))
             {
@@ -59,9 +66,9 @@ internal sealed class FrameResolver
         _ => false,
     };
 
-    private int RowsBound(int p, FrameBound bound, bool isStart) => bound.Offset switch
+    private static int RowsBound(int p, FrameBound bound, bool isStart) => bound.Offset switch
     {
-        null => isStart ? 0 : _count - 1,
+        null => isStart ? Before : After,
         var n => p + (bound.Direction * (int)n.Value),
     };
 
@@ -69,18 +76,18 @@ internal sealed class FrameResolver
     {
         if (bound.Offset is not { } n)
         {
-            return isStart ? 0 : _count - 1;
+            return isStart ? Before : After;
         }
 
         var target = _group[p] + (bound.Direction * (int)n);
         if (target < 0)
         {
-            return isStart ? 0 : -1;
+            return Before;
         }
 
         if (target >= _groupStart.Count)
         {
-            return isStart ? _count : _count - 1;
+            return After;
         }
 
         return isStart ? _groupStart[target] : _groupEnd[target];
@@ -90,10 +97,10 @@ internal sealed class FrameResolver
     {
         if (bound.Offset is not { } n)
         {
-            return isStart ? 0 : _count - 1;
+            return isStart ? Before : After;
         }
 
-        var key = n == 0 && bound.Direction == 0 ? null : KeyOf(p);
+        var key = bound.Direction == 0 ? null : KeyOf(p);   // Direction 0 só em CURRENT ROW
         if (key is null)
         {
             // CURRENT ROW, ou linha com ORDER BY nulo: o frame é o grupo de pares.
@@ -115,7 +122,7 @@ internal sealed class FrameResolver
             }
         }
 
-        return _count;
+        return After;
     }
 
     private int LastAtMost(int p, double key, double limit)
@@ -128,10 +135,11 @@ internal sealed class FrameResolver
             }
         }
 
-        return -1;
+        return Before;
     }
 
     // Uma linha com ORDER BY nulo fica infinitamente longe, do lado em que a ordenação a colocou (NULLS FIRST/LAST).
+    // Stryker disable once Equality : no próprio grupo a distância é 0 (os pares têm a mesma chave), e -0 e 0 se comparam igual.
     private double Distance(int p, int q, double key)
         => (_group[q] < _group[p] ? -1 : 1) * (KeyOf(q) is { } other ? Math.Abs(other - key) : double.PositiveInfinity);
 

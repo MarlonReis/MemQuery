@@ -95,9 +95,9 @@ public static class ListMaterializationExtensions
         ArgumentNullException.ThrowIfNull(query);
         return query.To(new DelegateMaterializer<T, ImmutableArray<T>>(static (rows, context) =>
         {
-            var builder = ImmutableArray.CreateBuilder<T>(context.CountHint ?? 8);
+            var builder = ImmutableArray.CreateBuilder<T>(context.Capacity);
             builder.AddRange(rows);
-            return builder.Count == builder.Capacity ? builder.MoveToImmutable() : builder.ToImmutable();
+            return builder.DrainToImmutable();   // sem cópia quando a capacidade é exata
         }));
     }
 

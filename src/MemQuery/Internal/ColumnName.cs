@@ -16,6 +16,6 @@ internal static class ColumnName
             text = text[prefix.Length..];
         }
 
-        return text.Length == 0 || (column.Parameters.Count == 1 && text == column.Parameters[0].Name) ? "*" : text;
+        return column.Parameters.Count == 1 && text == column.Parameters[0].Name ? "*" : text;
     }
 }

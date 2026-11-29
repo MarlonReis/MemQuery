@@ -81,7 +81,7 @@ public readonly struct Maybe<T> : IEquatable<Maybe<T>>
     /// </code>
     /// </example>
     [Pure]
-    public T? GetValueOrDefault() => HasValue ? _value : default;
+    public T? GetValueOrDefault() => _value;   // sem valor (NULL ou ausente), _value é sempre default
 
     /// <summary>O valor, ou <paramref name="fallback"/> quando nulo ou ausente.</summary>
     /// <param name="fallback">Valor devolvido quando não há valor.</param>
@@ -137,12 +137,12 @@ public readonly struct Maybe<T> : IEquatable<Maybe<T>>
 
     /// <inheritdoc/>
     public override int GetHashCode()
-        => _state == MaybeState.Value ? HashCode.Combine(_state, EqualityComparer<T>.Default.GetHashCode(_value!)) : (int)_state;
+        => HashCode.Combine(_state, _value);   // sem valor, _value é sempre default: o hash só depende do estado
 
     /// <inheritdoc/>
     public override string ToString() => _state switch
     {
-        MaybeState.Value => _value?.ToString() ?? string.Empty,
+        MaybeState.Value => _value!.ToString() ?? string.Empty,   // com valor, nunca é nulo
         MaybeState.Null => "NULL",
         _ => "NULL (ausente)",
     };

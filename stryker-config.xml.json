@@ -1,0 +1,15 @@
+{
+  "stryker-config": {
+    "project": "MemQuery.Xml.csproj",
+    "test-projects": [
+      "../../tests/MemQuery.Tests/MemQuery.Tests.csproj"
+    ],
+    "target-framework": "net8.0",
+    "reporters": [ "html", "json", "progress", "cleartext" ],
+    "coverage-analysis": "perTest",
+    "concurrency": 4,
+    "thresholds": { "high": 100, "low": 100, "break": 100 },
+    "mutate": [ "**/*.cs" ],
+    "ignore-methods": [ "*Exception.ctor", "ArgumentNullException.ThrowIfNull", "ArgumentException.ThrowIfNullOrEmpty", "ArgumentOutOfRangeException.ThrowIfNegative" ]
+  }
+}

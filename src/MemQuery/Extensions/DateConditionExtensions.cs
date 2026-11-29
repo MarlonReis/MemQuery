@@ -84,7 +84,7 @@ public static class DateConditionExtensions
     {
         ArgumentNullException.ThrowIfNull(condition);
         var clock = condition.Options.TimeProvider;
-        return condition.Satisfies(new DelegateOperator<DateTime>(d => ToUtc(d) < clock.GetUtcNow().UtcDateTime, "< CURRENT_TIMESTAMP"));
+        return condition.Satisfies(new DelegateOperator<DateTime>(d => d.ToUniversalTime() < clock.GetUtcNow().UtcDateTime, "< CURRENT_TIMESTAMP"));
     }
 
     /// <summary>Data posterior ao "agora" do <see cref="MemQueryOptions.TimeProvider"/>, lido a cada execução.</summary>
@@ -104,8 +104,6 @@ public static class DateConditionExtensions
     {
         ArgumentNullException.ThrowIfNull(condition);
         var clock = condition.Options.TimeProvider;
-        return condition.Satisfies(new DelegateOperator<DateTime>(d => ToUtc(d) > clock.GetUtcNow().UtcDateTime, "> CURRENT_TIMESTAMP"));
+        return condition.Satisfies(new DelegateOperator<DateTime>(d => d.ToUniversalTime() > clock.GetUtcNow().UtcDateTime, "> CURRENT_TIMESTAMP"));
     }
-
-    private static DateTime ToUtc(DateTime value) => value.Kind == DateTimeKind.Utc ? value : value.ToUniversalTime();
 }

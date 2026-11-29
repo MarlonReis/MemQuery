@@ -85,7 +85,6 @@ public static class AsyncMaterializationExtensions
     public static ChannelReader<T> ToChannel<T>(this Query<T> query, int capacity = DefaultChannelCapacity, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
         return ChannelProducer.Start<T>(query, capacity, cancellationToken);
     }
 }

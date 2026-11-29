@@ -55,6 +55,7 @@ internal sealed class KeyedMaterializer<T, TKey, TValue, TCollection>(
                 target[key] = value;
             }
         }
+        // Stryker disable once NullCoalescing : dictionary é o próprio target visto como Dictionary; o TryAdd da interface dá o mesmo resultado, só com duas buscas.
         else if (!(dictionary?.TryAdd(key, value) ?? target.TryAdd(key, value)) && duplicates == DuplicateKeyPolicy.Throw)
         {
             throw new DuplicateKeyException(KeyText.Of(key), row);

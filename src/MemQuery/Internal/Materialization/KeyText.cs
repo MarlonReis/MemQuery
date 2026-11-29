@@ -16,6 +16,7 @@ internal static class KeyText
     public static string Of(object? key)
     {
         var text = key is null ? "NULL" : Convert.ToString(key, CultureInfo.InvariantCulture) ?? string.Empty;
+        // Stryker disable once Linq,Arithmetic : só a capacidade inicial do StringBuilder; o texto é o mesmo.
         var safe = new StringBuilder(Math.Min(text.Length, MaxLength + 8));
         foreach (var c in text)
         {

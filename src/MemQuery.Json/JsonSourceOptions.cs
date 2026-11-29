@@ -37,7 +37,6 @@ public sealed class JsonSourceOptions
             PropertyNameCaseInsensitive = true,
             MaxDepth = MaxDepth,
             ReadCommentHandling = JsonCommentHandling.Disallow,
-            AllowTrailingCommas = false,
             NumberHandling = JsonNumberHandling.Strict,
         });
     }

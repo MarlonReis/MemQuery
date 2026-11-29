@@ -101,7 +101,7 @@ public static partial class Query
 
     private static IEnumerable<DateTime> DateSeries(DateTime start, DateTime stop, TimeSpan step)
     {
-        var ascending = step > TimeSpan.Zero;
+        var ascending = step == step.Duration();   // passo positivo (zero é rejeitado em GenerateSeries)
         for (var current = start; ascending ? current <= stop : current >= stop;)
         {
             yield return current;

@@ -97,6 +97,7 @@ internal sealed class JsonWindow
             return false;
         }
 
+        // Stryker disable once Equality : com _start == 0 a cópia é de um trecho sobre ele mesmo; ">= 0" só copia à toa.
         if (_start > 0)
         {
             Buffer.BlockCopy(_buffer, _start, _buffer, 0, _end - _start);
@@ -104,6 +105,7 @@ internal sealed class JsonWindow
             _start = 0;
         }
 
+        // Stryker disable once Equality,Arithmetic : aqui _start é 0 (a janela acabou de ser compactada) e ler um byte a mais antes de olhar o BOM não muda o resultado.
         do
         {
             ReadOnce();
@@ -131,6 +133,7 @@ internal sealed class JsonWindow
     {
         if (_end == _buffer.Length)
         {
+            // Stryker disable once Checked : o estouro exigiria um buffer acima de 1 GB, além de qualquer MaxBytes testável.
             Array.Resize(ref _buffer, checked(_buffer.Length * 2));
         }
 

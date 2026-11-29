@@ -43,5 +43,6 @@ internal sealed class JoinIndex<TItem, [DynamicallyAccessedMembers(JoinKey.KeyMe
         return new JoinIndex<TItem, TKey>(items, entries.ToLookup(e => e.Key, e => (e.Item, e.Index)));
     }
 
-    public IEnumerable<(TItem Item, int Index)> Matches(TKey key) => JoinKey.CanMatch(key) ? _lookup[key] : [];
+    // Chaves que não casam nunca entram no índice (Build), então o lookup já devolve vazio para elas.
+    public IEnumerable<(TItem Item, int Index)> Matches(TKey key) => _lookup[key];
 }

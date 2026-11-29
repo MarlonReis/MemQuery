@@ -65,6 +65,7 @@ internal sealed class JsonPath
     {
         var start = i + 2;
         var close = path.IndexOf("']", start, StringComparison.Ordinal);
+        // Stryker disable once Equality : a busca começa depois de "$['", então close nunca é 0 e "<= 0" equivale a "< 0".
         if (close < 0 || path.AsSpan(start, close - start).Contains('\''))
         {
             throw Invalid(path, "['nome'] fecha com '] e o nome não tem apóstrofos");
@@ -77,6 +78,7 @@ internal sealed class JsonPath
     private static JsonPathSegment ParseIndex(string path, ref int i)
     {
         var close = path.IndexOf(']', i);
+        // Stryker disable once Equality : a busca começa depois do '$', então close nunca é 0 e "<= 0" equivale a "< 0".
         if (close < 0 || !int.TryParse(path.AsSpan(i + 1, close - i - 1), NumberStyles.None, CultureInfo.InvariantCulture, out var index))
         {
             throw Invalid(path, "[n] tem um índice inteiro não negativo");
@@ -102,7 +104,7 @@ internal sealed class JsonPath
 
     /// <summary>Junta o caminho do item com o caminho relativo de uma exceção do System.Text.Json (<c>$.valor</c>).</summary>
     public static string Combine(string itemPath, string? relative)
-        => relative is null || relative.Length <= 1 || relative[0] != '$' ? itemPath : itemPath + relative[1..];
+        => relative is not null && relative.StartsWith('$') ? itemPath + relative[1..] : itemPath;
 
     private static void Append(StringBuilder text, JsonPathSegment segment)
     {

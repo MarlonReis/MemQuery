@@ -57,6 +57,7 @@ internal static class JoinKey
 
     private static readonly ConcurrentDictionary<Type, PropertyInfo[]> RuntimeCache = new();
 
+    // Stryker disable once Boolean : tipos anônimos são selados, então herdar ou não o atributo não muda nada.
     private static bool IsAnonymous(Type type)
         => type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)
            && type.Name.Contains("AnonymousType", StringComparison.Ordinal);
