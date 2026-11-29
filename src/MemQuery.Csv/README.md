@@ -1,27 +1,431 @@
 # MemQuery.Csv
 
-Entrada e saída CSV (RFC 4180) para o [MemQuery](https://www.nuget.org/packages/MemQuery), sem dependências.
+[![NuGet](https://img.shields.io/nuget/v/MemQuery.Csv.svg?label=NuGet)](https://www.nuget.org/packages/MemQuery.Csv)
+[![Downloads](https://img.shields.io/nuget/dt/MemQuery.Csv.svg?label=downloads)](https://www.nuget.org/packages/MemQuery.Csv)
+[![CI](https://github.com/MarlonReis/MemQuery/actions/workflows/ci.yml/badge.svg)](https://github.com/MarlonReis/MemQuery/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE)
 
-```cs
-using MemQuery.Csv;
+Leitura e escrita de CSV (RFC 4180) para o [MemQuery](https://www.nuget.org/packages/MemQuery), sem dependências:
+`CsvQuery.FromCsv(texto, CsvOptions.PtBr).As<T>()` vira uma `Query<T>`, e `ToCsv(mapa)` grava o resultado de volta,
+com proteção contra injeção de fórmulas em planilhas.
 
-var mapa = CsvMap.For<Venda>(m => m
-    .Column("loja", v => v.Loja)
-    .Column("valor", v => v.Valor));
-
-var grandes = CsvQuery.FromCsv(texto, CsvOptions.PtBr)
-    .As(mapa)                            // compatível com Native AOT
-    .Where(v => v.Valor).GreaterThan(100m)
-    .ToList();
-```
+## Principais recursos
 
 - **Parser próprio em streaming:** aspas, aspas escapadas, quebras de linha dentro do campo, BOM, CRLF e LF.
-- **Opções:** delimitador, cabeçalho, cultura (padrão `InvariantCulture`), trim, vazio como `null` e comentários;
-  predefinições `CsvOptions.Rfc4180` e `CsvOptions.PtBr` (`;` e cultura pt-BR).
-- **Mapeamento:** por nome do cabeçalho, por `[CsvColumn]` ou por índice; records e construtores imutáveis, nulos,
-  enums, `DateOnly`, `TimeOnly` e `decimal`. `AsRows()` devolve cada linha como dicionário.
-- **Erros:** `CsvFormatException` (SQLSTATE `22P04`) com linha, registro e coluna; o valor só aparece se pedido.
-  Modo opcional que pula linhas inválidas e preenche um relatório.
-- **Saída:** `ToCsv` com proteção contra injeção de fórmulas em planilhas.
+- **Padrão brasileiro pronto:** `CsvOptions.PtBr` usa `;` e a cultura pt-BR (`4980,96`); `CsvOptions.Rfc4180` usa
+  `,` e a cultura invariante.
+- **Seis formas de mapear:** por nome do cabeçalho (`As<T>()`), por `[CsvColumn]`, por `CsvMap<T>`, por
+  `ICsvRecord<T>`, por delegate ou como dicionário (`AsRows()`). As quatro últimas não usam reflexão.
+- **Linhas inválidas sob controle:** `CsvFormatException` (SQLSTATE `22P04`) com linha, registro e coluna, ou o modo
+  que pula a linha e registra o erro num `CsvReport`.
+- **Escrita segura:** `ToCsv` prefixa com `'` os textos que começam com `=`, `+`, `-`, `@`, tabulação ou CR.
+- **Limites e privacidade:** tamanho de campo e de registro, número de registros e de colunas; o valor lido só
+  aparece na mensagem de erro se você pedir.
 
-Documentação completa: <https://github.com/MarlonReis/MemQuery>.
+## Instalação
+
+```bash
+dotnet add package MemQuery.Csv
+```
+
+```xml
+<PackageReference Include="MemQuery.Csv" Version="0.1.0" />
+```
+
+| Framework | Suporte |
+| --- | --- |
+| .NET 8 (LTS) | sim |
+| .NET 9 | sim |
+| .NET 10 (LTS) | sim |
+
+O pacote instala o [MemQuery](https://www.nuget.org/packages/MemQuery) como dependência.
+
+## Início rápido
+
+A tabela de rubricas (S-1010) e os itens de remuneração (S-1200) chegaram em CSV de sistemas diferentes: um no
+padrão brasileiro, outro no RFC 4180. Os itens com rubrica fora da tabela são gravados de volta em CSV pt-BR:
+
+[//]: # (snippet: pkg-csv-nao-cadastradas)
+
+```csharp
+using MemQuery.Csv;
+
+var rubricas = CsvQuery.FromCsv(Massa.CsvRubricas, CsvOptions.PtBr).AsRecord<RubricaCsv>();   // ';' e vírgula decimal
+var itens = CsvQuery.FromCsv(Massa.CsvRemuneracao, CsvOptions.Rfc4180).As(Mapas.Item);       // ',' e ponto decimal
+
+var naoCadastradas = itens
+    .WhereNotExists(i => rubricas.Where(r => r.CodRubr).EqualTo(i.CodRubr));  // NOT EXISTS (SELECT ... rubricas)
+
+string csv = naoCadastradas.ToCsv(Mapas.Item, CsvOptions.PtBr);            // de volta para CSV, agora em pt-BR
+```
+
+[//]: # (result: pkg-csv-nao-cadastradas)
+
+| Resultado |
+| --- |
+| cpfTrab;perApur;ideDmDev;perRef;nrInscEstab;codLotacao;matricula;codRubr;ideTabRubr;qtdRubr;fatorRubr;vrRubr |
+| 94567890396;2026-10;FOL202610-2002;2026-10;97316482000206;LOJA;2002;PREMIO;TAB01;;;350,00 |
+
+O SQL equivalente:
+
+```sql
+SELECT * FROM itens i
+WHERE NOT EXISTS (SELECT 1 FROM rubricas r WHERE r.codRubr = i.codRubr);
+```
+
+## Como o pacote se encaixa
+
+O núcleo não conhece CSV. Este pacote lê e grava o texto, e o núcleo faz a consulta:
+
+![Da fonte CSV à Query: FromCsv, mapeamento, linhas inválidas e escrita com ToCsv](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/csv-fluxo.svg)
+
+Os três eventos do eSocial usados nos exemplos e como eles se ligam:
+
+![Relação entre S-1010, S-1200 e S-1210](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/esocial-er.svg)
+
+## Guia dos recursos
+
+### Os dados dos exemplos
+
+Os exemplos usam uma massa fictícia do eSocial, leiaute S-1.3, na competência 2026-10:
+
+- 15 eventos **S-1010** (tabela de rubricas do empregador);
+- 6 eventos **S-1200** (remuneração de 6 trabalhadores, um deles com férias e diferenças de período anterior);
+- 5 eventos **S-1210** (pagamentos; um trabalhador ficou sem pagamento de propósito).
+
+`Eventos.S1010()`, `Eventos.S1200()` e `Eventos.S1210()` leem os XML com o MemQuery.Xml, e `Rubricas()`, `Itens()`
+e `Pagamentos()` achatam os eventos nos records abaixo. Os modelos completos dos três eventos foram gerados dos XSDs
+oficiais. O código das visões está em
+[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/samples/MemQuery.Docs.Samples/ESocial/Visoes.cs).
+
+Em CSV, os mesmos dados estão em `rubricas.csv` (S-1010, pt-BR), `remuneracao.csv` (S-1200, RFC 4180) e
+`pagamentos.csv` (S-1210, pt-BR).
+
+### CsvOptions.PtBr e mapeamento por nome
+
+`As<T>()` liga cada coluna do cabeçalho à propriedade ou ao parâmetro do construtor de mesmo nome, sem diferenciar
+maiúsculas. Os três maiores pagamentos do S-1210:
+
+```sql
+SELECT cpfBenef, dtPgto, vrLiq FROM pagamentos ORDER BY vrLiq DESC FETCH FIRST 3 ROWS ONLY;
+```
+
+[//]: # (snippet: csv-ptbr)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+
+var pagamentos = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr)     // ';' e "4980,96"
+    .As<Pagamento>()                                                           // por nome: cpfBenef → CpfBenef
+    .OrderByDescending(p => p.VrLiq)
+    .Take(3)
+    .Select(p => new { p.CpfBenef, p.DtPgto, p.VrLiq });
+```
+
+[//]: # (result: csv-ptbr)
+
+| CpfBenef | DtPgto | VrLiq |
+| --- | --- | --- |
+| 95678901451 | 2026-11-05 | 16094.14 |
+| 91234567016 | 2026-11-05 | 4980.96 |
+| 92345678119 | 2026-11-05 | 3225.19 |
+
+### CsvMap: mapeamento sem reflexão
+
+Um `CsvMap<T>` declara as colunas uma vez e serve para ler (`Reads`) e para gravar (`ToCsv`). O mapa dos itens do
+S-1200 e o resumo de rubricas usados nos exemplos:
+
+[//]: # (snippet: tipo-csv-map)
+
+```csharp
+public static class Mapas
+{
+    /// <summary>Lê e grava <c>remuneracao.csv</c> (RFC 4180, ponto decimal).</summary>
+    public static CsvMap<ItemRemuneracao> Item { get; } = CsvMap.For<ItemRemuneracao>(m => m
+        .Column("cpfTrab", i => i.CpfTrab)
+        .Column("perApur", i => i.PerApur)
+        .Column("ideDmDev", i => i.IdeDmDev)
+        .Column("perRef", i => i.PerRef)
+        .Column("nrInscEstab", i => i.NrInscEstab)
+        .Column("codLotacao", i => i.CodLotacao)
+        .Column("matricula", i => i.Matricula)
+        .Column("codRubr", i => i.CodRubr)
+        .Column("ideTabRubr", i => i.IdeTabRubr)
+        .Column("qtdRubr", i => i.QtdRubr)
+        .Column("fatorRubr", i => i.FatorRubr)
+        .Column("vrRubr", i => i.VrRubr)
+        .Reads(r => new ItemRemuneracao(r["cpfTrab"]!, r["perApur"]!, r["ideDmDev"]!, r["perRef"]!, r["nrInscEstab"]!,
+            r["codLotacao"]!, r["matricula"], r["codRubr"]!, r["ideTabRubr"]!, r.Get<decimal?>("qtdRubr"),
+            r.Get<decimal?>("fatorRubr"), r.Get<decimal>("vrRubr"))));
+
+    /// <summary>Grava um resumo por rubrica.</summary>
+    public static CsvMap<Rubrica> Resumo { get; } = CsvMap.For<Rubrica>(m => m
+        .Column("codRubr", r => r.CodRubr)
+        .Column("dscRubr", r => r.DscRubr)
+        .Column("natRubr", r => r.NatRubr));
+}
+```
+
+Os itens do S-1200 por período de referência, lidos com esse mapa:
+
+```sql
+SELECT perRef, COUNT(*) AS itens, SUM(vrRubr) AS total FROM itens GROUP BY perRef;
+```
+
+[//]: # (snippet: csv-map)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+
+var porPeriodo = CsvQuery.FromCsv(Massa.CsvRemuneracao, CsvOptions.Rfc4180)   // ',' e ponto decimal
+    .As(Mapas.Item)                                                             // CsvMap<ItemRemuneracao>
+    .GroupBy(i => i.PerRef)
+    .Select(g => new { PerRef = g.Key, Itens = g.Count(), Total = g.Sum(i => i.VrRubr) });
+```
+
+[//]: # (result: csv-map)
+
+| PerRef | Itens | Total |
+| --- | --- | --- |
+| 2026-10 | 31 | 54863.13 |
+| 2026-08 | 2 | 446.88 |
+
+### CsvColumn, ICsvRecord, delegate e AsRows
+
+`[CsvColumn("nome")]` ou `[CsvColumn(Index = n)]` liga uma propriedade a outra coluna. `ICsvRecord<T>` é um método
+estático `Read(CsvRecord)`, sem reflexão:
+
+[//]: # (snippet: tipo-csv-column)
+
+```csharp
+public sealed record LinhaDePagamento(
+    [property: CsvColumn("cpfBenef")] string Beneficiario,
+    [property: CsvColumn("ideDmDev")] string Demonstrativo,
+    [property: CsvColumn(Index = 6)] decimal Liquido);
+```
+
+[//]: # (snippet: tipo-csv-record)
+
+```csharp
+public sealed record RubricaCsv(string CodRubr, int Natureza, bool Desconto) : ICsvRecord<RubricaCsv>
+{
+    /// <summary>Lê um registro; o registro só vale durante a chamada.</summary>
+    /// <param name="record">O registro atual.</param>
+    /// <returns>O item lido.</returns>
+    public static RubricaCsv Read(CsvRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        return new(record["codRubr"]!, record.Get<int>("natRubr"), record.Get<int>("tpRubr") == 2);
+    }
+}
+```
+
+As quatro formas sobre `pagamentos.csv` e `rubricas.csv`:
+
+[//]: # (snippet: csv-leitores)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+
+var porDelegate = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr)
+    .As(r => new { Cpf = r["cpfBenef"], Liquido = r.Get<decimal>("vrLiq") })          // As(Func<CsvRecord, T>)
+    .Sum(x => x.Liquido);
+var porLinha = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr).AsRows()          // CsvRow: um dicionário
+    .Where(r => r["ideDmDev"]).EndsWith("-1003")
+    .Select(r => r.Get<decimal>("vrLiq")).Single();
+var porAtributo = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr).As<LinhaDePagamento>()
+    .Where(l => l.Demonstrativo).EqualTo("FOL202610-2001").Single().Liquido;
+var porRecord = CsvQuery.FromCsv(Massa.CsvRubricas, CsvOptions.PtBr).AsRecord<RubricaCsv>()
+    .Where(r => r.Desconto).IsTrue().Count();
+
+var resultado = new { TotalPago = porDelegate, DaElisa = porLinha, DaCarla = porAtributo, RubricasDeDesconto = porRecord };
+```
+
+[//]: # (result: csv-leitores)
+
+| TotalPago | DaElisa | DaCarla | RubricasDeDesconto |
+| --- | --- | --- | --- |
+| 29983.76 | 16094.14 | 2945.99 | 7 |
+
+### Outras opções de leitura
+
+Sem cabeçalho, outro delimitador, comentários, espaços em volta e campo vazio como `NULL`:
+
+[//]: # (snippet: csv-opcoes)
+
+```csharp
+using System.Globalization;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+
+var exportado = """
+    # exportado pelo ponto eletrônico
+    1001|"Ana Souza"|10,00|
+    2001|"Carla Mendes"|  |40,00
+    """;
+var opcoes = new CsvOptions
+{
+    HasHeader = false,                                  // sem cabeçalho: colunas por posição
+    Delimiter = '|',
+    Culture = CultureInfo.GetCultureInfo("pt-BR"),      // vírgula decimal
+    CommentPrefix = '#',
+    Trim = true,
+    EmptyAsNull = true,                                 // campo vazio vira NULL
+};
+
+var horas = CsvQuery.FromCsv(exportado, opcoes)
+    .As(r => new { Matricula = r[0], Nome = r[1], HorasExtras = r.Get<decimal?>(2), HorasNoturnas = r.Get<decimal?>(3) });
+```
+
+[//]: # (result: csv-opcoes)
+
+| Matricula | Nome | HorasExtras | HorasNoturnas |
+| --- | --- | --- | --- |
+| 1001 | Ana Souza | 10.00 | NULL |
+| 2001 | Carla Mendes | NULL | 40.00 |
+
+### Linhas inválidas
+
+Com `OnInvalidRow = CsvInvalidRowHandling.Skip`, a linha que não converte é pulada e o erro vai para o `CsvReport`:
+
+[//]: # (snippet: csv-invalidas)
+
+```csharp
+using System.Globalization;
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+
+var csv = "cpfBenef;vrLiq\n91234567016;4980,96\n92345678119;três mil\n93456789211;2945,99\n";
+var relatorio = new CsvReport();
+var opcoes = new CsvOptions
+{
+    Delimiter = ';',
+    Culture = CultureInfo.GetCultureInfo("pt-BR"),
+    OnInvalidRow = CsvInvalidRowHandling.Skip,          // a linha inválida é pulada...
+    Report = relatorio,                                  // ...e registrada aqui
+};
+
+var total = CsvQuery.FromCsv(csv, opcoes).As(r => r.Get<decimal>("vrLiq")).Sum(v => v);
+var erro = relatorio.Errors.Single();
+
+var resultado = new { Total = total, Puladas = relatorio.SkippedRows, erro.LineNumber, erro.ColumnName, erro.SqlState, erro.Message };
+```
+
+[//]: # (result: csv-invalidas)
+
+| Total | Puladas | LineNumber | ColumnName | SqlState | Message |
+| --- | --- | --- | --- | --- | --- |
+| 7926.95 | 1 | 3 | vrLiq | 22P04 | Valor que não converte para Decimal (linha 3, registro 2, coluna 'vrLiq'). |
+
+### Escrita com ToCsv
+
+`ToCsv(mapa, opções)` devolve o texto, e a sobrecarga com `TextWriter` grava direto num arquivo ou stream. Com
+`EscapeFormulas` (ligado por padrão), um texto que começa com `=` sai com `'` na frente:
+
+[//]: # (snippet: csv-escrita)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+
+var rubricas = Eventos.S1010().Rubricas().Where(r => r.NatRubr).In(9201, 9203)
+    .Append(new Rubrica("X", "TAB01", "2026-10", "=SOMA(A1:A9)", 9999, 3, "00", 0, "00"));
+
+var csv = rubricas.ToCsv(Mapas.Resumo, CsvOptions.PtBr);          // EscapeFormulas = true por padrão
+var resultado = csv.TrimEnd().Split('\n').Select(l => l.TrimEnd('\r'));
+```
+
+[//]: # (result: csv-escrita)
+
+| Resultado |
+| --- |
+| codRubr;dscRubr;natRubr |
+| INSS;INSS do empregado;9201 |
+| IRRF;IRRF mensal;9203 |
+| IRRFFER;IRRF sobre férias;9203 |
+| X;'=SOMA(A1:A9);9999 |
+
+## Desempenho, AOT e segurança
+
+- O parser lê um registro por vez de `string`, `Stream` ou `TextReader`, sem carregar o arquivo inteiro.
+- O pacote é marcado com `IsAotCompatible` e `IsTrimmable`. `As<T>()` usa reflexão, mas preserva os construtores e
+  as propriedades públicas de `T` com `[DynamicallyAccessedMembers]`, então não gera aviso de trimming. `CsvMap<T>`,
+  `ICsvRecord<T>`, um delegate e `AsRows()` dispensam reflexão.
+- Limites padrão: campo de até 1 MB, registro de até 4 MB, 10 milhões de registros e 1.024 colunas. Passar de um
+  limite lança `CsvFormatException`:
+
+[//]: # (snippet: seguranca-csv)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+
+var limites = new CsvOptions { MaxRecords = 10, MaxColumns = 20, MaxFieldLength = 200, MaxRecordLength = 4_096, IncludeFieldInErrors = false };
+object resultado;
+try
+{
+    resultado = CsvQuery.FromCsv(Massa.CsvRemuneracao, limites).AsRows().Count();          // 33 registros
+}
+catch (CsvFormatException e)
+{
+    resultado = new { e.SqlState, e.RecordNumber, e.Message };
+}
+```
+
+[//]: # (result: seguranca-csv)
+
+| SqlState | RecordNumber | Message |
+| --- | --- | --- |
+| 22P04 | 11 | O arquivo passou do limite de 10 registros. Aumente CsvOptions.MaxRecords se o arquivo for confiável (linha 12, registro 11, coluna 'cpfTrab'). |
+
+- `IncludeFieldInErrors` é `false` por padrão: a mensagem de erro diz a linha e a coluna, mas não o valor, que pode
+  ter dados pessoais.
+- `EscapeFormulas` é `true` por padrão e protege quem abre o CSV gerado numa planilha.
+
+## Tratamento de erros
+
+Valor que não converte, aspas sem fechar e limite ultrapassado lançam `CsvFormatException`, com SQLSTATE `22P04` e as
+propriedades `LineNumber`, `RecordNumber`, `ColumnName` e `ColumnIndex`. Um valor pago com letra no lugar do dígito:
+
+[//]: # (snippet: erro-csv)
+
+```csharp
+using MemQuery.Docs.Samples;
+using MemQuery.Csv;
+
+var csv = Massa.CsvPagamentos.Replace("2737,48", "2.737,4x", StringComparison.Ordinal);
+object resultado;
+try
+{
+    resultado = CsvQuery.FromCsv(csv, CsvOptions.PtBr).As<Pagamento>().SumOrZero(p => p.VrLiq);
+}
+catch (CsvFormatException e)
+{
+    resultado = new { Excecao = e.GetType().Name, e.SqlState, e.LineNumber, e.RecordNumber, e.ColumnName, e.ColumnIndex, e.Message };
+}
+```
+
+[//]: # (result: erro-csv)
+
+| Excecao | SqlState | LineNumber | RecordNumber | ColumnName | ColumnIndex | Message |
+| --- | --- | --- | --- | --- | --- | --- |
+| CsvFormatException | 22P04 | 5 | 4 | vrLiq | 6 | Valor que não converte para Decimal (linha 5, registro 4, coluna 'vrLiq'). |
+
+## Pacotes relacionados e links
+
+- [MemQuery](https://www.nuget.org/packages/MemQuery):
+  o núcleo: consultas com a semântica do SQL sobre qualquer coleção.
+- [MemQuery.Xml](https://www.nuget.org/packages/MemQuery.Xml):
+  leitura segura de documentos XML, como os eventos originais do eSocial.
+- [MemQuery.Json](https://www.nuget.org/packages/MemQuery.Json):
+  a mesma ideia para JSON e NDJSON, sem reflexão.
+
+- Documentação completa, com todos os recursos: [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
+- Mudanças de cada versão: [CHANGELOG](https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md).
+- Código e testes dos exemplos deste README:
+  [samples/MemQuery.Docs.Samples](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Docs.Samples).
+
+Dúvidas, erros e sugestões: [issues no GitHub](https://github.com/MarlonReis/MemQuery/issues). Licença [MIT](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE).

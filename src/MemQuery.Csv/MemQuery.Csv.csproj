@@ -2,8 +2,8 @@
   <PropertyGroup>
     <RootNamespace>MemQuery.Csv</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Description>Entrada e saída CSV (RFC 4180) para o MemQuery, sem dependências: CsvQuery.FromCsv(texto).As&lt;T&gt;(). Parser em streaming, mapeamento compatível com Native AOT e proteção contra injeção de CSV.</Description>
-    <PackageTags>$(PackageTags);csv;rfc4180;tsv;parser</PackageTags>
+    <Description>Leitura e escrita de CSV (RFC 4180) para o MemQuery, sem dependências: CsvQuery.FromCsv(texto, CsvOptions.PtBr).As&lt;T&gt;() vira uma Query&lt;T&gt; lida em streaming. Padrão brasileiro pronto, mapeamento compatível com Native AOT, relatório de linhas inválidas e proteção contra injeção de CSV.</Description>
+    <PackageTags>$(PackageTags);csv;rfc4180;tsv;parser;pt-br</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MemQuery\MemQuery.csproj" />
