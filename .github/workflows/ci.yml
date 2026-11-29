@@ -49,7 +49,7 @@ jobs:
           for p in MemQuery MemQuery.Json MemQuery.Csv; do
             python3 .github/scripts/coverage_gate.py "$p" 0.95 0.90 coverage/*/coverage.cobertura.xml
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.os == 'ubuntu-latest'
         with:
           name: coverage
@@ -93,7 +93,7 @@ jobs:
             dotnet build -c Release "src/MemQuery.$p"
           done
       - run: docfx docs/docfx.json --warningsAsErrors
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: site
           path: docs/_site
@@ -115,7 +115,7 @@ jobs:
       - run: dotnet pack -c Release -o artifacts -warnaserror
       - name: confere o conteúdo dos pacotes
         run: python3 .github/scripts/check_packages.py artifacts
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: packages
           path: artifacts/*
@@ -130,7 +130,7 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet run -c Release -f net8.0 --project benchmarks/MemQuery.Benchmarks -- --budget --short
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: benchmarks
