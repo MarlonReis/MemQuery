@@ -21,10 +21,10 @@ StrykerOutput/
 BenchmarkDotNet.Artifacts/
 
 # DocFX
-docs/_site/
-docs/api/*.yml
-docs/api/.manifest
-docs/obj/
+docs/
+CLAUDE.md
+*.bundle
+*.patch
 
 # IDEs e editores
 .idea/
@@ -35,6 +35,7 @@ docs/obj/
 *.userprefs
 *.DotSettings.user
 *.swp
+legacy-original/
 *~
 
 # Sistema operacional
