@@ -91,7 +91,7 @@ const string XML = """
 
 var itens = XmlQuery.FromXml(XML)        // a fonte: o texto do XML
     .As<EventoS1200>()                   // o modelo C# do leiaute
-    .FromItem()                          // FROM: o documento é uma linha
+    .FromItem()                          // FROM: o documento, uma linha
     .Itens();                            // uma linha por itensRemun
 
 var proventos = itens

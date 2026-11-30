@@ -1,0 +1,8 @@
+flowchart TD
+    APP["Sua aplicação"] --> XML & JSON & CSV & INP & DI
+    XML["MemQuery.Xml"] --> FQ
+    JSON["MemQuery.Json"] --> FQ
+    CSV["MemQuery.Csv"] --> FQ
+    INP["MemQuery.InPlace"] --> FQ
+    DI["MemQuery.Extensions.DependencyInjection"] --> FQ
+    FQ["MemQuery (núcleo + analisadores MQ0001 a MQ0004)"] --> BCL[".NET 8, 9 e 10 (BCL)"]
