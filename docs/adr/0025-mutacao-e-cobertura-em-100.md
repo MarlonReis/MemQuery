@@ -15,7 +15,10 @@ personalizados dos agregadores e as mensagens de erro. O Stryker 5.1 também nã
 
 - Cada pacote publicado (MemQuery, Json, Csv, Xml, InPlace, Extensions.DependencyInjection e Analyzers) tem um
   `stryker-config.*.json` com `thresholds.break` em 100, rodado a partir de `src/<pacote>` com os projetos de teste
-  explícitos. O `mutation.yml` roda os sete numa matriz, toda segunda e sob demanda.
+  explícitos. O `mutation.yml` roda os sete numa matriz na esteira:
+  em todo pull request e push na `main` que mexa em `src/`, `tests/`, nas configurações do Stryker ou no SDK,
+  e também toda segunda e sob demanda. Abaixo de 100% o Stryker sai com erro e o job falha. Um push novo no mesmo
+  PR cancela a rodada anterior.
 - O `coverage_gate.py` exige 100% de linhas e de ramos de cada pacote, medidos no relatório do projeto de teste
   que mais o cobre (a regra de antes, agora para os sete pacotes).
 - Os testes conferem comportamento: valores, ordem, mensagens e texto SQL exatos. Ficam em `tests/*/Mutation/` e
@@ -36,8 +39,9 @@ personalizados dos agregadores e as mensagens de erro. O Stryker 5.1 também nã
 
 ## Consequências
 
-- Uma mudança que derruba um mutante ou um ramo quebra o CI (cobertura) ou o `mutation.yml` (semanal), e o
+- Uma mudança que derruba um mutante ou um ramo quebra o CI (cobertura) ou o `mutation.yml` no próprio PR, e o
   autor decide entre um teste novo, uma simplificação ou uma anotação justificada, revisada no PR.
-- O `mutation.yml` leva cerca de duas horas somando os sete pacotes; o núcleo é o mais lento.
+- O `mutation.yml` leva cerca de duas horas somando os sete pacotes; como os pacotes rodam em paralelo, o PR
+  espera pelo mais lento, o núcleo (perto de 1h30). PRs só de documentação não disparam o workflow.
 - As anotações são procuráveis com `grep -rn "Stryker disable" src`, e cada uma diz por que o mutante é
   equivalente.
