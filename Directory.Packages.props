@@ -20,6 +20,6 @@
     <!-- Testes de propriedade dos pacotes JSON e CSV (ADR 0013, D2). -->
     <PackageVersion Include="FsCheck" Version="3.6.0" />
     <!-- Só nos benchmarks: linha de base do leitor CSV (ADR 0018). Nunca referenciado por pacote publicado. -->
-    <PackageVersion Include="CsvHelper" Version="33.1.0" />
+    <PackageVersion Include="CsvHelper" Version="34.1.0" />
   </ItemGroup>
 </Project>
