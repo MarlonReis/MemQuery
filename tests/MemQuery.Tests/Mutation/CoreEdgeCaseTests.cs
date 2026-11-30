@@ -142,6 +142,22 @@ public class CoreEdgeCaseTests
         Assert.Equal([new Item("a", 0), new Item(null, 0), new Item(null, 9)], r.Rows);
     }
 
+    [Fact]
+    public void Merge_SourceRowsThatFailTheCondition_DoNotCountAsASecondMatch()
+    {
+        Item[] estoque = [new("a", 1)];
+        Item[] entrada = [new("a", 5), new("a", -1)];
+        var r = estoque.AsQuery().Merge(entrada, e => e.Sku, n => n.Sku)
+            .WhenMatchedUpdate((_, n) => n.Qtd > 0, (e, n) => e with { Qtd = n.Qtd })
+            .Execute();
+
+        Assert.Equal([new Item("a", 5)], r.Rows);
+    }
+
+    [Fact]
+    public void GenerateSeries_DescendingStopsBeforeOverflow()
+        => Assert.Equal([(sbyte)-125, (sbyte)-127], Query.GenerateSeries<sbyte>(-125, -128, -2).ToArray());
+
     /// <summary>Comparador que diz que tudo é igual: nem assim a chave NULL casa.</summary>
     private sealed class TudoIgual : IEqualityComparer<string?>
     {
