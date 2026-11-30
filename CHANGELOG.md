@@ -53,6 +53,8 @@ Decisões no ADR 0026.
   três valores, o resolvedor de frames usa sentinelas fora da partição, o CSV tem um conversor por tipo, `LPAD` e
   `RPAD` montam o preenchimento sem laço, e guardas redundantes saíram (`NULLIF`, `Comparers.Equality`,
   `JoinIndex.Matches`, um `catch` inalcançável do XML).
+- `MERGE`, `GENERATE_SERIES` e o motor de janelas reescritos sem mudar comportamento para que o Stryker teste todos
+  os mutantes desses métodos (antes caíam em "Safe Mode" e não eram testados).
 - `Maybe<T>.GetHashCode` combina estado e valor numa só chamada; o resultado continua consistente com `Equals`.
 
 ### Documentação: README de cada pacote para o nuget.org

@@ -33,8 +33,12 @@ personalizados dos agregadores e as mensagens de erro. O Stryker 5.1 também nã
   - laços que só encerram mais cedo (o resultado já não muda);
   - dicas de execução sem efeito no resultado (`EnableConcurrentExecution`, `SingleWriter`, `ConfigureAwait`);
   - `First` depois de a existência do elemento já ter sido verificada;
+  - `checked` cuja ausência faz o inteiro dar a volta e parar a série do mesmo jeito (`GENERATE_SERIES`);
   - verificação de cancelamento que o `CodeAction` já faz antes de chamar o corretor;
   - fronteiras em que os dois lados dão o mesmo valor (distância 0 e -0, chave já no grupo de pares).
+- Código que o Stryker não consegue mutar sem quebrar a compilação (ele entra em "Safe Mode" e descarta todos os
+  mutantes do método) é reescrito para que cada mutante compile: atribuição definida antes de `try`, padrão `is not`
+  trocado por teste de nulo, lambda condicional extraída para um método.
 - `ignore-methods` continua só com as validações de argumento da BCL e os construtores de exceção, como antes.
 
 ## Consequências

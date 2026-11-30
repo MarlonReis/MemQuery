@@ -28,7 +28,7 @@ internal static class WindowEngine
             var partition = new WindowPartition<T>(
                 Array.ConvertAll(indexes, i => items[i]),
                 (a, b) => IsPeer(keys[indexes[a]], keys[indexes[b]]),
-                RangeKey<TOrder>.Converter is { } convert ? position => keys[indexes[position]] is { HasValue: true } k ? convert(k.Value) : null : null);
+                RangeValue(keys, indexes));
             Scatter(function, partition.Count, function.Compute(partition), indexes, values);
         }
 
@@ -36,6 +36,22 @@ internal static class WindowEngine
         {
             yield return (items[i], values[i]);
         }
+    }
+
+    /// <summary>Valor numérico da chave de ordenação na posição dada (para frames RANGE com deslocamento), ou nulo.</summary>
+    private static Func<int, double?>? RangeValue<TOrder>(List<Maybe<TOrder>> keys, int[] indexes)
+    {
+        var convert = RangeKey<TOrder>.Converter;
+        if (convert is null)
+        {
+            return null;
+        }
+
+        return position =>
+        {
+            var key = keys[indexes[position]];
+            return key.HasValue ? convert(key.Value) : null;
+        };
     }
 
     /// <summary>Índices das linhas de cada partição, ordenados (de forma estável) pelo ORDER BY da janela.</summary>
