@@ -1,0 +1,7 @@
+flowchart TD
+    A["Texto XML<br/>(um evento)"] --> B["XmlQuery.FromXml"]
+    B --> C["As&lt;EventoS1200&gt;()<br/>desserializa"]
+    C --> D["FromItem()<br/>Query de uma linha"]
+    D --> E["Itens()<br/>uma linha por itensRemun"]
+    E --> F["Where, GroupBy, JOIN..."]
+    F --> G["ToList, ToMap...<br/>materialização"]
