@@ -1,0 +1,7 @@
+flowchart TD
+    A["Tabela original<br/>(não muda)"] --> B["Update / Delete / Merge"]
+    B --> C["DmlResult"]
+    C --> D["Rows<br/>tabela nova"]
+    C --> E["Inserted"]
+    C --> F["Updated<br/>Old e New"]
+    C --> G["Deleted"]

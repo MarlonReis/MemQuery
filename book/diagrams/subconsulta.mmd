@@ -1,0 +1,5 @@
+flowchart TD
+    R["Consulta externa:<br/>cada rubrica r"] --> S["Subconsulta:<br/>itens com i.codRubr = r.codRubr"]
+    S --> Q{"Encontrou<br/>alguma linha?"}
+    Q -- "sim" --> E["EXISTS: r entra"]
+    Q -- "não" --> N["NOT EXISTS: r entra"]

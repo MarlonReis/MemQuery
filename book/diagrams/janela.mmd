@@ -1,0 +1,6 @@
+flowchart TD
+    A["Linhas da consulta"] --> B["PARTITION BY<br/>grupos independentes"]
+    B --> C["ORDER BY<br/>dentro da partição"]
+    C --> D["Frame<br/>ROWS, RANGE ou GROUPS"]
+    D --> E["Função de janela<br/>sobre o frame"]
+    E --> F["(Item, Valor)<br/>todas as linhas continuam"]
