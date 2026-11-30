@@ -58,7 +58,7 @@ public class ReadmeConsistencyTests
         }
 
         schemas.Compile();
-        var documents = MarkdownDocs.Readmes
+        var documents = MarkdownDocs.Pages
             .SelectMany(f => MarkdownDocs.Blocks(f, MarkdownDocs.Read(f)))
             .SelectMany(b => XmlLiterals(b.Code).Select(xml => (Where: $"{MarkdownDocs.Relative(b.File)}:{b.Line}", Xml: xml)))
             .ToList();

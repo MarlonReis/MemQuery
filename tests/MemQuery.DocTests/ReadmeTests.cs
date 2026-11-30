@@ -20,7 +20,7 @@ public partial class ReadmeTests
     {
         var snippets = MarkdownDocs.SupportSnippets().ToDictionary(s => s.Id, StringComparer.Ordinal);
         var problems = new List<string>();
-        foreach (var file in MarkdownDocs.Readmes)
+        foreach (var file in MarkdownDocs.Pages)
         {
             foreach (var block in MarkdownDocs.Blocks(file, MarkdownDocs.Read(file)).Where(b => b.Id is not null && snippets.ContainsKey(b.Id)))
             {
@@ -50,7 +50,7 @@ public partial class ReadmeTests
     {
         var problems = new List<string>();
         var shown = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var file in MarkdownDocs.Readmes)
+        foreach (var file in MarkdownDocs.Pages)
         {
             var name = MarkdownDocs.Relative(file);
             var text = MarkdownDocs.Read(file);
@@ -74,7 +74,7 @@ public partial class ReadmeTests
         var compiled = CompiledExamples.All.Value;
         var update = Environment.GetEnvironmentVariable("MQ_ATUALIZAR_README") == "1";
         var problems = new List<string>();
-        foreach (var file in MarkdownDocs.Readmes)
+        foreach (var file in MarkdownDocs.Pages)
         {
             var text = MarkdownDocs.Read(file);
             if (compiled.Any(c => c.Assembly is null && c.Methods.Values.Any(e => e.File == file)))

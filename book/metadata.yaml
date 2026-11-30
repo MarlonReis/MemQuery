@@ -1,0 +1,40 @@
+# Metadados do livro: valem para o PDF (KDP Paperback) e para o EPUB (eBook Kindle).
+title: "MemQuery na prática"
+subtitle: "Consultas SQL em memória para .NET, com exemplos do eSocial"
+author: "Marlon Reis"
+lang: pt-BR
+date: "2026"
+edicao: "1ª edição"
+versao-lib: "0.1.0"
+isbn-impresso: "ISBN a definir"
+isbn-ebook: "ISBN a definir"
+rights: "© 2026 Marlon Reis. Todos os direitos reservados. Código dos exemplos sob licença MIT."
+publisher: "Edição do autor"
+subject: "Programação .NET; C#; SQL; eSocial"
+description: >-
+  Guia completo do MemQuery, biblioteca C# de consultas fluentes em memória no estilo SQL + LINQ,
+  com leitura de XML, JSON e CSV, ilustrado com os eventos S-1010, S-1200 e S-1210 do eSocial.
+cover-image: cover/out/capa-ebook.png
+css: epub/estilo.css
+# PDF: 6 x 9 polegadas, margem interna para até 500 páginas (tabela do KDP), sem sangria no miolo.
+documentclass: book
+classoption: [openright, twoside, 10pt]
+geometry:
+  - paperwidth=6in
+  - paperheight=9in
+  - inner=0.75in
+  - outer=0.5in
+  - top=0.7in
+  - bottom=0.75in
+  - headsep=0.2in
+  - footskip=0.35in
+mainfont: texgyrepagella
+mainfontoptions: [Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+sansfont: texgyreheros
+sansfontoptions: [Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+monofont: Inconsolatazi4
+monofontoptions: [Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold]
+linkcolor: black
+urlcolor: black
+toccolor: black
+colorlinks: true

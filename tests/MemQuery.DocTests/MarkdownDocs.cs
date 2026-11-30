@@ -40,6 +40,19 @@ internal static partial class MarkdownDocs
     /// <summary>O README do repositório e os READMEs dos pacotes: todos os blocos C# deles são marcados.</summary>
     public static IReadOnlyList<string> Readmes => [RootReadme, .. Packages.Select(PackageReadme)];
 
+    /// <summary>Os capítulos e apêndices do livro <c>book/chapters/*.md</c>, em ordem de leitura.</summary>
+    public static IReadOnlyList<string> Book =>
+    [
+        .. Directory.EnumerateFiles(Path.Combine(DocSources.RepositoryRoot, "book", "chapters"), "*.md")
+            .Order(StringComparer.Ordinal),
+    ];
+
+    /// <summary>
+    /// As páginas com exemplos marcados: os READMEs e os capítulos do livro. Cada página compila à parte (os tipos que
+    /// ela declara valem só para os exemplos dela), todo bloco C# tem marcador e toda tabela de resultado é conferida.
+    /// </summary>
+    public static IReadOnlyList<string> Pages => [.. Readmes, .. Book];
+
     /// <summary>Os guias de <c>docs/</c> (exceto ADRs): os blocos C# compilam e rodam, mas não precisam de marcador.</summary>
     public static IReadOnlyList<string> Guides =>
     [

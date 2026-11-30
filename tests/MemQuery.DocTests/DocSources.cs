@@ -40,11 +40,11 @@ internal static class DocSources
         var support = MarkdownDocs.SupportSnippets().Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
         return
         [
-            .. MarkdownDocs.Readmes.Concat(MarkdownDocs.Guides).SelectMany(file =>
+            .. MarkdownDocs.Pages.Concat(MarkdownDocs.Guides).SelectMany(file =>
             {
                 var text = MarkdownDocs.Read(file);
                 var results = MarkdownDocs.Results(text);
-                var readme = MarkdownDocs.Readmes.Contains(file, StringComparer.Ordinal);
+                var readme = MarkdownDocs.Pages.Contains(file, StringComparer.Ordinal);
                 return MarkdownDocs.Blocks(file, text)
                     .Where(b => (b.Language == "csharp" || (readme && b.Language == "cs")) && (b.Id is null || !support.Contains(b.Id)))
                     .Select(b => new DocExample(

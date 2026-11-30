@@ -1,0 +1,12 @@
+flowchart TD
+    F["Fonte: IEnumerable&lt;T&gt;, XML, JSON, CSV"] --> Q["Query&lt;T&gt; (nada foi lido)"]
+    Q --> W["WHERE: Condition → SqlBool"]
+    W --> J["JOIN / APPLY"]
+    J --> G["GROUP BY / HAVING"]
+    G --> S["SELECT: projeção, CASE, funções"]
+    S --> O["ORDER BY: NULLS FIRST/LAST"]
+    O --> P["OFFSET / FETCH / WITH TIES"]
+    P --> M{"Enumeração"}
+    M --> L["ToList, ToMap, ToSet..."]
+    M --> A["ToAsyncEnumerable, ToChannel"]
+    M --> E["Count, Sum, Max, AsScalar"]

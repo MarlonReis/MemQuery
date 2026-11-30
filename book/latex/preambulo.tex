@@ -1,0 +1,50 @@
+% Preâmbulo do PDF (KDP Paperback). Miolo em preto e branco: links e destaques sem cor.
+\graphicspath{{../}}  % o PDF é compilado em book/out; os diagramas ficam em book/diagrams
+\usepackage{fvextra}
+\usepackage{etoolbox}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[nonewpage]{imakeidx}
+\makeindex[title=Índice remissivo, columns=2, intoc]
+
+% Código: até 72 colunas cabem na linha; as mais longas (só dados) quebram com seta de continuação.
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},breaklines,breakanywhere,fontsize=\fontsize{8.6}{10.4}\selectfont}
+\renewenvironment{Shaded}{\begin{tcolorbox}[enhanced, breakable, colback=black!4, colframe=black!35, boxrule=0.4pt, arc=1pt, left=3pt, right=3pt, top=2pt, bottom=2pt]}{\end{tcolorbox}}
+\AtBeginEnvironment{longtable}{\small}
+
+% Cabeçalhos: página par com o título do livro, ímpar com o capítulo.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\thepage\quad\textsc{MemQuery na prática}}
+\fancyhead[RO]{\small\nouppercase{\leftmark}\quad\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+
+\titleformat{\chapter}[display]{\normalfont\sffamily\bfseries}{\large\MakeUppercase{\chaptertitlename}\ \thechapter}{8pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{20pt}{24pt}
+\titleformat{\section}{\normalfont\sffamily\bfseries\large}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries}{\thesubsection}{0.6em}{}
+\setcounter{secnumdepth}{1}
+\setcounter{tocdepth}{1}
+
+% Caixas dos capítulos: objetivos, armadilhas, dicas e resumo.
+\newtcolorbox{caixaobjetivos}{enhanced, breakable, colback=white, colframe=black, boxrule=0.8pt, sharp corners, title={\sffamily\bfseries Neste capítulo você vai}, coltitle=white, colbacktitle=black}
+\newtcolorbox{caixaarmadilha}{enhanced, breakable, colback=white, colframe=black, boxrule=0.4pt, leftrule=3pt, sharp corners, title={\sffamily\bfseries Armadilha}, coltitle=black, colbacktitle=black!10}
+\newtcolorbox{caixadica}{enhanced, breakable, colback=white, colframe=black!60, boxrule=0.4pt, leftrule=3pt, sharp corners, title={\sffamily\bfseries Dica}, coltitle=black, colbacktitle=black!5}
+
+% Folha de rosto; o subtítulo vem em \@title (o modelo do Pandoc o anexa ao título).
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+    \centering\sffamily
+    \vspace*{1.2in}
+    {\Huge\bfseries \@title\par}
+    \vfill
+    {\Large \@author\par}
+    \vspace{0.6in}
+  \end{titlepage}}
+\makeatother
+\AtBeginDocument{\frontmatter}
+\AtEndDocument{\printindex}

@@ -1,0 +1,23 @@
+erDiagram
+    S1010_RUBRICA ||--o{ S1200_ITEM : "codRubr"
+    S1200_DEMONSTRATIVO ||--|{ S1200_ITEM : "itensRemun"
+    S1200_DEMONSTRATIVO ||--o| S1210_PAGAMENTO : "cpf + ideDmDev"
+    S1010_RUBRICA {
+        string codRubr PK
+        int natRubr
+        int tpRubr
+        int codIncIRRF
+    }
+    S1200_DEMONSTRATIVO {
+        string cpfTrab
+        string ideDmDev PK
+    }
+    S1200_ITEM {
+        string codRubr FK
+        decimal vrRubr
+    }
+    S1210_PAGAMENTO {
+        string ideDmDev FK
+        date dtPgto
+        decimal vrLiq
+    }

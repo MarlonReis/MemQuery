@@ -7,7 +7,7 @@ namespace MemQuery.DocTests;
 
 /// <summary>
 /// As compilações dos exemplos, compartilhadas pelos testes: uma com os XML docs e os guias de <c>docs/</c> e uma por
-/// README. Cada README é uma página própria (a do pacote vai para o nuget.org), então os tipos que ele declara valem
+/// página com exemplos (READMEs e capítulos do livro). Cada página é própria (a do pacote vai para o nuget.org), então os tipos que ele declara valem
 /// só para os exemplos dele.
 /// </summary>
 internal static class CompiledExamples
@@ -44,13 +44,13 @@ internal static class CompiledExamples
     private static IReadOnlyList<ExampleCompiler.Result> Compile()
     {
         var markdown = DocSources.MarkdownExamples();
-        var readmes = MarkdownDocs.Readmes;
+        var readmes = MarkdownDocs.Pages;
         var shared = DocSources.XmlExamples().Concat(markdown.Where(e => !readmes.Contains(e.File, StringComparer.Ordinal))).ToArray();
         return
         [
             ExampleCompiler.Compile(shared, "MemQuery.DocExamples"),
-            .. readmes.Select((file, i) => ExampleCompiler.Compile(
-                [.. markdown.Where(e => e.File == file)], "MemQuery.DocExamples.Readme" + i.ToString(CultureInfo.InvariantCulture))),
+            .. readmes.Where(file => markdown.Any(e => e.File == file)).Select((file, i) => ExampleCompiler.Compile(
+                [.. markdown.Where(e => e.File == file)], "MemQuery.DocExamples.Page" + i.ToString(CultureInfo.InvariantCulture))),
         ];
     }
 }
