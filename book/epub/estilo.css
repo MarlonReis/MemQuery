@@ -1,19 +1,26 @@
-/* EPUB 3 do Kindle: estilo simples, que o Kindle respeita e o leitor pode ajustar. */
-body { font-family: serif; line-height: 1.45; }
+/* EPUB 3 do Kindle. Cor só em títulos, bordas e realce de código: o fundo da página e a cor do texto
+   corrido ficam por conta do leitor (temas claro, sépia e escuro do Kindle), para não brigar com eles. */
+body { font-family: serif; line-height: 1.5; }
 h1, h2, h3 { font-family: sans-serif; page-break-after: avoid; }
-h1 { font-size: 1.6em; margin-top: 2em; }
-h1.parte { text-align: center; margin-top: 30%; font-size: 1.8em; }
-pre { font-family: monospace; font-size: 0.75em; white-space: pre-wrap; word-wrap: break-word;
-      background: #f3f3f3; border: 1px solid #bbb; padding: 0.5em; page-break-inside: auto; }
+h1 { font-size: 1.6em; margin-top: 2em; color: #C2410C; border-bottom: 2px solid #F97316; padding-bottom: 0.2em; }
+h2 { color: #C2410C; }
+h3 { color: #9F1239; }
+h1.parte { text-align: center; margin-top: 30%; font-size: 1.8em; border-bottom: none; }
+a { color: #9F1239; }
+/* Bloco de código: fundo creme próprio, com cor de texto explícita para continuar legível no tema escuro. */
+pre { font-family: monospace; font-size: 0.75em; white-space: pre-wrap; word-wrap: break-word; color: #2A2621;
+      background: #F7F0E3; border: 1px solid #DCC9AA; border-radius: 3px; padding: 0.5em; page-break-inside: auto; }
 code { font-family: monospace; font-size: 0.9em; }
 table { border-collapse: collapse; margin: 0.8em 0; font-size: 0.85em; }
-th, td { border: 1px solid #999; padding: 0.2em 0.4em; }
-div.objetivos, div.armadilha, div.dica { border: 1px solid #000; padding: 0.4em 0.8em; margin: 1em 0; }
-div.objetivos::before { content: "Neste capítulo você vai"; font-weight: bold; display: block; }
-div.armadilha { border-left: 4px solid #000; }
-div.armadilha::before { content: "Armadilha"; font-weight: bold; display: block; }
-div.dica { border-left: 4px solid #777; }
-div.dica::before { content: "Dica"; font-weight: bold; display: block; }
+th, td { border: 1px solid #DCC9AA; padding: 0.2em 0.4em; }
+th { color: #C2410C; }
+div.objetivos, div.armadilha, div.dica { border: 1px solid #C2410C; padding: 0.4em 0.8em; margin: 1em 0; }
+div.objetivos::before, div.armadilha::before, div.dica::before { font-family: sans-serif; font-weight: bold; display: block; }
+div.objetivos::before { content: "Neste capítulo você vai"; color: #C2410C; }
+div.armadilha { border-color: #9F1239; border-left: 4px solid #9F1239; }
+div.armadilha::before { content: "Armadilha"; color: #9F1239; }
+div.dica { border-color: #0F766E; border-left: 4px solid #0F766E; }
+div.dica::before { content: "Dica"; color: #0F766E; }
 div.creditos { font-size: 0.85em; }
 figure img, img { max-width: 100%; }
 figcaption { font-size: 0.85em; text-align: center; }

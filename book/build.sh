@@ -37,20 +37,28 @@ done
 
 CAPITULOS=("$LIVRO"/chapters/*.md)
 COMUM=(--from markdown+fenced_divs+bracketed_spans --lua-filter "$LIVRO/filters/livro.lua"
-       --metadata-file "$LIVRO/metadata.yaml" --resource-path "$LIVRO" --top-level-division=chapter
-       --highlight-style "$LIVRO/latex/monocromatico.theme")
+       --metadata-file "$LIVRO/metadata.yaml" --resource-path "$LIVRO" --top-level-division=chapter)
 
-echo "== 3. PDF do miolo (6 x 9 pol.)"
-(cd "$LIVRO" && pandoc "${COMUM[@]}" "${CAPITULOS[@]}" -t latex --standalone --default-image-extension=pdf --columns=40 \
-  -H "$LIVRO/latex/preambulo.tex" -o "$OUT/memquery-na-pratica.tex")
-(
-  cd "$OUT"
-  xelatex -interaction=nonstopmode -halt-on-error memquery-na-pratica.tex > xelatex-1.log
-  makeindex -q memquery-na-pratica.idx
-  xelatex -interaction=nonstopmode -halt-on-error memquery-na-pratica.tex > xelatex-2.log
-  xelatex -interaction=nonstopmode -halt-on-error memquery-na-pratica.tex > xelatex-3.log
-)
-PAGINAS=$(pdfinfo "$OUT/memquery-na-pratica.pdf" | awk '/^Pages:/ {print $2}')
+# Gera um PDF do miolo. $1: nome; $2: tema de realce do código; demais: cabeçalhos LaTeX extras.
+gerar_pdf() {
+  local nome="$1" tema="$2"; shift 2
+  local cabecalhos=(-H "$LIVRO/latex/preambulo.tex")
+  for h in "$@"; do cabecalhos+=(-H "$h"); done
+  (cd "$LIVRO" && pandoc "${COMUM[@]}" "${CAPITULOS[@]}" -t latex --standalone --default-image-extension=pdf --columns=40 \
+    --highlight-style "$LIVRO/latex/$tema.theme" "${cabecalhos[@]}" -o "$OUT/$nome.tex")
+  (
+    cd "$OUT"
+    xelatex -interaction=nonstopmode -halt-on-error "$nome.tex" > "$nome-1.log"
+    makeindex -q "$nome.idx"
+    xelatex -interaction=nonstopmode -halt-on-error "$nome.tex" > "$nome-2.log"
+    xelatex -interaction=nonstopmode -halt-on-error "$nome.tex" > "$nome-3.log"
+  )
+}
+
+echo "== 3. PDF do miolo (6 x 9 pol.): digital, colorido, e impresso, em preto e branco para o KDP Paperback"
+gerar_pdf memquery-na-pratica colorido "$LIVRO/latex/cores.tex"
+gerar_pdf memquery-na-pratica-impresso monocromatico
+PAGINAS=$(pdfinfo "$OUT/memquery-na-pratica-impresso.pdf" | awk '/^Pages:/ {print $2}')
 echo "   $PAGINAS páginas"
 
 echo "== 4. Capas: frente do eBook (1600 x 2560 px) e capa completa do impresso (lombada pelo número de páginas)"
@@ -60,18 +68,20 @@ rsvg-convert -f pdf -o "$OUT/capa-impresso.pdf" "$LIVRO/cover/out/capa-impresso.
 cp "$LIVRO/cover/out/capa-ebook.png" "$OUT/"
 
 echo "== 5. EPUB 3"
-(cd "$LIVRO" && pandoc "${COMUM[@]}" "${CAPITULOS[@]}" -t epub3 --default-image-extension=png --toc --toc-depth=2 \
+(cd "$LIVRO" && pandoc "${COMUM[@]}" "${CAPITULOS[@]}" -t epub3 --highlight-style "$LIVRO/latex/colorido.theme" --default-image-extension=png --toc --toc-depth=2 \
   --split-level=1 -o "$OUT/memquery-na-pratica.epub")
 
 echo "== 6. Validação"
-if pdffonts "$OUT/memquery-na-pratica.pdf" | awk 'NR>2 && $(NF-4)!="yes" {bad=1} END {exit bad}'; then
-  echo "   PDF: todas as fontes embutidas"
-else
-  echo "   PDF: há fontes não embutidas"; pdffonts "$OUT/memquery-na-pratica.pdf"; exit 1
-fi
-if grep -E "Overfull \\\\hbox \(([2-9][0-9]|[0-9]{3,})" "$OUT/xelatex-3.log"; then
-  echo "   aviso: linhas passando da margem (acima)"
-fi
+for nome in memquery-na-pratica memquery-na-pratica-impresso; do
+  if pdffonts "$OUT/$nome.pdf" | awk 'NR>2 && $(NF-4)!="yes" {bad=1} END {exit bad}'; then
+    echo "   $nome.pdf: todas as fontes embutidas"
+  else
+    echo "   $nome.pdf: há fontes não embutidas"; pdffonts "$OUT/$nome.pdf"; exit 1
+  fi
+  if grep -E "Overfull \\\\hbox \(([2-9][0-9]|[0-9]{3,})" "$OUT/$nome-3.log"; then
+    echo "   aviso: linhas passando da margem em $nome.pdf (acima)"
+  fi
+done
 EPUBCHECK_JAR="${EPUBCHECK_JAR:-$(ls /usr/share/java/epubcheck.jar 2>/dev/null || true)}"
 if [[ -n "$EPUBCHECK_JAR" ]]; then java -jar "$EPUBCHECK_JAR" -q "$OUT/memquery-na-pratica.epub"; else epubcheck -q "$OUT/memquery-na-pratica.epub"; fi && echo "   EPUB: epubcheck sem erros"
 echo "Pronto: $OUT"

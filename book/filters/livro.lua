@@ -142,3 +142,22 @@ function Code(el)
   end
   return codigo
 end
+
+-- Tabela curta (até 20 linhas, sem legenda): vira tabular, que não se parte entre páginas.
+-- O longtable às vezes deixa o cabeçalho repetido sozinho no topo da página seguinte.
+function Table(el)
+  if not latex then return nil end
+  local linhas = 0
+  for _, corpo in ipairs(el.bodies) do linhas = linhas + #corpo.body end
+  if linhas > 20 or #el.caption.long > 0 then return nil end
+  local tex = pandoc.write(pandoc.Pandoc({ el }), 'latex')
+  tex = tex:gsub('\\begin{longtable}%[%]', '\\begin{tabular}')
+           :gsub('\\end{longtable}', '\\end{tabular}')
+           :gsub('\\endhead\n', ''):gsub('\\endfirsthead\n', '')
+  local rodape = tex:match('\\bottomrule\\noalign{}\n\\endlastfoot\n')
+  if rodape then
+    tex = tex:gsub('\\bottomrule\\noalign{}\n\\endlastfoot\n', '')
+             :gsub('\\end{tabular}', '\\bottomrule\\noalign{}\n\\end{tabular}')
+  end
+  return pandoc.RawBlock('latex', '\\begin{tabelacurta}\n' .. tex .. '\n\\end{tabelacurta}')
+end

@@ -1,0 +1,47 @@
+% Versão digital do PDF: fundo creme, texto grafite quente e destaques nas cores da logo.
+% Contraste do texto sobre o fundo ~14:1; títulos e links ~5:1 ou mais (WCAG AA).
+\definecolor{fundo}{HTML}{FBF6EC}
+\definecolor{texto}{HTML}{2A2621}
+\definecolor{destaque}{HTML}{C2410C}   % laranja da logo, escurecido para leitura
+\definecolor{destaque2}{HTML}{9F1239}  % rosa da logo, escurecido
+\definecolor{apoio}{HTML}{0F766E}      % verde-azulado para dicas
+\definecolor{codigofundo}{HTML}{F3EADB}
+\definecolor{codigoborda}{HTML}{DCC9AA}
+\pagecolor{fundo}
+\color{texto}
+\AtBeginDocument{\hypersetup{linkcolor=destaque2, urlcolor=destaque2, citecolor=destaque2, filecolor=destaque2}}
+
+\renewenvironment{Shaded}{\begin{tcolorbox}[enhanced, breakable, colback=codigofundo, colframe=codigoborda, boxrule=0.4pt, arc=2pt, left=3pt, right=3pt, top=2pt, bottom=2pt]}{\end{tcolorbox}}
+
+\fancyhead[LE]{\small\color{destaque}\thepage\quad\color{texto!70}\textsc{MemQuery na prática}}
+\fancyhead[RO]{\small\color{texto!70}\nouppercase{\leftmark}\quad\color{destaque}\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\color{destaque}\thepage}}
+
+\titleformat{\chapter}[display]{\normalfont\sffamily\bfseries\color{destaque}}{\large\MakeUppercase{\chaptertitlename}\ \thechapter}{8pt}{\LARGE\color{texto}}[{\color{destaque}\titlerule[1.2pt]}]
+\titleformat{\section}{\normalfont\sffamily\bfseries\large\color{destaque}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\sffamily\bfseries\color{destaque2}}{\thesubsection}{0.6em}{}
+
+\renewtcolorbox{caixaobjetivos}{enhanced, breakable, colback=destaque!6!fundo, colframe=destaque, boxrule=0.8pt, arc=2pt, title={\sffamily\bfseries Neste capítulo você vai}, coltitle=white, colbacktitle=destaque}
+\renewtcolorbox{caixaarmadilha}{enhanced, breakable, colback=destaque2!6!fundo, colframe=destaque2, boxrule=0.4pt, leftrule=3pt, arc=2pt, title={\sffamily\bfseries Armadilha}, coltitle=white, colbacktitle=destaque2}
+\renewtcolorbox{caixadica}{enhanced, breakable, colback=apoio!6!fundo, colframe=apoio, boxrule=0.4pt, leftrule=3pt, arc=2pt, title={\sffamily\bfseries Dica}, coltitle=white, colbacktitle=apoio}
+
+% Tabelas: regras na cor de destaque.
+\usepackage{colortbl}
+\AtBeginEnvironment{longtable}{\arrayrulecolor{destaque!60}}
+\AtBeginEnvironment{tabelacurta}{\arrayrulecolor{destaque!60}}
+
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{titlepage}
+    \centering\sffamily
+    \vspace*{1.2in}
+    {\Huge\bfseries\color{destaque} \@title\par}
+    \vspace{12pt}{\color{destaque2}\rule{0.5\textwidth}{1.5pt}}\par
+    \vfill
+    {\Large \@author\par}
+    \vspace{0.6in}
+  \end{titlepage}}
+\makeatother
+
+% Páginas de abertura das partes.
+\titleformat{\part}[display]{\centering\normalfont\sffamily\bfseries\Huge\color{destaque}}{\MakeUppercase{\partname}\ \thepart}{20pt}{\color{texto}}
