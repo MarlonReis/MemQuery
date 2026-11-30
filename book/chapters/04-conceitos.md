@@ -8,7 +8,7 @@
 - configurar a consulta com `MemQueryOptions`.
 :::
 
-## Query<T> e execução adiada
+## `Query<T>` e execução adiada
 
 `Query<T>` é o tipo central da biblioteca. Uma consulta guarda duas coisas: a **fonte**, qualquer
 `IEnumerable<T>`, e a **lista de operações** a aplicar. Montar a consulta não lê nada. A leitura acontece quando
@@ -169,7 +169,7 @@ A proteção vale para os **seletores de coluna**, que são expressões (`Expres
 pelo seletor de coluna. O analisador **MQ0001** e o Capítulo 19 voltam a esse ponto.
 :::
 
-## Maybe<T>: presente, nulo ou ausente
+## `Maybe<T>`: presente, nulo ou ausente
 
 Quando a biblioteca precisa devolver o valor de uma coluna isolada, ela usa `Maybe<T>`. Um `Maybe<T>` está em um
 de três estados:
@@ -200,8 +200,8 @@ Maybe<decimal?> semLinhas = itens
 
 var resultado = new[]
 {
-    ("MAX(fatorRubr)", maiorFator),
-    ("COALESCE(qtd, fator) do DSR", qtdOuFator),
+    ("MAX do fator", maiorFator),
+    ("COALESCE no DSR", qtdOuFator),
     ("MAX sem linhas", semLinhas),
 }.Select(x => new
 {
@@ -217,8 +217,8 @@ var resultado = new[]
 
 | Caso | HasValue | IsNull | IsMissing | Valor |
 | --- | --- | --- | --- | --- |
-| MAX(fatorRubr) | true | false | false | 50.00 |
-| COALESCE(qtd, fator) do DSR | false | true | false | NULL |
+| MAX do fator | true | false | false | 50.00 |
+| COALESCE no DSR | false | true | false | NULL |
 | MAX sem linhas | false | false | true | NULL |
 
 Para ler um `Maybe<T>`:

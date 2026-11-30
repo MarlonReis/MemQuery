@@ -17,7 +17,7 @@ if [[ "${1:-}" != "--sem-testes" ]]; then
   dotnet test "$RAIZ/tests/MemQuery.DocTests" -c Release
 fi
 
-echo "== 2. Diagramas: Mermaid -> SVG (EPUB) -> PDF vetorial (impresso)"
+echo "== 2. Diagramas: Mermaid -> SVG -> PDF vetorial (impresso) e PNG (EPUB)"
 MMDC="$RAIZ/docs/diagrams/node_modules/.bin/mmdc"
 [[ -x "$MMDC" ]] || (cd "$RAIZ/docs/diagrams" && npm ci --silent)
 for mmd in "$LIVRO"/diagrams/*.mmd; do
@@ -25,7 +25,14 @@ for mmd in "$LIVRO"/diagrams/*.mmd; do
   if [[ ! -f "$svg" || "$mmd" -nt "$svg" ]]; then
     "$MMDC" -q -i "$mmd" -o "$svg" -c "$RAIZ/docs/diagrams/mermaid.json" -p "$RAIZ/docs/diagrams/puppeteer.json" -b white
   fi
+  # O Mermaid põe cada palavra num <tspan> que começa com espaço, e o rsvg descarta esse espaço ("Testesdeunidade"):
+  # junta as palavras de cada linha num <tspan> só.
+  if grep -q 'text-inner-tspan[^>]*> ' "$svg"; then
+    sed -i -E 's#</tspan><tspan[^>]*class="text-inner-tspan"[^>]*> # #g' "$svg"
+  fi
   [[ -f "$pdf" && "$pdf" -nt "$svg" ]] || rsvg-convert -f pdf -o "$pdf" "$svg"
+  png="${mmd%.mmd}.png"   # EPUB: PNG, que todo leitor Kindle mostra (o SVG do Mermaid não passa no epubcheck)
+  [[ -f "$png" && "$png" -nt "$svg" ]] || rsvg-convert -z 2 -f png -o "$png" "$svg"
 done
 
 CAPITULOS=("$LIVRO"/chapters/*.md)
@@ -34,7 +41,7 @@ COMUM=(--from markdown+fenced_divs+bracketed_spans --lua-filter "$LIVRO/filters/
        --highlight-style "$LIVRO/latex/monocromatico.theme")
 
 echo "== 3. PDF do miolo (6 x 9 pol.)"
-(cd "$LIVRO" && pandoc "${COMUM[@]}" "${CAPITULOS[@]}" -t latex --standalone --default-image-extension=pdf \
+(cd "$LIVRO" && pandoc "${COMUM[@]}" "${CAPITULOS[@]}" -t latex --standalone --default-image-extension=pdf --columns=40 \
   -H "$LIVRO/latex/preambulo.tex" -o "$OUT/memquery-na-pratica.tex")
 (
   cd "$OUT"
@@ -53,7 +60,7 @@ rsvg-convert -f pdf -o "$OUT/capa-impresso.pdf" "$LIVRO/cover/out/capa-impresso.
 cp "$LIVRO/cover/out/capa-ebook.png" "$OUT/"
 
 echo "== 5. EPUB 3"
-(cd "$LIVRO" && pandoc "${COMUM[@]}" "${CAPITULOS[@]}" -t epub3 --default-image-extension=svg --toc --toc-depth=2 \
+(cd "$LIVRO" && pandoc "${COMUM[@]}" "${CAPITULOS[@]}" -t epub3 --default-image-extension=png --toc --toc-depth=2 \
   --split-level=1 -o "$OUT/memquery-na-pratica.epub")
 
 echo "== 6. Validação"

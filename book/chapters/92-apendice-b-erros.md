@@ -2,19 +2,19 @@
 
 ## Exceções
 
-| Exceção | Pacote | Base | SQLSTATE | Situação |
-| --- | --- | --- | --- | --- |
-| `DuplicateKeyException` | MemQuery | `MemQueryException` | 23505 | chave repetida num dicionário |
-| `NullKeyException` | MemQuery | `MemQueryException` | 23502 | chave nula num dicionário |
-| `CardinalityViolationException` | MemQuery | `InvalidOperationException` | 21000 | subconsulta escalar, `Upsert` ou `Merge` com mais de uma linha por chave |
-| `RecursionLimitExceededException` | MemQuery | `InvalidOperationException` | 54001 | recursão além de `maxRecursion` |
-| `InvalidPatternException` | MemQuery | `FormatException` | 22025 | escape inválido em `Like`/`ILike` |
-| `InvalidPatternException` | MemQuery | `FormatException` | 2201B | padrão de `SimilarTo` malformado |
-| `JsonDeserializationException` | MemQuery.Json | `MemQueryException` | 22032 | JSON inválido ou acima dos limites |
-| `CsvFormatException` | MemQuery.Csv | `MemQueryException` | 22P04 | CSV inválido, conversão, limites |
-| `FormatException` | MemQuery.Xml | | | XML malformado ou com DTD |
-| `RegexParseException` | .NET | `ArgumentException` | | expressão inválida em `Matches` |
-| `RegexMatchTimeoutException` | .NET | `TimeoutException` | | `Matches` passou de `RegexTimeout` |
+| Exceção | Base | SQLSTATE | Situação |
+| --- | --- | --- | --- |
+| `DuplicateKeyException` | `MemQueryException` | 23505 | chave repetida num dicionário |
+| `NullKeyException` | `MemQueryException` | 23502 | chave nula num dicionário |
+| `CardinalityViolationException` | `InvalidOperationException` | 21000 | subconsulta escalar, `Upsert` ou `Merge` com mais de uma linha por chave |
+| `RecursionLimitExceededException` | `InvalidOperationException` | 54001 | recursão além de `maxRecursion` |
+| `InvalidPatternException` | `FormatException` | 22025 | escape inválido em `Like` ou `ILike` |
+| `InvalidPatternException` | `FormatException` | 2201B | padrão de `SimilarTo` malformado |
+| `JsonDeserializationException` | `MemQueryException` | 22032 | JSON inválido ou acima dos limites (pacote `MemQuery.Json`) |
+| `CsvFormatException` | `MemQueryException` | 22P04 | CSV inválido, conversão, limites (pacote `MemQuery.Csv`) |
+| `FormatException` | | | XML malformado ou com DTD (pacote `MemQuery.Xml`) |
+| `RegexParseException` | `ArgumentException` | | expressão inválida em `Matches` |
+| `RegexMatchTimeoutException` | `TimeoutException` | | `Matches` passou de `RegexTimeout` |
 
 ## Classes de SQLSTATE
 

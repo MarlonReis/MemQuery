@@ -55,21 +55,20 @@ var resultado = tipos.Select(t => new
 {
     Excecao = t.Name,
     Base = t.BaseType!.Name,
-    DeMemQuery = typeof(MemQueryException).IsAssignableFrom(t),
 });
 ```
 
 <!-- result: l19-hierarquia -->
 
-| Excecao | Base | DeMemQuery |
-| --- | --- | --- |
-| DuplicateKeyException | MemQueryException | true |
-| NullKeyException | MemQueryException | true |
-| CardinalityViolationException | InvalidOperationException | false |
-| InvalidPatternException | FormatException | false |
-| RecursionLimitExceededException | InvalidOperationException | false |
-| JsonDeserializationException | MemQueryException | true |
-| CsvFormatException | MemQueryException | true |
+| Excecao | Base |
+| --- | --- |
+| DuplicateKeyException | MemQueryException |
+| NullKeyException | MemQueryException |
+| CardinalityViolationException | InvalidOperationException |
+| InvalidPatternException | FormatException |
+| RecursionLimitExceededException | InvalidOperationException |
+| JsonDeserializationException | MemQueryException |
+| CsvFormatException | MemQueryException |
 
 Para tratar "qualquer erro do MemQuery" num ponto só, filtre pela presença do SQLSTATE:
 

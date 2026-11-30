@@ -48,3 +48,7 @@
 \makeatother
 \AtBeginDocument{\frontmatter}
 \AtEndDocument{\printindex}
+% Diagramas: no máximo 45% da altura da mancha, para que um fluxograma vertical não ocupe a página inteira.
+\makeatletter
+\def\maxheight{\ifdim\Gin@nat@height>0.45\textheight 0.45\textheight\else\Gin@nat@height\fi}
+\makeatother

@@ -29,27 +29,36 @@ using ESocial.Livro;
 var itens = Competencia.Itens();
 var nenhum = itens.Where(i => i.CodRubr).EqualTo("XPTO");
 
-var resultado = new
+var resultado = new (string Agregacao, object? Valor)[]
 {
-    Soma = itens.Sum(i => i.VrRubr),
-    SomaDeNada = nenhum.Sum(i => i.VrRubr),
-    SomaOuZero = nenhum.SumOrZero(i => i.VrRubr),
-    MediaQtd = SqlFunctions.Round(
-        itens.Average(i => i.QtdRubr), 2),
-    Maior = itens.Max(i => i.VrRubr).Value,
-    Rubricas = itens.CountDistinct(i => i.CodRubr),
-    ComFator = itens.CountNotNull(i => i.FatorRubr),
-    Linhas = itens.Count(),
-};
+    ("Sum", itens.Sum(i => i.VrRubr)),
+    ("Sum sem linhas", nenhum.Sum(i => i.VrRubr)),
+    ("SumOrZero sem linhas", nenhum.SumOrZero(i => i.VrRubr)),
+    ("Average(QtdRubr)", SqlFunctions.Round(
+        itens.Average(i => i.QtdRubr), 2)),
+    ("Max", itens.Max(i => i.VrRubr).Value),
+    ("CountDistinct(CodRubr)",
+        itens.CountDistinct(i => i.CodRubr)),
+    ("CountNotNull(FatorRubr)",
+        itens.CountNotNull(i => i.FatorRubr)),
+    ("Count()", itens.Count()),
+}.Select(x => new { x.Agregacao, x.Valor });
 ```
 
 <!-- result: l09-consulta -->
 
-| Soma | SomaDeNada | SomaOuZero | MediaQtd | Maior | Rubricas | ComFator | Linhas |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 55310.01 | NULL | 0 | 155.56 | 13066.67 | 14 | 19 | 33 |
+| Agregacao | Valor |
+| --- | --- |
+| Sum | 55310.01 |
+| Sum sem linhas | NULL |
+| SumOrZero sem linhas | 0 |
+| Average(QtdRubr) | 155.56 |
+| Max | 13066.67 |
+| CountDistinct(CodRubr) | 14 |
+| CountNotNull(FatorRubr) | 19 |
+| Count() | 33 |
 
-`MediaQtd` é a média só das linhas que têm quantidade. Somar e dividir por `Count()` daria outro número, porque
+`Average(QtdRubr)` é a média só das linhas que têm quantidade. Somar e dividir por `Count()` daria outro número, porque
 `Count()` conta também as linhas com `QtdRubr` nulo. Esse é um erro comum ao traduzir `AVG` à mão.
 
 ## GROUP BY
@@ -158,7 +167,7 @@ var resultado = Competencia.Itens()
             Aggregators.Count<decimal>()
                 .Filter(v => v > 1000m)),
         Rubricas = g.AggregateWith(i => i.CodRubr,
-            Aggregators.StringAgg(",", StringComparer.Ordinal)
+            Aggregators.StringAgg(", ", StringComparer.Ordinal)
                 .Distinct()),
     });
 ```
@@ -167,9 +176,9 @@ var resultado = Competencia.Itens()
 
 | Lotacao | Mediana | AcimaDeMil | Rubricas |
 | --- | --- | --- | --- |
-| ADM | 426.15 | 2 | ALIM,DSR,HE50,INSS,IRRF,PLSAU,SAL,VT |
-| DIR | 1589.8 | 5 | FER,INSS,IRRF,IRRFFER,PENS,PLSAU,SAL |
-| LOJA | 244.52 | 3 | ADNOT,DSR,INSAL,INSS,PREMIO,SAL,VT |
+| ADM | 426.15 | 2 | ALIM, DSR, HE50, INSS, IRRF, PLSAU, SAL, VT |
+| DIR | 1589.8 | 5 | FER, INSS, IRRF, IRRFFER, PENS, PLSAU, SAL |
+| LOJA | 244.52 | 3 | ADNOT, DSR, INSAL, INSS, PREMIO, SAL, VT |
 
 `StringAgg` recebe um comparador para ordenar os valores, o `STRING_AGG(... ORDER BY ...)` do SQL. Sem ele, a
 ordem é a de chegada.

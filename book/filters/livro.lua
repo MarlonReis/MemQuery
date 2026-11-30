@@ -99,6 +99,30 @@ function Span(el)
   end
 end
 
+-- Código inline no PDF: \texttt com pontos de quebra depois de . ( , < > = e espaços, para que nomes longos
+-- (CardinalityViolationException, WhenNotMatchedBySourceDelete()) não passem da margem nas tabelas e parágrafos.
+local escapes = {
+  ['\\'] = '\\textbackslash{}', ['{'] = '\\{', ['}'] = '\\}', ['$'] = '\\$', ['&'] = '\\&',
+  ['#'] = '\\#', ['^'] = '\\^{}', ['_'] = '\\_', ['%'] = '\\%', ['~'] = '\\textasciitilde{}',
+  ['<'] = '\\textless{}', ['>'] = '\\textgreater{}', ['['] = '{[}', [']'] = '{]}', [' '] = '\\ ',
+  ["'"] = '\\textquotesingle{}',
+}
+local quebras = { ['.'] = true, ['('] = true, [','] = true, ['<'] = true, ['>'] = true, ['='] = true, ['_'] = true }
+
+local function codigoLatex(t)
+  local partes = {}
+  local anterior = ''
+  for _, c in utf8.codes(t) do
+    local ch = utf8.char(c)
+    -- quebra também antes de uma maiúscula que segue uma minúscula (CardinalityViolation|Exception)
+    if ch:match('%u') and anterior:match('%l') then partes[#partes + 1] = '\\allowbreak{}' end
+    partes[#partes + 1] = escapes[ch] or ch
+    if quebras[ch] then partes[#partes + 1] = '\\allowbreak{}' end
+    anterior = ch
+  end
+  return '\\texttt{' .. table.concat(partes) .. '}'
+end
+
 function Code(el)
   if not latex then return nil end
   local t = el.text
@@ -109,10 +133,12 @@ function Code(el)
     local nome = t:gsub('%(%)$', '')
     if nome:match('^[A-Z][%w]*%a[%w]*$') or nome:match('^[A-Z][%w]*<[%w, ]+>$') or nome:match('^[A-Z]%w+%.%w+$') then
       local chave = nome:gsub('[<>,]', '')
-      entrada = escape(chave) .. '@\\texttt{' .. escape(nome) .. '}'
+      entrada = escape(chave) .. '@' .. codigoLatex(nome)
     end
   end
+  local codigo = pandoc.RawInline('latex', codigoLatex(t))
   if entrada then
-    return { el, pandoc.RawInline('latex', '\\index{' .. entrada .. '}') }
+    return { codigo, pandoc.RawInline('latex', '\\index{' .. entrada .. '}') }
   end
+  return codigo
 end

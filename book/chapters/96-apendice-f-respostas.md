@@ -290,8 +290,8 @@ as linhas nulas entrariam no filtro negado, contra a regra do SQL.
 **22.1** Monte uma massa com um item de rubrica cadastrada e um de rubrica inexistente, rode a consulta e
 verifique com `Assert.Equal(["PREMIO"], resultado.Select(x => x.CodRubr))`.
 
-**22.2** Para conjuntos `A` e `B` sem repetições: `|A ∪ B| = |A| + |B| − |A ∩ B|`, e
-`|A − B| = |A| − |A ∩ B|`.
+**22.2** Para conjuntos `a` e `b` sem repetições: `a.Union(b).Count() == a.Count() + b.Count() -
+a.Intersect(b).Count()` e `a.Except(b).Count() == a.Count() - a.Intersect(b).Count()`.
 
 **22.3** Esquerda: `(1, 1)`, `(2, NULL)`, `(3, 2)`. Direita: `(NULL, 10)`, `(1, 11)`, `(2, 12)`. A linha com chave
 nula da esquerda deve aparecer sem par, e a da direita não pode casar com ela.

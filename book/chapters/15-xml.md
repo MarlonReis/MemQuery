@@ -91,8 +91,8 @@ var itens = fonte.FromItem().Itens();         // a consulta
 
 var resultado = new
 {
-    evento.EvtRemun.Id,
     evento.EvtRemun.IdeEvento.PerApur,
+    evento.EvtRemun.IdeTrabalhador.CpfTrab,
     Itens = itens.Count(),
     Descontos = itens
         .Where(i => i.CodRubr).NotEqualTo("SAL")
@@ -102,9 +102,9 @@ var resultado = new
 
 <!-- result: l15-evento -->
 
-| Id | PerApur | Itens | Descontos |
+| PerApur | CpfTrab | Itens | Descontos |
 | --- | --- | --- | --- |
-| ID1973164820000002026110109000000002 | 2026-10 | 5 | 974.81 |
+| 2026-10 | 92345678119 | 5 | 974.81 |
 
 O líquido do Bruno é 4.200,00 menos 974,81, ou seja 3.225,19: o mesmo valor do S-1210 dele.
 
