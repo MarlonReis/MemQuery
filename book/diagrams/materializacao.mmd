@@ -1,0 +1,11 @@
+flowchart TD
+    A{"Busca por<br/>chave única?"} -- "sim" --> B{"Só leitura?"}
+    B -- "sim" --> B1["ToFrozenMap"]
+    B -- "não" --> B2["ToMap"]
+    A -- "não" --> C{"Vários itens<br/>por chave?"}
+    C -- "sim" --> C1["ToLookup / ToMultiMap"]
+    C -- "não" --> D{"Só testa<br/>pertinência?"}
+    D -- "sim" --> D1["ToSet / ToFrozenSet"]
+    D -- "não" --> E{"Código<br/>assíncrono?"}
+    E -- "sim" --> E1["ToAsyncEnumerable / ToChannel"]
+    E -- "não" --> F["ToList / ToArray"]
