@@ -49,6 +49,7 @@ Decisões no ADR 0026.
 #### Alterado
 
 - `coverage_gate.py` passa a exigir 100% de linhas e de ramos nos sete pacotes (antes 95% e 90%, só no núcleo).
+- Badges do README de cobertura mínima e mutation score mínimo atualizados para 100%.
 - Simplificações sem mudança de comportamento, para eliminar mutantes equivalentes: `BETWEEN` usa só o teste de
   três valores, o resolvedor de frames usa sentinelas fora da partição, o CSV tem um conversor por tipo, `LPAD` e
   `RPAD` montam o preenchimento sem laço, e guardas redundantes saíram (`NULLIF`, `Comparers.Equality`,
