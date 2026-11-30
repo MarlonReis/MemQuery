@@ -12,7 +12,6 @@
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 ![.NET 8 | 9 | 10](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512bd4.svg)
 ![Native AOT](https://img.shields.io/badge/Native%20AOT-compat%C3%ADvel-success.svg)
-[![Downloads](https://img.shields.io/nuget/dt/MemQuery.svg?label=downloads)](https://www.nuget.org/packages/MemQuery)
 [![Cobertura mínima: 95% linhas, 90% ramos](https://img.shields.io/badge/cobertura%20m%C3%ADnima-95%25%20linhas%20%7C%2090%25%20ramos-brightgreen.svg)](.github/workflows/ci.yml)
 [![Mutação](https://github.com/MarlonReis/MemQuery/actions/workflows/mutation.yml/badge.svg)](https://github.com/MarlonReis/MemQuery/actions/workflows/mutation.yml)
 [![Mutation score mínimo: 80%](https://img.shields.io/badge/muta%C3%A7%C3%A3o%20m%C3%ADnima-80%25-brightgreen.svg)](stryker-config.json)
@@ -24,9 +23,26 @@
 [![Analisadores: MQ0001 a MQ0004](https://img.shields.io/badge/analisadores-MQ0001%E2%80%93MQ0004-informational.svg)](#contribuição)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196.svg?logo=conventionalcommits)](https://www.conventionalcommits.org/pt-br/)
 
-Consultas fluentes em memória com a semântica do SQL sobre coleções .NET, XML, JSON e CSV. `NULL` segue a lógica de
-três valores, caminhos como `e.Trabalhador.Endereco.Cidade` não lançam `NullReferenceException`, e cada recurso é
-conferido linha a linha contra o SQLite. O pacote principal depende só da BCL.
+Consultas fluentes em memória com a semântica do SQL sobre coleções .NET, XML, JSON e CSV.
+
+Se o seu sistema recebe arquivos (eventos do eSocial, extratos, planilhas exportadas, respostas de API) e precisa
+filtrar, cruzar, agrupar e conferir esses dados, o MemQuery deixa você escrever essas regras como escreveria em SQL,
+dentro da aplicação, sem levar os dados para um banco:
+
+- **A regra que você validou no banco dá o mesmo resultado na aplicação.** `JOIN`, `GROUP BY`, `ROLLUP`, janelas,
+  CTE recursiva, `PIVOT`, `MERGE` e `LIKE` seguem o SQL, e cada recurso tem teste de paridade que roda a mesma
+  consulta no SQLite e compara linha a linha.
+- **Menos bugs de nulo.** `NULL` segue a lógica de três valores, `SUM` de nada é `NULL`, e caminhos como
+  `e.Trabalhador.Endereco.Cidade` viram `NULL` em vez de lançar `NullReferenceException`. Os analisadores MQ0001 a
+  MQ0004 apontam os erros mais comuns ainda na compilação, com correção automática.
+- **Nenhuma infraestrutura a mais.** Não há banco, ORM nem SQLite em memória: o pacote principal depende só da BCL,
+  roda em .NET 8, 9 e 10 e é compatível com trimming e Native AOT.
+- **Arquivos de terceiros lidos com segurança.** O XML recusa DTD (sem XXE), JSON e CSV têm limites de tamanho e
+  profundidade, `Matches` tem tempo máximo contra ReDoS e a escrita de CSV neutraliza fórmulas.
+- **Erros que dizem onde está o problema.** Uma linha ruim no CSV ou um valor errado no JSON chegam com linha,
+  coluna, caminho e SQLSTATE, e o CSV pode pular as linhas inválidas em vez de parar.
+- **Código que dá para confiar.** O CI exige 95% de cobertura de linhas e 80% de mutation score, e todo exemplo
+  desta página é compilado, executado e tem o resultado conferido nos testes.
 
 Todos os exemplos deste README usam o domínio do **eSocial, leiaute S-1.3** (versão S-01.03.00, consolidada até a
 NT 08/2026): a tabela de rubricas (**S-1010**), a remuneração do trabalhador (**S-1200**) e os pagamentos
