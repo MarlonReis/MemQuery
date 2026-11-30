@@ -13,5 +13,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\MemQuery\MemQuery.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Analyzers\MemQuery.Analyzers.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.Analyzers.CodeFixes\MemQuery.Analyzers.CodeFixes.csproj" />
   </ItemGroup>
 </Project>
