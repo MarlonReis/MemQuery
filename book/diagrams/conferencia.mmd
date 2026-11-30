@@ -1,0 +1,9 @@
+flowchart TD
+    A["S-1010<br/>rubricas"] --> C["Itens com rubrica<br/>LEFT JOIN"]
+    B["S-1200<br/>itens"] --> C
+    C --> D["Líquido apurado<br/>por demonstrativo"]
+    E["S-1210<br/>pagamentos"] --> F["Conciliação<br/>FULL JOIN"]
+    D --> F
+    C --> G["Incidências de IRRF<br/>Tabela 21"]
+    F --> H["Relatório de pendências<br/>CSV"]
+    G --> H

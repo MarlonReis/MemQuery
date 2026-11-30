@@ -1,0 +1,6 @@
+flowchart TD
+    A["Testes de unidade<br/>massa pequena, relógio fixo"] --> B["Tabelas de resultado<br/>esperado"]
+    B --> C["Invariantes"]
+    C --> D["Paridade com SQL<br/>SQLite em memória"]
+    D --> E["Propriedades<br/>entradas geradas"]
+    E --> F["Mutação<br/>os testes pegam erros?"]
