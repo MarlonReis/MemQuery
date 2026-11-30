@@ -58,7 +58,7 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static OrderedDictionary<TKey, T> ToOrderedMap<T, TKey>(this Query<T> query, Func<T, TKey> keySelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new OrderedDictionary<TKey, T>(c.CountHint ?? 0, c.EqualityFor(comparer)), Keyed.Same<TKey, T, OrderedDictionary<TKey, T>>);
+        => Keyed.Map(query, keySelector, static row => row, duplicates, c => new OrderedDictionary<TKey, T>(c.Capacity, c.EqualityFor(comparer)), Keyed.Same<TKey, T, OrderedDictionary<TKey, T>>);
 
     /// <summary>Dicionário que guarda a ordem da consulta (.NET 9 ou superior), com o valor de <paramref name="valueSelector"/>.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -107,6 +107,6 @@ public static partial class MapMaterializationExtensions
     [Pure]
     public static OrderedDictionary<TKey, TValue> ToOrderedMap<T, TKey, TValue>(this Query<T> query, Func<T, TKey> keySelector, Func<T, TValue> valueSelector, IEqualityComparer<TKey>? comparer, DuplicateKeyPolicy duplicates)
         where TKey : notnull
-        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new OrderedDictionary<TKey, TValue>(c.CountHint ?? 0, c.EqualityFor(comparer)), Keyed.Same<TKey, TValue, OrderedDictionary<TKey, TValue>>);
+        => Keyed.Map(query, keySelector, valueSelector, duplicates, c => new OrderedDictionary<TKey, TValue>(c.Capacity, c.EqualityFor(comparer)), Keyed.Same<TKey, TValue, OrderedDictionary<TKey, TValue>>);
 }
 #endif

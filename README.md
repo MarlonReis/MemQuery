@@ -12,9 +12,10 @@
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 ![.NET 8 | 9 | 10](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512bd4.svg)
 ![Native AOT](https://img.shields.io/badge/Native%20AOT-compat%C3%ADvel-success.svg)
-[![Cobertura mínima: 95% linhas, 90% ramos](https://img.shields.io/badge/cobertura%20m%C3%ADnima-95%25%20linhas%20%7C%2090%25%20ramos-brightgreen.svg)](.github/workflows/ci.yml)
+[![Cobertura de testes](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FMemQuery%2Fbadges%2Fcoverage.json)](.github/workflows/ci.yml)
+[![Quantidade de testes](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMarlonReis%2FMemQuery%2Fbadges%2Ftests.json)](.github/workflows/ci.yml)
 [![Mutação](https://github.com/MarlonReis/MemQuery/actions/workflows/mutation.yml/badge.svg)](https://github.com/MarlonReis/MemQuery/actions/workflows/mutation.yml)
-[![Mutation score mínimo: 80%](https://img.shields.io/badge/muta%C3%A7%C3%A3o%20m%C3%ADnima-80%25-brightgreen.svg)](stryker-config.json)
+[![Mutation score mínimo: 98%](https://img.shields.io/badge/muta%C3%A7%C3%A3o%20m%C3%ADnima-98%25-brightgreen.svg)](stryker-config.json)
 [![Paridade com SQLite](https://img.shields.io/badge/paridade-SQLite-003b57.svg)](tests/MemQuery.ParityTests)
 [![Dependências: só a BCL](https://img.shields.io/badge/depend%C3%AAncias-s%C3%B3%20a%20BCL-success.svg)](#instalação)
 [![Vulnerabilidades verificadas no CI](https://img.shields.io/badge/depend%C3%AAncias%20vulner%C3%A1veis-verificadas%20no%20CI-success.svg)](.github/workflows/ci.yml)
@@ -41,7 +42,7 @@ dentro da aplicação, sem levar os dados para um banco:
   profundidade, `Matches` tem tempo máximo contra ReDoS e a escrita de CSV neutraliza fórmulas.
 - **Erros que dizem onde está o problema.** Uma linha ruim no CSV ou um valor errado no JSON chegam com linha,
   coluna, caminho e SQLSTATE, e o CSV pode pular as linhas inválidas em vez de parar.
-- **Código que dá para confiar.** O CI exige 95% de cobertura de linhas e 80% de mutation score, e todo exemplo
+- **Código que dá para confiar.** O CI exige 100% de cobertura de linhas e de ramos e 98% de mutation score, e todo exemplo
   desta página é compilado, executado e tem o resultado conferido nos testes.
 
 Todos os exemplos deste README usam o domínio do **eSocial, leiaute S-1.3** (versão S-01.03.00, consolidada até a

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MemQuery.Internal;
 
@@ -14,10 +15,7 @@ namespace MemQuery.Internal;
 /// <typeparam name="T">Tipo das linhas.</typeparam>
 internal sealed class ConditionSource<T> : IEnumerable<T>
 {
-    public IEnumerator<T> GetEnumerator()
-    {
-        yield break;
-    }
+    public IEnumerator<T> GetEnumerator() => Enumerable.Empty<T>().GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

@@ -27,6 +27,7 @@ public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
         }
 
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        // Stryker disable once Statement : só permite que o compilador rode a análise em paralelo; o resultado é o mesmo.
         context.EnableConcurrentExecution();
         context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
         context.RegisterOperationAction(AnalyzeExpressionStatement, OperationKind.ExpressionStatement);
@@ -36,7 +37,7 @@ public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
     {
         var invocation = (IInvocationOperation)context.Operation;
         var method = invocation.TargetMethod;
-        if (!IsMemQuery(method.ContainingType))
+        if (!IsMemQuery(method.ContainingType!))
         {
             return;
         }
@@ -46,7 +47,8 @@ public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.BooleanLambdaInWhere, NameLocation(invocation), method.Name));
         }
 
-        if (method.Name is "EqualTo" or "NotEqualTo" && invocation.Arguments.Length == 1 && IsNullConstant(invocation.Arguments[0].Value))
+        // EqualTo e NotEqualTo do MemQuery recebem sempre um único valor.
+        if (method.Name is "EqualTo" or "NotEqualTo" && IsNullConstant(invocation.Arguments[0].Value))
         {
             var replacement = method.Name == "EqualTo" ? "IsNull" : "IsNotNull";
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.ComparisonWithNull, NameLocation(invocation), method.Name, replacement));
@@ -58,8 +60,8 @@ public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
         var statement = (IExpressionStatementOperation)context.Operation;
         if (statement.Operation is IInvocationOperation invocation
             && !invocation.TargetMethod.ReturnsVoid
-            && IsMemQuery(invocation.TargetMethod.ContainingType)
-            && invocation.TargetMethod.GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == "System.Diagnostics.Contracts.PureAttribute"))
+            && IsMemQuery(invocation.TargetMethod.ContainingType!)
+            && invocation.TargetMethod.GetAttributes().Any(a => a.AttributeClass!.ToDisplayString() == "System.Diagnostics.Contracts.PureAttribute"))   // atributos de metadados sempre têm classe
         {
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.DiscardedResult, statement.Syntax.GetLocation(), invocation.TargetMethod.Name));
         }
@@ -78,8 +80,10 @@ public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var body = lambda.Body.Operations.Length == 1 && lambda.Body.Operations[0] is IReturnOperation { ReturnedValue: { } value } ? Unwrap(value) : null;
-        return body is IBinaryOperation or IUnaryOperation or IIsPatternOperation or IInvocationOperation;
+        // A coluna é uma árvore de expressão, que não aceita corpo em bloco nem o operador "is" com padrão: o corpo é
+        // sempre um único return implícito.
+        var body = Unwrap(((IReturnOperation)lambda.Body.Operations[0]).ReturnedValue!);
+        return body is IBinaryOperation or IUnaryOperation or IInvocationOperation;
     }
 
     /// <summary>A condição booleana já foi completada por um operador (<c>.IsTrue()</c>, <c>.Not()</c>...).</summary>
@@ -99,28 +103,35 @@ public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
 
     private static IOperation Unwrap(IOperation operation)
     {
+        // As colunas são Expression<Func<...>> e os valores de EqualTo são constantes: só há conversões a tirar.
         while (operation is IConversionOperation conversion)
         {
             operation = conversion.Operand;
         }
 
-        return operation is IDelegateCreationOperation creation ? creation.Target : operation;
+        return operation;
     }
 
-    private static bool IsMemQuery(INamedTypeSymbol? type)
+    // Todo método tem um tipo que o contém, e todo tipo tem um namespace (no mínimo o global).
+    private static bool IsMemQuery(INamedTypeSymbol type)
     {
-        var ns = type?.ContainingNamespace;
-        while (ns is { ContainingNamespace.IsGlobalNamespace: false })
+        var ns = type.ContainingNamespace;
+        if (ns.IsGlobalNamespace)
+        {
+            return false;
+        }
+
+        while (!ns.ContainingNamespace.IsGlobalNamespace)
         {
             ns = ns.ContainingNamespace;
         }
 
-        return ns?.Name == "MemQuery" && type!.ContainingAssembly.Name.StartsWith("MemQuery", System.StringComparison.Ordinal);
+        return ns.Name == "MemQuery" && type.ContainingAssembly.Name.StartsWith("MemQuery", System.StringComparison.Ordinal);
     }
 
     /// <summary>O diagnóstico aponta o nome do método (<c>Where</c>), não a cadeia inteira.</summary>
+    /// <remarks>Na sintaxe de consulta (<c>where</c>), não há nome de método: aponta a cláusula.</remarks>
     private static Location NameLocation(IInvocationOperation invocation)
-        => invocation.Syntax is Microsoft.CodeAnalysis.CSharp.Syntax.InvocationExpressionSyntax { Expression: Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax access }
-            ? access.Name.GetLocation()
-            : invocation.Syntax.GetLocation();
+        => invocation.Syntax.ChildNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax>().FirstOrDefault()?.Name.GetLocation()
+            ?? invocation.Syntax.GetLocation();
 }

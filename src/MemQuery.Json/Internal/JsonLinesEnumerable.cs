@@ -62,7 +62,7 @@ internal sealed class JsonLinesEnumerable<T>(JsonInput input, JsonItemRead<T> re
                     length = newline < 0 ? data.Length : _searched + newline;
                     consumed = newline < 0 ? length : length + 1;
                     _searched = 0;
-                    return newline >= 0 || !data.IsEmpty;
+                    return !data.IsEmpty;   // com uma quebra de linha achada, a janela nunca está vazia
                 }
 
                 _searched = data.Length;
@@ -110,6 +110,6 @@ internal sealed class JsonLinesEnumerable<T>(JsonInput input, JsonItemRead<T> re
         }
 
         private static JsonException Shift(JsonException e, int leading)
-            => new(e.Message, e.Path, e.LineNumber, e.BytePositionInLine + leading, e);
+            => new(e.Message, e.Path, e.LineNumber, e.BytePositionInLine.GetValueOrDefault() + leading, e);   // exceção do leitor: sempre tem posição
     }
 }

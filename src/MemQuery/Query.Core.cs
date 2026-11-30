@@ -418,8 +418,6 @@ public sealed partial class Query<T> : IEnumerable<T>, IHasOptions
 
     internal Func<T, bool> ToPredicate() => PredicateCombiner.ToFunc(_state.Predicate);
 
-    internal IPredicate<T>? Predicate => _state.Predicate;
-
     private Condition<T, TProp> NewCondition<TProp>(LogicalOperator op, IColumnAccessor<T, TProp> column) => new(this, op, column);
 
     private Query<T> CombineGroup(LogicalOperator op, Func<Query<T>, Query<T>> build, bool negate)

@@ -32,6 +32,40 @@ Decisões no ADR 0025, que substitui o ADR 0021.
 
 - O módulo `samples/` (`MemQuery.Docs.Samples`), com a massa de dados, `preencher_readme.py` e `gerar_massa.py`.
 
+### Qualidade: cobertura em 100% e mutação mínima de 98%
+
+Decisões no ADR 0026.
+
+#### Adicionado
+
+- Configuração do Stryker.NET para os sete pacotes publicados (`stryker-config.*.json`), todas com `break` em 98,
+  e `mutation.yml` rodando os sete numa matriz.
+- `mutation.yml` na esteira: roda em todo pull request e push na `main` que mexa em código, testes ou configuração
+  do Stryker (além de semanal e sob demanda), falha abaixo de 98% e cancela a rodada anterior do mesmo PR.
+- Testes de borda em `tests/MemQuery.Tests/Mutation/` e nos `*EdgeCaseTests.cs` do JSON, do CSV e dos analisadores:
+  texto SQL de cada operação, limites de frames, paginação de grupos, comparadores dos agregadores, funções de
+  texto e data, chaves de junção, MERGE com chave nula e mensagens de erro.
+
+#### Alterado
+
+- Cobertura de ramos em 100% também com o coverlet 10.1.1, que conta cada alternativa de `is A or B` e o cache de
+  lambdas: testes novos no núcleo, no JSON, no CSV e nos analisadores, e condições impossíveis tiradas do código
+  (`IIsPatternOperation` no MQ0001, construtor de `HashSet` com mais de dois argumentos, fim de objeto ao pular um
+  valor de array no JSON, nome de coluna vazio no CSV). O passo de cobertura do CI mede os sete pacotes antes de
+  falhar.
+- Stryker.NET 5.2.0 (antes 5.1.0). Os dois mutantes novos que ele cria no núcleo (mensagem de `DATEDIFF` com parte
+  inválida e capacidade da lista do `UPSERT`) são mortos por testes.
+- `coverage_gate.py` passa a exigir 100% de linhas e de ramos nos sete pacotes (antes 95% e 90%, só no núcleo).
+- Badges do README: cobertura real (linhas e ramos) e quantidade de testes, gerados pelo `ci.yml` (`badges.py`) a
+  cada push na `main` e publicados na branch `badges`; mutation score mínimo de 98%.
+- Simplificações sem mudança de comportamento, para eliminar mutantes equivalentes: `BETWEEN` usa só o teste de
+  três valores, o resolvedor de frames usa sentinelas fora da partição, o CSV tem um conversor por tipo, `LPAD` e
+  `RPAD` montam o preenchimento sem laço, e guardas redundantes saíram (`NULLIF`, `Comparers.Equality`,
+  `JoinIndex.Matches`, um `catch` inalcançável do XML).
+- `MERGE`, `GENERATE_SERIES` e o motor de janelas reescritos sem mudar comportamento para que o Stryker teste todos
+  os mutantes desses métodos (antes caíam em "Safe Mode" e não eram testados).
+- `Maybe<T>.GetHashCode` combina estado e valor numa só chamada; o resultado continua consistente com `Equals`.
+
 ### Documentação: README de cada pacote para o nuget.org
 
 Decisões no ADR 0024.

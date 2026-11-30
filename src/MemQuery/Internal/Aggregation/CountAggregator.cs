@@ -14,6 +14,7 @@ internal sealed class CountAggregator<TValue> : IAggregator<TValue, int>
     {
         public int Result { get; private set; }
 
+        // Stryker disable once Checked : estourar o int exigiria 2³¹ valores numa só agregação, inviável num teste.
         public void Add(TValue value) => Result = checked(Result + 1);
     }
 }

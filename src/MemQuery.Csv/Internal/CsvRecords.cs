@@ -67,9 +67,9 @@ internal sealed class CsvRecords<T>(CsvInput input, CsvOptions options, Func<Csv
         private bool TryRead()
         {
             var parser = _parser!;
-            if (_header is null && !ReadHeader(parser))
+            if (_header is null && options.HasHeader)
             {
-                return false;
+                ReadHeader(parser);   // sem registros, o ReadRecord abaixo também devolve false e a leitura termina
             }
 
             if (!parser.ReadRecord())
@@ -102,20 +102,14 @@ internal sealed class CsvRecords<T>(CsvInput input, CsvOptions options, Func<Csv
             }
         }
 
-        private bool ReadHeader(CsvParser parser)
+        private void ReadHeader(CsvParser parser)
         {
-            if (!options.HasHeader)
-            {
-                return true;
-            }
-
             if (!parser.ReadRecord())
             {
-                _done = true;
-                return false;
+                return;
             }
 
-            var names = new string?[parser.FieldCount];
+            var names = new string[parser.FieldCount];
             for (var i = 0; i < names.Length; i++)
             {
                 names[i] = parser.Field(i).ToString();
@@ -123,7 +117,6 @@ internal sealed class CsvRecords<T>(CsvInput input, CsvOptions options, Func<Csv
 
             _header = parser.Header = CsvHeader.FromNames(names, parser.RecordLine, options);
             _map = bind(parser, _header);
-            return true;
         }
 
         private void CheckRecord(CsvParser parser)

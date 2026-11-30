@@ -41,19 +41,66 @@ jobs:
           dotnet list package --vulnerable --include-transitive | tee vulneraveis.txt
           ! grep -q "has the following vulnerable packages" vulneraveis.txt
       - run: dotnet build --no-restore -c Release -warnaserror
-      - run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --results-directory coverage
-      - name: cobertura mínima (95% linhas, 90% ramos no núcleo, no JSON e no CSV)
+      - run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --logger trx --results-directory coverage
+      - name: cobertura mínima (100% de linhas e de ramos em todos os pacotes publicados, ADR 0026)
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |   # mede todos os pacotes antes de falhar, para o log mostrar cada um que ficou abaixo
+          falhou=0
+          for p in MemQuery MemQuery.Json MemQuery.Csv MemQuery.Xml MemQuery.InPlace MemQuery.Extensions.DependencyInjection MemQuery.Analyzers; do
+            python3 .github/scripts/coverage_gate.py "$p" 1.0 1.0 coverage/*/coverage.cobertura.xml || falhou=1
+          done
+          exit $falhou
+      - name: números dos badges (cobertura real e quantidade de testes)
         if: matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
-          for p in MemQuery MemQuery.Json MemQuery.Csv; do
-            python3 .github/scripts/coverage_gate.py "$p" 0.95 0.90 coverage/*/coverage.cobertura.xml
-          done
+          python3 .github/scripts/badges.py badges \
+            MemQuery,MemQuery.Json,MemQuery.Csv,MemQuery.Xml,MemQuery.InPlace,MemQuery.Extensions.DependencyInjection,MemQuery.Analyzers \
+            coverage/*/coverage.cobertura.xml coverage/*.trx
       - uses: actions/upload-artifact@v7
         if: matrix.os == 'ubuntu-latest'
         with:
           name: coverage
           path: coverage/**/coverage.cobertura.xml
+      - uses: actions/upload-artifact@v7
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: badges
+          path: badges/*.json
+
+  # Publica os JSON dos badges na branch "badges", que o README lê pelo shields.io (endpoint). Só na main, depois
+  # que build e testes passaram; o GITHUB_TOKEN basta, sem segredo extra.
+  badges:
+    name: badges do README
+    runs-on: ubuntu-latest
+    needs: [ build-test ]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: badges
+          path: novos
+      - name: publica na branch badges
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin badges > /dev/null; then
+            git fetch --depth 1 origin badges:badges
+            git switch badges
+          else
+            git switch --orphan badges
+            git rm -rfq --ignore-unmatch .
+          fi
+          cp novos/*.json .
+          git add coverage.json tests.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(badges): cobertura e testes de ${GITHUB_SHA::7}"
+          git push origin badges
 
   aot:
     name: Native AOT (${{ matrix.rid }})

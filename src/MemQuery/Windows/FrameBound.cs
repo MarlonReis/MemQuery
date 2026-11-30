@@ -87,7 +87,8 @@ public readonly struct FrameBound : IEquatable<FrameBound>
         (-1, null) => "UNBOUNDED PRECEDING",
         (1, null) => "UNBOUNDED FOLLOWING",
         (0, _) => "CURRENT ROW",
-        (var d, var n) => n!.Value.ToString(CultureInfo.InvariantCulture) + (d < 0 ? " PRECEDING" : " FOLLOWING"),
+        (-1, var n) => n!.Value.ToString(CultureInfo.InvariantCulture) + " PRECEDING",
+        (_, var n) => n!.Value.ToString(CultureInfo.InvariantCulture) + " FOLLOWING",
     };
 
     private static double Check(double offset)

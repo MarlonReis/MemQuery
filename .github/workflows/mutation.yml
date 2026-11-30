@@ -1,7 +1,29 @@
-# Testes de mutação (Stryker.NET): semanal e sob demanda, porque levam vários minutos. Meta: 80% (ADR 0012).
+# Testes de mutação (Stryker.NET) na esteira: em todo pull request e push na main que mexa em código,
+# testes ou configuração do Stryker, além de semanal e sob demanda. Mínimo: 98%, o job falha abaixo disso (ADR 0026).
 name: mutation
 
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'stryker-config*.json'
+      - '.config/dotnet-tools.json'
+      - 'Directory.*.props'
+      - 'Directory.*.targets'
+      - 'global.json'
+      - '.github/workflows/mutation.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'stryker-config*.json'
+      - '.config/dotnet-tools.json'
+      - 'Directory.*.props'
+      - 'Directory.*.targets'
+      - 'global.json'
+      - '.github/workflows/mutation.yml'
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
@@ -9,24 +31,47 @@ on:
 permissions:
   contents: read
 
+# Um push novo no mesmo PR cancela a rodada anterior, que leva bastante tempo.
+concurrency:
+  group: mutation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
 jobs:
   stryker:
+    name: stryker (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        # Núcleo e pacotes de formato (ADR 0018): cada um com sua configuração e a mesma meta de 80%.
-        config: [ stryker-config.json, stryker-config.json.json, stryker-config.csv.json ]
+        # Cada pacote publicado com a sua configuração; todas exigem 98% (break: 98).
+        include:
+          - { project: MemQuery, config: stryker-config.json }
+          - { project: MemQuery.Json, config: stryker-config.json.json }
+          - { project: MemQuery.Csv, config: stryker-config.csv.json }
+          - { project: MemQuery.Xml, config: stryker-config.xml.json }
+          - { project: MemQuery.InPlace, config: stryker-config.inplace.json }
+          - { project: MemQuery.Extensions.DependencyInjection, config: stryker-config.di.json }
+          - { project: MemQuery.Analyzers, config: stryker-config.analyzers.json }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 8.0.x
+          # O SDK 10 compila os três alvos e restaura o dotnet-stryker 5.x; o runtime 8 roda os testes (net8.0).
+          dotnet-version: |
+            8.0.x
+            10.0.x
       - run: dotnet tool restore
-      - run: dotnet stryker --config-file ${{ matrix.config }}
+      # O Stryker roda no diretório do projeto: com "solution", o Buildalyzer não lê o build do SDK 10 e sai sem mutar.
+      - name: dotnet stryker
+        working-directory: src/${{ matrix.project }}
+        run: dotnet stryker --config-file ../../${{ matrix.config }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: stryker-${{ matrix.config }}
-          path: StrykerOutput/**/reports/*
+          name: stryker-${{ matrix.project }}
+          path: src/${{ matrix.project }}/StrykerOutput/**/reports/*

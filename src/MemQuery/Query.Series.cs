@@ -79,20 +79,21 @@ public static partial class Query
         {
             yield return current;
 
-            // Para antes de estourar o tipo (por exemplo, GENERATE_SERIES(250, 255) em byte).
-            TNumber next;
+            // Um passo que não avança encerra a série: o que estouraria o tipo (por exemplo, GENERATE_SERIES(250, 255)
+            // em byte) deixa next igual a current, e em ponto flutuante o passo pode ficar pequeno demais para mudar o valor.
+            var next = current;
             try
             {
+                // Stryker disable once Checked : sem checked, o inteiro que estoura dá a volta e fica para trás de current, o que também encerra a série; decimal lança OverflowException de qualquer forma.
                 next = checked(current + step);
             }
             catch (OverflowException)
             {
-                yield break;
             }
 
             if (ascending ? next <= current : next >= current)
             {
-                yield break;   // ponto flutuante: o passo ficou pequeno demais para mudar o valor
+                yield break;
             }
 
             current = next;
@@ -101,7 +102,7 @@ public static partial class Query
 
     private static IEnumerable<DateTime> DateSeries(DateTime start, DateTime stop, TimeSpan step)
     {
-        var ascending = step > TimeSpan.Zero;
+        var ascending = step == step.Duration();   // passo positivo (zero é rejeitado em GenerateSeries)
         for (var current = start; ascending ? current <= stop : current >= stop;)
         {
             yield return current;

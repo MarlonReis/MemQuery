@@ -38,6 +38,7 @@ internal static class SimilarToPattern
 
     public static string Translate(string pattern, char? escape)
     {
+        // Stryker disable once Arithmetic : só a capacidade inicial do StringBuilder; a expressão gerada é a mesma.
         var regex = new StringBuilder(pattern.Length * 2);
         var inBracket = false;
 

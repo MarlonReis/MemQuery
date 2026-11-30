@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 namespace MemQuery.Json.Internal;
@@ -175,7 +176,10 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
             }
         }
 
-        /// <summary>Pula o próximo valor inteiro; devolve <see langword="false"/> quando encontra o fim do array ou do objeto.</summary>
+        /// <summary>
+        /// Pula o próximo valor inteiro; devolve <see langword="false"/> quando encontra o fim do array. Num objeto, quem
+        /// chama já leu o nome da propriedade, então o próximo token é sempre um valor, nunca o fim do objeto.
+        /// </summary>
         private bool SkipNext(string at)
         {
             while (true)
@@ -183,10 +187,9 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
                 var reader = window.Reader();
                 if (TryRead(ref reader, at))
                 {
-                    if (reader.TokenType is JsonTokenType.EndArray or JsonTokenType.EndObject)
+                    if (reader.TokenType == JsonTokenType.EndArray)
                     {
-                        window.Commit(reader);
-                        return false;
+                        return false;   // não consome o fim: quem chama trata como "não encontrado" e para
                     }
 
                     if (TrySkip(ref reader, at))
@@ -210,6 +213,7 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
                 {
                     if (reader.TokenType == JsonTokenType.EndArray)
                     {
+                        // Stryker disable once Statement : sem o commit, Drain relê o ']' com o estado anterior e chega ao mesmo fim; o commit só mantém a janela coerente.
                         window.Commit(reader);
                         ended = true;
                         return default!;
@@ -245,7 +249,8 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
                 {
                     var (itemLine, itemPosition) = window.Locate(start);
                     line = itemLine + relative;
-                    position = relative == 0 ? itemPosition + e.BytePositionInLine : e.BytePositionInLine;
+                    // Com a linha, o JsonSerializer também informa a posição.
+                    position = relative == 0 ? itemPosition + e.BytePositionInLine.GetValueOrDefault() : e.BytePositionInLine;
                 }
 
                 throw JsonErrors.Conversion(JsonPath.Combine(at, e.Path), typeof(T), e, line, position);
@@ -302,10 +307,16 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
             }
         }
 
+        /// <remarks>
+        /// Inalcançável na prática: com o bloco final, o <see cref="Utf8JsonReader"/> lança em vez de pedir mais dados
+        /// dentro do valor raiz. A exceção fica como defesa contra um laço infinito, fora da medida de cobertura.
+        /// </remarks>
+        [ExcludeFromCodeCoverage(Justification = "Defesa: o leitor com o bloco final lança antes de pedir mais dados.")]
         private void More(string at)
         {
             if (!window.Fill())
             {
+                // Stryker disable once Statement : inalcançável, ver o comentário do método.
                 throw JsonErrors.Truncated(at);
             }
         }

@@ -97,6 +97,7 @@ internal sealed class ColumnSetKey : IEquatable<ColumnSetKey>
     [RequiresUnreferencedCode(TrimmingMessage)]
     private static Func<object, object?> CompileGetter(Type type, string name)
     {
+        // Stryker disable once String : o nome do parâmetro só aparece em depuração da expressão compilada.
         var row = Expression.Parameter(typeof(object), "row");
         var property = Expression.Property(Expression.Convert(row, type), name);
         return Expression.Lambda<Func<object, object?>>(Expression.Convert(property, typeof(object)), row).Compile();

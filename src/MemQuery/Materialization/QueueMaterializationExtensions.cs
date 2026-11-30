@@ -38,7 +38,7 @@ public static class QueueMaterializationExtensions
         ArgumentNullException.ThrowIfNull(query);
         return query.To(new DelegateMaterializer<T, Queue<T>>(static (rows, context) =>
         {
-            var queue = new Queue<T>(context.CountHint ?? 0);
+            var queue = new Queue<T>(context.Capacity);
             foreach (var row in rows)
             {
                 queue.Enqueue(row);
@@ -65,7 +65,7 @@ public static class QueueMaterializationExtensions
         ArgumentNullException.ThrowIfNull(query);
         return query.To(new DelegateMaterializer<T, Stack<T>>(static (rows, context) =>
         {
-            var stack = new Stack<T>(context.CountHint ?? 0);
+            var stack = new Stack<T>(context.Capacity);
             foreach (var row in rows)
             {
                 stack.Push(row);
@@ -136,7 +136,13 @@ public static class QueueMaterializationExtensions
         return query.To(new DelegateMaterializer<T, PriorityQueue<T, TPriority>>((rows, context) =>
         {
             var order = new NullAwareComparer<TPriority>(context.OrderFor(comparer), KeyComparer.NullsFirst(nulls, descending: false));
-            return new PriorityQueue<T, TPriority>(rows.Select(row => (row, prioritySelector(row))), order);
+            var items = new List<(T, TPriority)>();
+            foreach (var row in rows)
+            {
+                items.Add((row, prioritySelector(row)));
+            }
+
+            return new PriorityQueue<T, TPriority>(items, order);
         }));
     }
 

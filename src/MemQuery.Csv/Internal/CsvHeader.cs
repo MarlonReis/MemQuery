@@ -19,9 +19,9 @@ internal sealed class CsvHeader
 
     public int Count => Names.Length;
 
-    public static CsvHeader FromNames(string?[] names, long line, CsvOptions options)
+    public static CsvHeader FromNames(string[] names, long line, CsvOptions options)
     {
-        var header = new CsvHeader(Array.ConvertAll(names, n => n ?? ""));
+        var header = new CsvHeader(names);
         for (var i = 0; i < header.Names.Length; i++)
         {
             var name = header.Names[i];

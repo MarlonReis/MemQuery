@@ -80,10 +80,10 @@ com a BCL (`Core_ReferencesOnlyAssembliesOfTheSharedFramework`). Detalhes no
 | Testes de unidade, propriedade (FsCheck), segurança e concorrência | `tests/*.Tests` |
 | Paridade com o SQLite, inclusive CSV carregado e `json_each` | `tests/MemQuery.ParityTests` |
 | Doc-tests: cada `<example>` e cada bloco `csharp` compila e roda | `tests/MemQuery.DocTests` |
-| Cobertura mínima de 95% de linhas e 90% de ramos por pacote | `coverage_gate.py` |
+| Cobertura de 100% de linhas e de ramos em cada pacote publicado (ADR 0026) | `coverage_gate.py` |
 | Native AOT publicado e executado em Linux, Windows e macOS | `tests/MemQuery.AotSmoke` |
 | Orçamento de desempenho contra LINQ, a BCL (coleções), System.Text.Json e CsvHelper | `benchmarks/`, `budget.json` |
-| Mutação (Stryker) com meta de 80% no núcleo, no JSON e no CSV | `mutation.yml` |
+| Mutação (Stryker) com mínimo de 98% em cada pacote publicado (ADR 0026) | `mutation.yml` |
 | API pública congelada (`PublicAPI.*.txt`) e Package Validation | `check_packages.py` |
 
 ## Decisões
@@ -91,4 +91,5 @@ com a BCL (`Core_ReferencesOnlyAssembliesOfTheSharedFramework`). Detalhes no
 A lista completa está em `docs/adr/`. As decisões das fontes de dados: [0013](adr/0013-pacotes-json-e-csv.md)
 (pacotes e regras), [0014](adr/0014-leitura-de-json.md) (JSON), [0015](adr/0015-leitura-de-csv.md) (leitor CSV),
 [0016](adr/0016-mapeamento-de-csv.md) (mapeamento), [0017](adr/0017-escrita-de-csv.md) (escrita) e
-[0018](adr/0018-integracao-json-e-csv.md) (paridade, benchmarks e mutação).
+[0018](adr/0018-integracao-json-e-csv.md) (paridade, benchmarks e mutação). A meta de mutação e cobertura em
+100% em todos os pacotes está no [0026](adr/0026-mutacao-e-cobertura-em-100.md).
