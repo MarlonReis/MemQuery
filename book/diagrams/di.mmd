@@ -1,0 +1,7 @@
+flowchart TD
+    A["AddMemQuery(opções)"] --> B["MemQueryOptions"]
+    A --> C["IExpressionCompiler"]
+    A --> D["IQueryFactory"]
+    D --> E["Serviço da folha<br/>(construtor)"]
+    F["Teste: new QueryFactory<br/>com relógio fixo"] --> E
+    E --> G["consultas.From(itens)<br/>com as opções da aplicação"]

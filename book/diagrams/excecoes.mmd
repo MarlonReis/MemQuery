@@ -1,0 +1,11 @@
+flowchart TD
+    EX["Exception"] --> MQ["MemQueryException"]
+    EX --> IOE["InvalidOperationException"]
+    EX --> FE["FormatException"]
+    MQ --> DK["DuplicateKeyException<br/>23505"]
+    MQ --> NK["NullKeyException<br/>23502"]
+    MQ --> JD["JsonDeserializationException<br/>22032"]
+    MQ --> CF["CsvFormatException<br/>22P04"]
+    IOE --> CV["CardinalityViolationException<br/>21000"]
+    IOE --> RL["RecursionLimitExceededException<br/>54001"]
+    FE --> IP["InvalidPatternException<br/>22025, 2201B"]
