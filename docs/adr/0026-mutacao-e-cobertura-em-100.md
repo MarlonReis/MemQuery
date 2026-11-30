@@ -55,3 +55,7 @@ personalizados dos agregadores e as mensagens de erro. O Stryker 5.1 também nã
   espera pelo mais lento, o núcleo (perto de 1h30). PRs só de documentação não disparam o workflow.
 - As anotações são procuráveis com `grep -rn "Stryker disable" src`, e cada uma diz por que o mutante é
   equivalente.
+- A contagem de ramos depende da versão do coverlet. O 10.x conta cada alternativa de um padrão `is A or B` e o
+  cache que o compilador cria para lambdas e grupos de métodos, que o 6.x ignorava. Ao subir de versão, o ramo
+  novo é coberto por um teste (outra entrada, ou a mesma fábrica chamada duas vezes) ou some do código quando a
+  alternativa é impossível (por exemplo, `IIsPatternOperation` numa árvore de expressão, que o compilador rejeita).

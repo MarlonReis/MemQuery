@@ -176,7 +176,10 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
             }
         }
 
-        /// <summary>Pula o próximo valor inteiro; devolve <see langword="false"/> quando encontra o fim do array ou do objeto.</summary>
+        /// <summary>
+        /// Pula o próximo valor inteiro; devolve <see langword="false"/> quando encontra o fim do array. Num objeto, quem
+        /// chama já leu o nome da propriedade, então o próximo token é sempre um valor, nunca o fim do objeto.
+        /// </summary>
         private bool SkipNext(string at)
         {
             while (true)
@@ -184,7 +187,7 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
                 var reader = window.Reader();
                 if (TryRead(ref reader, at))
                 {
-                    if (reader.TokenType is JsonTokenType.EndArray or JsonTokenType.EndObject)
+                    if (reader.TokenType == JsonTokenType.EndArray)
                     {
                         return false;   // não consome o fim: quem chama trata como "não encontrado" e para
                     }

@@ -48,11 +48,13 @@ public sealed class MaterializationAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeCreation(OperationAnalysisContext context)
     {
         var creation = (IObjectCreationOperation)context.Operation;
-        if (creation.Type is not INamedTypeSymbol { Name: "HashSet", Arity: 1 } type
+        var type = (INamedTypeSymbol)creation.Type!;   // new de classe ou struct: o tipo é sempre nomeado
+        if (type.Name != "HashSet"
+            || type.Arity != 1
             || type.ContainingNamespace.ToDisplayString() != "System.Collections.Generic"
-            || creation.Arguments.Length is 0 or > 2
+            || creation.Arguments.Length == 0   // os construtores de HashSet<T> têm no máximo dois parâmetros
             || creation.Initializer is not null
-            || creation.Arguments[0].Parameter!.Type is not INamedTypeSymbol { Name: "IEnumerable" })   // construtor resolvido: todo argumento tem parâmetro
+            || creation.Arguments[0].Parameter!.Type.Name != "IEnumerable")   // construtor resolvido: todo argumento tem parâmetro
         {
             return;
         }

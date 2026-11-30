@@ -45,10 +45,12 @@ jobs:
       - name: cobertura mínima (100% de linhas e de ramos em todos os pacotes publicados, ADR 0026)
         if: matrix.os == 'ubuntu-latest'
         shell: bash
-        run: |
+        run: |   # mede todos os pacotes antes de falhar, para o log mostrar cada um que ficou abaixo
+          falhou=0
           for p in MemQuery MemQuery.Json MemQuery.Csv MemQuery.Xml MemQuery.InPlace MemQuery.Extensions.DependencyInjection MemQuery.Analyzers; do
-            python3 .github/scripts/coverage_gate.py "$p" 1.0 1.0 coverage/*/coverage.cobertura.xml
+            python3 .github/scripts/coverage_gate.py "$p" 1.0 1.0 coverage/*/coverage.cobertura.xml || falhou=1
           done
+          exit $falhou
       - name: números dos badges (cobertura real e quantidade de testes)
         if: matrix.os == 'ubuntu-latest'
         shell: bash

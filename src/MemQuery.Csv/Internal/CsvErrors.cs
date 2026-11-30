@@ -20,7 +20,8 @@ internal static class CsvErrors
 
     private static CsvFormatException Create(string problem, CsvPosition at, string? field, CsvOptions options, Exception? cause, bool isRowError)
     {
-        var column = at.ColumnName is { Length: > 0 } name ? $"coluna '{name}'" : string.Create(CultureInfo.InvariantCulture, $"coluna {at.Column + 1}");
+        // Coluna sem nome no cabeçalho chega como null (CsvHeader.NameAt), nunca como texto vazio.
+        var column = at.ColumnName is { } name ? $"coluna '{name}'" : string.Create(CultureInfo.InvariantCulture, $"coluna {at.Column + 1}");
         var where = string.Create(CultureInfo.InvariantCulture, $"linha {at.Line}, registro {at.Record}, {column}");
         var value = options.IncludeFieldInErrors && field is not null ? $" Valor: '{field}'." : "";
         return new CsvFormatException($"{problem} ({where}).{value}", at.Line, at.Record, at.Column, at.ColumnName,

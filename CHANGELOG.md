@@ -48,6 +48,11 @@ Decisões no ADR 0026.
 
 #### Alterado
 
+- Cobertura de ramos em 100% também com o coverlet 10.1.1, que conta cada alternativa de `is A or B` e o cache de
+  lambdas: testes novos no núcleo, no JSON, no CSV e nos analisadores, e condições impossíveis tiradas do código
+  (`IIsPatternOperation` no MQ0001, construtor de `HashSet` com mais de dois argumentos, fim de objeto ao pular um
+  valor de array no JSON, nome de coluna vazio no CSV). O passo de cobertura do CI mede os sete pacotes antes de
+  falhar.
 - Stryker.NET 5.2.0 (antes 5.1.0). Os dois mutantes novos que ele cria no núcleo (mensagem de `DATEDIFF` com parte
   inválida e capacidade da lista do `UPSERT`) são mortos por testes.
 - `coverage_gate.py` passa a exigir 100% de linhas e de ramos nos sete pacotes (antes 95% e 90%, só no núcleo).
