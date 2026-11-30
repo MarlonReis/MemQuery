@@ -50,13 +50,29 @@ padrão brasileiro, outro no RFC 4180. Os itens com rubrica fora da tabela são 
 ```csharp
 using MemQuery.Csv;
 
-var rubricas = CsvQuery.FromCsv(Massa.CsvRubricas, CsvOptions.PtBr).AsRecord<RubricaCsv>();   // ';' e vírgula decimal
-var itens = CsvQuery.FromCsv(Massa.CsvRemuneracao, CsvOptions.Rfc4180).As(Mapas.Item);       // ',' e ponto decimal
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    """;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,SAL,TAB01,220.00,,2800.00
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,PREMIO,TAB01,,,350.00
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,INSS,TAB01,,9.00,244.52
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,VT,TAB01,,6.00,168.00
+    """;
+
+var rubricas = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).AsRecord<RubricaCsv>();   // ';' e vírgula decimal
+var itens = CsvQuery.FromCsv(ITENS, CsvOptions.Rfc4180).As(Mapas.Item);               // ',' e ponto decimal
 
 var naoCadastradas = itens
     .WhereNotExists(i => rubricas.Where(r => r.CodRubr).EqualTo(i.CodRubr));  // NOT EXISTS (SELECT ... rubricas)
 
 string csv = naoCadastradas.ToCsv(Mapas.Item, CsvOptions.PtBr);            // de volta para CSV, agora em pt-BR
+var resultado = csv.TrimEnd().Split('\n').Select(l => l.TrimEnd('\r'));                  // uma linha por registro
 ```
 
 [//]: # (result: pkg-csv-nao-cadastradas)
@@ -87,19 +103,11 @@ Os três eventos do eSocial usados nos exemplos e como eles se ligam:
 
 ### Os dados dos exemplos
 
-Os exemplos usam uma massa fictícia do eSocial, leiaute S-1.3, na competência 2026-10:
-
-- 15 eventos **S-1010** (tabela de rubricas do empregador);
-- 6 eventos **S-1200** (remuneração de 6 trabalhadores, um deles com férias e diferenças de período anterior);
-- 5 eventos **S-1210** (pagamentos; um trabalhador ficou sem pagamento de propósito).
-
-`Eventos.S1010()`, `Eventos.S1200()` e `Eventos.S1210()` leem os XML com o MemQuery.Xml, e `Rubricas()`, `Itens()`
-e `Pagamentos()` achatam os eventos nos records abaixo. Os modelos completos dos três eventos foram gerados dos XSDs
-oficiais. O código das visões está em
-[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/samples/MemQuery.Docs.Samples/ESocial/Visoes.cs).
-
-Em CSV, os mesmos dados estão em `rubricas.csv` (S-1010, pt-BR), `remuneracao.csv` (S-1200, RFC 4180) e
-`pagamentos.csv` (S-1210, pt-BR).
+Os exemplos usam dados fictícios do eSocial, leiaute S-1.3, na competência 2026-10: a tabela de rubricas (S-1010),
+a remuneração de 6 trabalhadores (S-1200) e os pagamentos (S-1210). Cada exemplo começa com a entrada serializada
+(XML, JSON ou CSV) e a lê com o pacote do formato. `Rubricas()`, `Itens()` e `Pagamentos()` achatam os eventos nos
+records abaixo; os modelos completos dos três eventos foram gerados dos XSDs oficiais. O código das visões está em
+[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/tests/MemQuery.DocTests/ESocial/Visoes.cs).
 
 ### CsvOptions.PtBr e mapeamento por nome
 
@@ -113,10 +121,19 @@ SELECT cpfBenef, dtPgto, vrLiq FROM pagamentos ORDER BY vrLiq DESC FETCH FIRST 3
 [//]: # (snippet: csv-ptbr)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 using MemQuery.Csv;
 
-var pagamentos = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr)     // ';' e "4980,96"
+const string CSV = """
+    cpfBenef;perApur;dtPgto;tpPgto;perRef;ideDmDev;vrLiq
+    91234567016;2026-10;2026-11-05;1;2026-10;FOL202610-1001;4980,96
+    92345678119;2026-10;2026-11-05;1;2026-10;FOL202610-1002;3225,19
+    93456789211;2026-10;2026-11-05;1;2026-10;FOL202610-2001;2945,99
+    94567890396;2026-10;2026-11-05;1;2026-10;FOL202610-2002;2737,48
+    95678901451;2026-10;2026-11-05;1;2026-10;FOL202610-1003;16094,14
+    """;
+
+var pagamentos = CsvQuery.FromCsv(CSV, CsvOptions.PtBr)     // ';' e "4980,96"
     .As<Pagamento>()                                                           // por nome: cpfBenef → CpfBenef
     .OrderByDescending(p => p.VrLiq)
     .Take(3)
@@ -176,10 +193,29 @@ SELECT perRef, COUNT(*) AS itens, SUM(vrRubr) AS total FROM itens GROUP BY perRe
 [//]: # (snippet: csv-map)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 using MemQuery.Csv;
 
-var porPeriodo = CsvQuery.FromCsv(Massa.CsvRemuneracao, CsvOptions.Rfc4180)   // ',' e ponto decimal
+const string CSV = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,SAL,TAB01,220.00,,9800.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,FER,TAB01,30.00,,13066.67
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,INSS,TAB01,,14.00,951.63
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRF,TAB01,,27.50,1589.80
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,IRRFFER,TAB01,,27.50,2618.22
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PLSAU,TAB01,,,480.00
+    95678901451,2026-10,FOL202610-1003,2026-10,97316482000125,DIR,1003,PENS,TAB01,,15.00,1470.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,SAL,TAB01,,,392.00
+    95678901451,2026-10,FOL202610-1003,2026-08,97316482000125,DIR,1003,INSS,TAB01,,14.00,54.88
+    """;
+
+var porPeriodo = CsvQuery.FromCsv(CSV, CsvOptions.Rfc4180)   // ',' e ponto decimal
     .As(Mapas.Item)                                                             // CsvMap<ItemRemuneracao>
     .GroupBy(i => i.PerRef)
     .Select(g => new { PerRef = g.Key, Itens = g.Count(), Total = g.Sum(i => i.VrRubr) });
@@ -189,7 +225,7 @@ var porPeriodo = CsvQuery.FromCsv(Massa.CsvRemuneracao, CsvOptions.Rfc4180)   //
 
 | PerRef | Itens | Total |
 | --- | --- | --- |
-| 2026-10 | 31 | 54863.13 |
+| 2026-10 | 13 | 39059.00 |
 | 2026-08 | 2 | 446.88 |
 
 ### CsvColumn, ICsvRecord, delegate e AsRows
@@ -227,18 +263,45 @@ As quatro formas sobre `pagamentos.csv` e `rubricas.csv`:
 [//]: # (snippet: csv-leitores)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 using MemQuery.Csv;
 
-var porDelegate = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr)
+const string PAGAMENTOS = """
+    cpfBenef;perApur;dtPgto;tpPgto;perRef;ideDmDev;vrLiq
+    91234567016;2026-10;2026-11-05;1;2026-10;FOL202610-1001;4980,96
+    92345678119;2026-10;2026-11-05;1;2026-10;FOL202610-1002;3225,19
+    93456789211;2026-10;2026-11-05;1;2026-10;FOL202610-2001;2945,99
+    94567890396;2026-10;2026-11-05;1;2026-10;FOL202610-2002;2737,48
+    95678901451;2026-10;2026-11-05;1;2026-10;FOL202610-1003;16094,14
+    """;
+
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    HE50;TAB01;2026-01;Horas extras 50%;1003;1;11;11;11
+    DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+    ADNOT;TAB01;2026-01;Adicional noturno;1205;1;11;11;11
+    INSAL;TAB01;2026-01;Adicional de insalubridade;1202;1;11;11;11
+    FER;TAB01;2026-01;Férias;1016;1;11;13;11
+    D13;TAB01;2026-01;13º salário;5001;1;12;12;12
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    IRRFFER;TAB01;2026-01;IRRF sobre férias;9203;2;00;9;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    PLSAU;TAB01;2026-01;Plano de saúde;9219;2;00;67;00
+    PENS;TAB01;2026-01;Pensão alimentícia;9213;2;00;51;00
+    ALIM;TAB01;2026-01;Desconto de alimentação;9220;2;00;9;00
+    """;
+
+var porDelegate = CsvQuery.FromCsv(PAGAMENTOS, CsvOptions.PtBr)
     .As(r => new { Cpf = r["cpfBenef"], Liquido = r.Get<decimal>("vrLiq") })          // As(Func<CsvRecord, T>)
     .Sum(x => x.Liquido);
-var porLinha = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr).AsRows()          // CsvRow: um dicionário
+var porLinha = CsvQuery.FromCsv(PAGAMENTOS, CsvOptions.PtBr).AsRows()          // CsvRow: um dicionário
     .Where(r => r["ideDmDev"]).EndsWith("-1003")
     .Select(r => r.Get<decimal>("vrLiq")).Single();
-var porAtributo = CsvQuery.FromCsv(Massa.CsvPagamentos, CsvOptions.PtBr).As<LinhaDePagamento>()
+var porAtributo = CsvQuery.FromCsv(PAGAMENTOS, CsvOptions.PtBr).As<LinhaDePagamento>()
     .Where(l => l.Demonstrativo).EqualTo("FOL202610-2001").Single().Liquido;
-var porRecord = CsvQuery.FromCsv(Massa.CsvRubricas, CsvOptions.PtBr).AsRecord<RubricaCsv>()
+var porRecord = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).AsRecord<RubricaCsv>()
     .Where(r => r.Desconto).IsTrue().Count();
 
 var resultado = new { TotalPago = porDelegate, DaElisa = porLinha, DaCarla = porAtributo, RubricasDeDesconto = porRecord };
@@ -258,7 +321,7 @@ Sem cabeçalho, outro delimitador, comentários, espaços em volta e campo vazio
 
 ```csharp
 using System.Globalization;
-using MemQuery.Docs.Samples;
+using ESocial;
 using MemQuery.Csv;
 
 var exportado = """
@@ -295,7 +358,7 @@ Com `OnInvalidRow = CsvInvalidRowHandling.Skip`, a linha que não converte é pu
 
 ```csharp
 using System.Globalization;
-using MemQuery.Docs.Samples;
+using ESocial;
 using MemQuery.Csv;
 
 var csv = "cpfBenef;vrLiq\n91234567016;4980,96\n92345678119;três mil\n93456789211;2945,99\n";
@@ -328,10 +391,18 @@ var resultado = new { Total = total, Puladas = relatorio.SkippedRows, erro.LineN
 [//]: # (snippet: csv-escrita)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 using MemQuery.Csv;
 
-var rubricas = Eventos.S1010().Rubricas().Where(r => r.NatRubr).In(9201, 9203)
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    IRRFFER;TAB01;2026-01;IRRF sobre férias;9203;2;00;9;00
+    """;
+
+var rubricas = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>().Where(r => r.NatRubr).In(9201, 9203)
     .Append(new Rubrica("X", "TAB01", "2026-10", "=SOMA(A1:A9)", 9999, 3, "00", 0, "00"));
 
 var csv = rubricas.ToCsv(Mapas.Resumo, CsvOptions.PtBr);          // EscapeFormulas = true por padrão
@@ -360,14 +431,29 @@ var resultado = csv.TrimEnd().Split('\n').Select(l => l.TrimEnd('\r'));
 [//]: # (snippet: seguranca-csv)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 using MemQuery.Csv;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,HE50,TAB01,10.00,50.00,443.18
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,DSR,TAB01,,,88.64
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,IRRF,TAB01,,27.50,912.47
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,PLSAU,TAB01,,,310.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,SAL,TAB01,220.00,,4200.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,INSS,TAB01,,12.00,426.15
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,IRRF,TAB01,,22.50,212.66
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,VT,TAB01,,6.00,252.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,1002,ALIM,TAB01,,,84.00
+    """;
 
 var limites = new CsvOptions { MaxRecords = 10, MaxColumns = 20, MaxFieldLength = 200, MaxRecordLength = 4_096, IncludeFieldInErrors = false };
 object resultado;
 try
 {
-    resultado = CsvQuery.FromCsv(Massa.CsvRemuneracao, limites).AsRows().Count();          // 33 registros
+    resultado = CsvQuery.FromCsv(ITENS, limites).AsRows().Count();                         // 11 registros
 }
 catch (CsvFormatException e)
 {
@@ -393,14 +479,21 @@ propriedades `LineNumber`, `RecordNumber`, `ColumnName` e `ColumnIndex`. Um valo
 [//]: # (snippet: erro-csv)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
 using MemQuery.Csv;
 
-var csv = Massa.CsvPagamentos.Replace("2737,48", "2.737,4x", StringComparison.Ordinal);
+const string PAGAMENTOS = """
+    cpfBenef;perApur;dtPgto;tpPgto;perRef;ideDmDev;vrLiq
+    91234567016;2026-10;2026-11-05;1;2026-10;FOL202610-1001;4980,96
+    92345678119;2026-10;2026-11-05;1;2026-10;FOL202610-1002;3225,19
+    93456789211;2026-10;2026-11-05;1;2026-10;FOL202610-2001;2945,99
+    94567890396;2026-10;2026-11-05;1;2026-10;FOL202610-2002;2.737,4x
+    """;
+
 object resultado;
 try
 {
-    resultado = CsvQuery.FromCsv(csv, CsvOptions.PtBr).As<Pagamento>().SumOrZero(p => p.VrLiq);
+    resultado = CsvQuery.FromCsv(PAGAMENTOS, CsvOptions.PtBr).As<Pagamento>().SumOrZero(p => p.VrLiq);
 }
 catch (CsvFormatException e)
 {
@@ -426,6 +519,6 @@ catch (CsvFormatException e)
 - Documentação completa, com todos os recursos: [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
 - Mudanças de cada versão: [CHANGELOG](https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md).
 - Código e testes dos exemplos deste README:
-  [samples/MemQuery.Docs.Samples](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Docs.Samples).
+  [tests/MemQuery.DocTests](https://github.com/MarlonReis/MemQuery/tree/main/tests/MemQuery.DocTests).
 
 Dúvidas, erros e sugestões: [issues no GitHub](https://github.com/MarlonReis/MemQuery/issues). Licença [MIT](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE).

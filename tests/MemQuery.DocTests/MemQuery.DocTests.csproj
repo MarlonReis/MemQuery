@@ -18,8 +18,6 @@
     <ProjectReference Include="..\..\src\MemQuery.Json\MemQuery.Json.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Csv\MemQuery.Csv.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Extensions.DependencyInjection\MemQuery.Extensions.DependencyInjection.csproj" />
-    <!-- Os exemplos do README usam os modelos e a massa eSocial dos samples (ADR 0021). -->
-    <ProjectReference Include="..\..\samples\MemQuery.Docs.Samples\MemQuery.Docs.Samples.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- O vocabulário dos exemplos é compilado junto com cada exemplo (não faz parte deste assembly). -->

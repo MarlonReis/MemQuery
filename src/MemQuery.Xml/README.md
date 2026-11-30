@@ -39,21 +39,86 @@ O pacote instala o [MemQuery](https://www.nuget.org/packages/MemQuery) como depe
 
 ## Início rápido
 
-Os eventos S-1200 (remuneração) e S-1210 (pagamentos) da competência 2026-10, lidos dos XML, com a contagem de
+Dois eventos S-1200 (remuneração) e um S-1210 (pagamento) da competência 2026-10, lidos dos XML, com a contagem de
 itens e de pagamentos de cada trabalhador:
 
 [//]: # (snippet: pkg-xml-inicio)
 
 ```csharp
-using MemQuery.Docs.Samples;
-using MemQuery.Docs.Samples.ESocial.S1200;
-using MemQuery.Docs.Samples.ESocial.S1210;
+using ESocial;
+using ESocial.S1200;
+using ESocial.S1210;
 using MemQuery.Xml;
 
-var s1200 = Massa.XmlS1200.AsQuery()                                  // 6 documentos XML, um por trabalhador
-    .SelectMany(xml => XmlQuery.FromXml(xml).As<ESocialS1200>().FromItem());
-var s1210 = Massa.XmlS1210.AsQuery()                                  // 5 documentos XML de pagamento
-    .SelectMany(xml => XmlQuery.FromXml(xml).As<ESocialS1210>().FromItem());
+const string S1200_ANA = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+      <evtRemun Id="ID1973164820000002026110109000000001">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideTrabalhador><cpfTrab>91234567016</cpfTrab></ideTrabalhador>
+        <dmDev>
+          <ideDmDev>FOL202610-1001</ideDmDev><codCateg>101</codCateg>
+          <infoPerApur>
+            <ideEstabLot>
+              <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>ADM</codLotacao>
+              <remunPerApur>
+                <matricula>1001</matricula>
+                <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>6500.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>HE50</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>10.00</qtdRubr><fatorRubr>50.00</fatorRubr><vrRubr>443.18</vrRubr></itensRemun>
+                <itensRemun><codRubr>DSR</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>88.64</vrRubr></itensRemun>
+                <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>828.39</vrRubr></itensRemun>
+                <itensRemun><codRubr>IRRF</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>27.50</fatorRubr><vrRubr>912.47</vrRubr></itensRemun>
+                <itensRemun><codRubr>PLSAU</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>310.00</vrRubr></itensRemun>
+              </remunPerApur>
+            </ideEstabLot>
+          </infoPerApur>
+        </dmDev>
+      </evtRemun>
+    </eSocial>
+    """;
+
+const string S1200_FABIO = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+      <evtRemun Id="ID1973164820000002026110109000000006">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideTrabalhador><cpfTrab>96789012508</cpfTrab></ideTrabalhador>
+        <dmDev>
+          <ideDmDev>FOL202610-2003</ideDmDev><codCateg>101</codCateg>
+          <infoPerApur>
+            <ideEstabLot>
+              <tpInsc>1</tpInsc><nrInsc>97316482000206</nrInsc><codLotacao>LOJA</codLotacao>
+              <remunPerApur>
+                <matricula>2003</matricula>
+                <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>2650.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>9.00</fatorRubr><vrRubr>226.03</vrRubr></itensRemun>
+                <itensRemun><codRubr>VT</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>6.00</fatorRubr><vrRubr>159.00</vrRubr></itensRemun>
+              </remunPerApur>
+            </ideEstabLot>
+          </infoPerApur>
+        </dmDev>
+      </evtRemun>
+    </eSocial>
+    """;
+
+const string S1210_ANA = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtPgtos/v_S_01_03_00">
+      <evtPgtos Id="ID1973164820000002026110510000000001">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideBenef>
+          <cpfBenef>91234567016</cpfBenef>
+          <infoPgto>
+            <dtPgto>2026-11-05</dtPgto><tpPgto>1</tpPgto><perRef>2026-10</perRef><ideDmDev>FOL202610-1001</ideDmDev>
+            <vrLiq>4980.96</vrLiq>
+          </infoPgto>
+        </ideBenef>
+      </evtPgtos>
+    </eSocial>
+    """;
+
+string[] remuneracoes = [S1200_ANA, S1200_FABIO];                     // um documento XML por trabalhador
+string[] pagamentosXml = [S1210_ANA];                                 // o Fábio ficou sem S-1210
+
+var s1200 = remuneracoes.AsQuery().SelectMany(xml => XmlQuery.FromXml(xml).As<EventoS1200>().FromItem());
+var s1210 = pagamentosXml.AsQuery().SelectMany(xml => XmlQuery.FromXml(xml).As<EventoS1210>().FromItem());
 
 var pagamentos = s1210.Pagamentos().ToList();                         // visão achatada do S-1210
 var porTrabalhador = s1200.Itens()                                    // visão achatada do S-1200
@@ -72,10 +137,6 @@ var porTrabalhador = s1200.Itens()                                    // visão 
 | Cpf | Itens | Pagamentos |
 | --- | --- | --- |
 | 91234567016 | 6 | 1 |
-| 92345678119 | 5 | 1 |
-| 93456789211 | 6 | 1 |
-| 94567890396 | 4 | 1 |
-| 95678901451 | 9 | 1 |
 | 96789012508 | 3 | 0 |
 
 O trabalhador `96789012508` tem remuneração e nenhum pagamento: é a pendência que a conferência S-1200 × S-1210
@@ -103,22 +164,17 @@ Os três eventos do eSocial usados nos exemplos e como eles se ligam:
 
 ### Os dados dos exemplos
 
-Os exemplos usam uma massa fictícia do eSocial, leiaute S-1.3, na competência 2026-10:
-
-- 15 eventos **S-1010** (tabela de rubricas do empregador);
-- 6 eventos **S-1200** (remuneração de 6 trabalhadores, um deles com férias e diferenças de período anterior);
-- 5 eventos **S-1210** (pagamentos; um trabalhador ficou sem pagamento de propósito).
-
-`Eventos.S1010()`, `Eventos.S1200()` e `Eventos.S1210()` leem os XML com o MemQuery.Xml, e `Rubricas()`, `Itens()`
-e `Pagamentos()` achatam os eventos nos records abaixo. Os modelos completos dos três eventos foram gerados dos XSDs
-oficiais. O código das visões está em
-[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/samples/MemQuery.Docs.Samples/ESocial/Visoes.cs).
+Os exemplos usam dados fictícios do eSocial, leiaute S-1.3, na competência 2026-10: a tabela de rubricas (S-1010),
+a remuneração de 6 trabalhadores (S-1200) e os pagamentos (S-1210). Cada exemplo começa com a entrada serializada
+(XML, JSON ou CSV) e a lê com o pacote do formato. `Rubricas()`, `Itens()` e `Pagamentos()` achatam os eventos nos
+records abaixo; os modelos completos dos três eventos foram gerados dos XSDs oficiais. O código das visões está em
+[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/tests/MemQuery.DocTests/ESocial/Visoes.cs).
 
 ### FromXml, As e FromItem
 
 `XmlQuery.FromXml(xml)` guarda o texto. `As<T>()` escolhe o tipo do documento, e `FromItem()` cria a consulta de
 uma linha. `Deserialize()` devolve o documento sem consulta. Os tipos do exemplo foram gerados dos XSDs do eSocial
-por `samples/tools/gerar_modelos.py` e usam os atributos do `XmlSerializer`.
+por `tools/esocial/gerar_modelos.py` e usam os atributos do `XmlSerializer`.
 
 ```sql
 -- FROM item: o documento é uma tabela de uma linha
@@ -128,14 +184,56 @@ SELECT * FROM (VALUES (:documento)) AS s1200(evtRemun);
 [//]: # (snippet: xml-documento)
 
 ```csharp
-using MemQuery.Docs.Samples;
-using MemQuery.Docs.Samples.ESocial.S1200;
+using ESocial;
+using ESocial.S1200;
 using MemQuery.Xml;
 
-string xml = Massa.XmlS1200[4];                                        // S-1200 da Elisa
+const string XML = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+      <evtRemun Id="ID1973164820000002026110109000000005">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideTrabalhador><cpfTrab>95678901451</cpfTrab></ideTrabalhador>
+        <dmDev>
+          <ideDmDev>FOL202610-1003</ideDmDev><codCateg>101</codCateg>
+          <infoPerApur>
+            <ideEstabLot>
+              <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>DIR</codLotacao>
+              <remunPerApur>
+                <matricula>1003</matricula>
+                <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>9800.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>FER</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>30.00</qtdRubr><vrRubr>13066.67</vrRubr></itensRemun>
+                <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>951.63</vrRubr></itensRemun>
+                <itensRemun><codRubr>IRRF</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>27.50</fatorRubr><vrRubr>1589.80</vrRubr></itensRemun>
+                <itensRemun><codRubr>IRRFFER</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>27.50</fatorRubr><vrRubr>2618.22</vrRubr></itensRemun>
+                <itensRemun><codRubr>PLSAU</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>480.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>PENS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>15.00</fatorRubr><vrRubr>1470.00</vrRubr></itensRemun>
+              </remunPerApur>
+            </ideEstabLot>
+          </infoPerApur>
+          <infoPerAnt>
+            <ideADC>
+              <dtAcConv>2026-09-15</dtAcConv><tpAcConv>A</tpAcConv>
+              <dsc>Acordo coletivo 2026: reajuste retroativo a agosto</dsc><remunSuc>N</remunSuc>
+              <idePeriodo>
+                <perRef>2026-08</perRef>
+                <ideEstabLot>
+                  <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>DIR</codLotacao>
+                  <remunPerAnt>
+                    <matricula>1003</matricula>
+                    <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>392.00</vrRubr></itensRemun>
+                    <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>54.88</vrRubr></itensRemun>
+                  </remunPerAnt>
+                </ideEstabLot>
+              </idePeriodo>
+            </ideADC>
+          </infoPerAnt>
+        </dmDev>
+      </evtRemun>
+    </eSocial>
+    """;
 
-ESocialS1200 documento = XmlQuery.FromXml(xml).As<ESocialS1200>().Deserialize();
-var itens = XmlQuery.FromXml(xml).As<ESocialS1200>().FromItem()        // uma linha: o documento
+EventoS1200 documento = XmlQuery.FromXml(XML).As<EventoS1200>().Deserialize();
+var itens = XmlQuery.FromXml(XML).As<EventoS1200>().FromItem()        // uma linha: o documento
     .Itens()                                                           // achatado (seção 11)
     .Count();
 
@@ -161,31 +259,52 @@ SELECT codRubr, dscRubr, natRubr FROM rubricas WHERE tpRubr = 1 ORDER BY codRubr
 [//]: # (snippet: inicio-ler)
 
 ```csharp
-using MemQuery.Docs.Samples;
-using MemQuery.Docs.Samples.ESocial.S1010;
+using ESocial;
+using ESocial.S1200;
 using MemQuery.Xml;
 
-var rubricas = Massa.XmlS1010.AsQuery()                               // FROM: os 15 documentos XML
-    .SelectMany(xml => XmlQuery.FromXml(xml).As<ESocialS1010>().FromItem())
-    .Rubricas();                                                       // visão achatada (seção 11)
+const string XML = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+      <evtRemun Id="ID1973164820000002026110109000000001">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideTrabalhador><cpfTrab>91234567016</cpfTrab></ideTrabalhador>
+        <dmDev>
+          <ideDmDev>FOL202610-1001</ideDmDev><codCateg>101</codCateg>
+          <infoPerApur>
+            <ideEstabLot>
+              <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>ADM</codLotacao>
+              <remunPerApur>
+                <matricula>1001</matricula>
+                <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>6500.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>HE50</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>10.00</qtdRubr><fatorRubr>50.00</fatorRubr><vrRubr>443.18</vrRubr></itensRemun>
+                <itensRemun><codRubr>DSR</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>88.64</vrRubr></itensRemun>
+                <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>828.39</vrRubr></itensRemun>
+                <itensRemun><codRubr>IRRF</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>27.50</fatorRubr><vrRubr>912.47</vrRubr></itensRemun>
+                <itensRemun><codRubr>PLSAU</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>310.00</vrRubr></itensRemun>
+              </remunPerApur>
+            </ideEstabLot>
+          </infoPerApur>
+        </dmDev>
+      </evtRemun>
+    </eSocial>
+    """;
 
-var proventos = rubricas
-    .Where(r => r.TpRubr).EqualTo(1)                                   // WHERE tpRubr = 1 (vencimento)
-    .OrderBy(r => r.CodRubr)
-    .Select(r => new { r.CodRubr, r.DscRubr, r.NatRubr });
+var itens = XmlQuery.FromXml(XML).As<EventoS1200>().FromItem()   // FROM: o documento, uma linha
+    .Itens();                                                     // visão achatada: uma linha por itensRemun
+
+var proventos = itens
+    .Where(i => i.CodRubr).In("SAL", "HE50", "DSR")               // WHERE codRubr IN ('SAL', 'HE50', 'DSR')
+    .OrderByDescending(i => i.VrRubr)
+    .Select(i => new { i.CodRubr, i.QtdRubr, i.FatorRubr, i.VrRubr });
 ```
 
 [//]: # (result: inicio-ler)
 
-| CodRubr | DscRubr | NatRubr |
-| --- | --- | --- |
-| ADNOT | Adicional noturno | 1205 |
-| D13 | 13º salário | 5001 |
-| DSR | Descanso semanal remunerado | 1002 |
-| FER | Férias | 1016 |
-| HE50 | Horas extras 50% (acordo 2026) | 1003 |
-| INSAL | Adicional de insalubridade | 1202 |
-| SAL | Salário base | 1000 |
+| CodRubr | QtdRubr | FatorRubr | VrRubr |
+| --- | --- | --- | --- |
+| SAL | 220.00 | NULL | 6500.00 |
+| HE50 | 10.00 | 50.00 | 443.18 |
+| DSR | NULL | NULL | 88.64 |
 
 ### Desserializador próprio
 
@@ -201,12 +320,55 @@ SELECT codRubr, vrRubr FROM itensRemun WHERE vrRubr > 1000;
 
 ```csharp
 using System.Xml.Linq;
-using MemQuery.Docs.Samples;
 using MemQuery.Xml;
+
+const string XML = """
+    <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+      <evtRemun Id="ID1973164820000002026110109000000005">
+        <ideEvento><perApur>2026-10</perApur></ideEvento>
+        <ideTrabalhador><cpfTrab>95678901451</cpfTrab></ideTrabalhador>
+        <dmDev>
+          <ideDmDev>FOL202610-1003</ideDmDev><codCateg>101</codCateg>
+          <infoPerApur>
+            <ideEstabLot>
+              <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>DIR</codLotacao>
+              <remunPerApur>
+                <matricula>1003</matricula>
+                <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>9800.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>FER</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>30.00</qtdRubr><vrRubr>13066.67</vrRubr></itensRemun>
+                <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>951.63</vrRubr></itensRemun>
+                <itensRemun><codRubr>IRRF</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>27.50</fatorRubr><vrRubr>1589.80</vrRubr></itensRemun>
+                <itensRemun><codRubr>IRRFFER</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>27.50</fatorRubr><vrRubr>2618.22</vrRubr></itensRemun>
+                <itensRemun><codRubr>PLSAU</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>480.00</vrRubr></itensRemun>
+                <itensRemun><codRubr>PENS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>15.00</fatorRubr><vrRubr>1470.00</vrRubr></itensRemun>
+              </remunPerApur>
+            </ideEstabLot>
+          </infoPerApur>
+          <infoPerAnt>
+            <ideADC>
+              <dtAcConv>2026-09-15</dtAcConv><tpAcConv>A</tpAcConv>
+              <dsc>Acordo coletivo 2026: reajuste retroativo a agosto</dsc><remunSuc>N</remunSuc>
+              <idePeriodo>
+                <perRef>2026-08</perRef>
+                <ideEstabLot>
+                  <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>DIR</codLotacao>
+                  <remunPerAnt>
+                    <matricula>1003</matricula>
+                    <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><vrRubr>392.00</vrRubr></itensRemun>
+                    <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>54.88</vrRubr></itensRemun>
+                  </remunPerAnt>
+                </ideEstabLot>
+              </idePeriodo>
+            </ideADC>
+          </infoPerAnt>
+        </dmDev>
+      </evtRemun>
+    </eSocial>
+    """;
 
 XNamespace ns = "http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00";
 
-var itens = XmlQuery.FromXml(Massa.XmlS1200[4])
+var itens = XmlQuery.FromXml(XML)
     .As(texto => XDocument.Parse(texto))                              // As<T>(Func<string, T>): sem reflexão
     .FromItem()
     .SelectMany(doc => doc.Descendants(ns + "itensRemun"))
@@ -246,8 +408,8 @@ corresponde ao tipo (raiz ou namespace diferentes). A exceção original fica em
 [//]: # (snippet: pkg-xml-erro)
 
 ```csharp
-using MemQuery.Docs.Samples;
-using MemQuery.Docs.Samples.ESocial.S1200;
+using ESocial;
+using ESocial.S1200;
 using MemQuery.Xml;
 
 var casos = new[]
@@ -259,7 +421,7 @@ var resultado = casos.AsQuery().Select(c =>
 {
     try
     {
-        _ = XmlQuery.FromXml(c.Item2).As<ESocialS1200>().Deserialize();
+        _ = XmlQuery.FromXml(c.Item2).As<EventoS1200>().Deserialize();
         return new { Caso = c.Item1, Excecao = "(nenhuma)" };
     }
     catch (FormatException e)
@@ -288,6 +450,6 @@ var resultado = casos.AsQuery().Select(c =>
 - Documentação completa, com todos os recursos: [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
 - Mudanças de cada versão: [CHANGELOG](https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md).
 - Código e testes dos exemplos deste README:
-  [samples/MemQuery.Docs.Samples](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Docs.Samples).
+  [tests/MemQuery.DocTests](https://github.com/MarlonReis/MemQuery/tree/main/tests/MemQuery.DocTests).
 
 Dúvidas, erros e sugestões: [issues no GitHub](https://github.com/MarlonReis/MemQuery/issues). Licença [MIT](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE).

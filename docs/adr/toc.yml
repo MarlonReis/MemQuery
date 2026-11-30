@@ -46,3 +46,5 @@
   href: 0023-renomeacao-para-memquery.md
 - name: "ADR 0024: README próprio de cada pacote para o nuget.org"
   href: 0024-readmes-dos-pacotes-no-nuget.md
+- name: "ADR 0025: os exemplos moram no próprio README, com a entrada serializada"
+  href: 0025-exemplos-no-proprio-readme.md

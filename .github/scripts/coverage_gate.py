@@ -1,7 +1,7 @@
 """Falha se a cobertura de um pacote (assembly) ficar abaixo do mínimo.
 
 Cada projeto de teste gera o próprio coverage.cobertura.xml, e vários deles exercitam o mesmo pacote só em parte
-(os samples e os doc-tests usam o CSV e o JSON sem testá-los a fundo). O mínimo vale para o projeto que testa o
+(os doc-tests usam o CSV e o JSON sem testá-los a fundo). O mínimo vale para o projeto que testa o
 pacote: entre os relatórios recebidos, o de maior cobertura de linhas daquele pacote. Escolher pelo primeiro
 arquivo encontrado dependia da ordem dos diretórios (GUIDs) e podia medir o projeto errado.
 

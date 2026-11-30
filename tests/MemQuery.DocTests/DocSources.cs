@@ -2,13 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace MemQuery.DocTests;
 
-/// <summary>Extrai os exemplos dos XML docs gerados pelo build e dos blocos <c>csharp</c> dos arquivos Markdown.</summary>
-internal static partial class DocSources
+/// <summary>Extrai os exemplos dos XML docs gerados pelo build e dos blocos C# dos arquivos Markdown.</summary>
+internal static class DocSources
 {
     public static readonly string[] LibraryAssemblies =
         ["MemQuery", "MemQuery.Xml", "MemQuery.InPlace", "MemQuery.Extensions.DependencyInjection", "MemQuery.Json", "MemQuery.Csv"];
@@ -30,18 +29,31 @@ internal static partial class DocSources
         .Select(member => member.Attribute("name")!.Value)
         .ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>Blocos <c>```csharp</c> do README e de <c>docs/</c> (exceto ADRs e saídas de fase).</summary>
+    /// <summary>
+    /// Blocos <c>csharp</c> e <c>cs</c> dos READMEs (repositório e pacotes) e <c>csharp</c> de <c>docs/</c> (exceto
+    /// ADRs; os blocos <c>cs</c> dos guias são trechos do código da biblioteca, não exemplos). Os
+    /// blocos que mostram o código de apoio (<see cref="MarkdownDocs.SupportSnippets"/>) ficam de fora: esse código já
+    /// está compilado neste projeto e o teste de sincronia confere que o bloco é igual a ele.
+    /// </summary>
     public static IReadOnlyList<DocExample> MarkdownExamples()
     {
-        var files = new[] { Path.Combine(RepositoryRoot, "README.md") }
-            .Concat(Directory.EnumerateFiles(Path.Combine(RepositoryRoot, "docs"), "*.md", SearchOption.AllDirectories))
-            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "adr" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            .Order(StringComparer.Ordinal);
-
+        var support = MarkdownDocs.SupportSnippets().Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
         return
         [
-            .. files.SelectMany(file => CSharpBlock().Matches(File.ReadAllText(file))
-                .Select((m, i) => new DocExample(Path.GetRelativePath(RepositoryRoot, file) + "#" + (i + 1), m.Groups[1].Value))),
+            .. MarkdownDocs.Readmes.Concat(MarkdownDocs.Guides).SelectMany(file =>
+            {
+                var text = MarkdownDocs.Read(file);
+                var results = MarkdownDocs.Results(text);
+                var readme = MarkdownDocs.Readmes.Contains(file, StringComparer.Ordinal);
+                return MarkdownDocs.Blocks(file, text)
+                    .Where(b => (b.Language == "csharp" || (readme && b.Language == "cs")) && (b.Id is null || !support.Contains(b.Id)))
+                    .Select(b => new DocExample(
+                        $"{MarkdownDocs.Relative(file)}:{b.Line}" + (b.Id is null ? "" : $" ({b.Id})"),
+                        b.Code,
+                        file,
+                        b.Id,
+                        b.Id is not null && results.ContainsKey(b.Id)));
+            }),
         ];
     }
 
@@ -67,7 +79,4 @@ internal static partial class DocSources
 
         return dir?.FullName ?? throw new InvalidOperationException("MemQuery.sln não encontrado.");
     }
-
-    [GeneratedRegex(@"^```csharp[ \t]*\n(.*?)^```", RegexOptions.Multiline | RegexOptions.Singleline)]
-    private static partial Regex CSharpBlock();
 }
