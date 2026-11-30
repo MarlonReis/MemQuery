@@ -1,5 +1,5 @@
 # Testes de mutação (Stryker.NET) na esteira: em todo pull request e push na main que mexa em código,
-# testes ou configuração do Stryker, além de semanal e sob demanda. Meta: 100%, o job falha abaixo disso (ADR 0026).
+# testes ou configuração do Stryker, além de semanal e sob demanda. Mínimo: 98%, o job falha abaixo disso (ADR 0026).
 name: mutation
 
 on:
@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Cada pacote publicado com a sua configuração; todas exigem 100% (break: 100).
+        # Cada pacote publicado com a sua configuração; todas exigem 98% (break: 98).
         include:
           - { project: MemQuery, config: stryker-config.json }
           - { project: MemQuery.Json, config: stryker-config.json.json }

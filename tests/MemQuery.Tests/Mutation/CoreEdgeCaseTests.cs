@@ -215,4 +215,20 @@ public class CoreEdgeCaseTests
         var erro = Assert.Throws<CardinalityViolationException>(() => estoque.AsQuery().Upsert([new Item("b", 1), new Item("b", 2)], i => i.Sku));
         Assert.StartsWith("UPSERT:", erro.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Upsert_IntoAnEmptyTable_InsertsEverything()
+    {
+        Item[] estoque = [];
+        var r = estoque.AsQuery().Upsert([new Item("a", 1), new Item("b", 2)], i => i.Sku);
+        Assert.Equal([new Item("a", 1), new Item("b", 2)], r.Rows);
+    }
+
+    [Fact]
+    public void DateDiff_UnknownPart_ExplainsWhichPart()
+    {
+        var d = new DateTime(2024, 5, 17, 0, 0, 0, DateTimeKind.Utc);
+        var erro = Assert.Throws<ArgumentOutOfRangeException>(() => Functions.SqlFunctions.DateDiff((Functions.DatePart)99, d, d));
+        Assert.StartsWith("A parte de data '99' não é válida para esta função.", erro.Message, StringComparison.Ordinal);
+    }
 }

@@ -32,24 +32,27 @@ Decisões no ADR 0025, que substitui o ADR 0021.
 
 - O módulo `samples/` (`MemQuery.Docs.Samples`), com a massa de dados, `preencher_readme.py` e `gerar_massa.py`.
 
-### Qualidade: mutação e cobertura em 100%
+### Qualidade: cobertura em 100% e mutação mínima de 98%
 
 Decisões no ADR 0026.
 
 #### Adicionado
 
-- Configuração do Stryker.NET para os sete pacotes publicados (`stryker-config.*.json`), todas com `break` em 100,
+- Configuração do Stryker.NET para os sete pacotes publicados (`stryker-config.*.json`), todas com `break` em 98,
   e `mutation.yml` rodando os sete numa matriz.
 - `mutation.yml` na esteira: roda em todo pull request e push na `main` que mexa em código, testes ou configuração
-  do Stryker (além de semanal e sob demanda), falha abaixo de 100% e cancela a rodada anterior do mesmo PR.
+  do Stryker (além de semanal e sob demanda), falha abaixo de 98% e cancela a rodada anterior do mesmo PR.
 - Testes de borda em `tests/MemQuery.Tests/Mutation/` e nos `*EdgeCaseTests.cs` do JSON, do CSV e dos analisadores:
   texto SQL de cada operação, limites de frames, paginação de grupos, comparadores dos agregadores, funções de
   texto e data, chaves de junção, MERGE com chave nula e mensagens de erro.
 
 #### Alterado
 
+- Stryker.NET 5.2.0 (antes 5.1.0). Os dois mutantes novos que ele cria no núcleo (mensagem de `DATEDIFF` com parte
+  inválida e capacidade da lista do `UPSERT`) são mortos por testes.
 - `coverage_gate.py` passa a exigir 100% de linhas e de ramos nos sete pacotes (antes 95% e 90%, só no núcleo).
-- Badges do README de cobertura mínima e mutation score mínimo atualizados para 100%.
+- Badges do README: cobertura real (linhas e ramos) e quantidade de testes, gerados pelo `ci.yml` (`badges.py`) a
+  cada push na `main` e publicados na branch `badges`; mutation score mínimo de 98%.
 - Simplificações sem mudança de comportamento, para eliminar mutantes equivalentes: `BETWEEN` usa só o teste de
   três valores, o resolvedor de frames usa sentinelas fora da partição, o CSV tem um conversor por tipo, `LPAD` e
   `RPAD` montam o preenchimento sem laço, e guardas redundantes saíram (`NULLIF`, `Comparers.Equality`,

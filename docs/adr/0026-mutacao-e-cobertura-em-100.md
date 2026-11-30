@@ -1,4 +1,4 @@
-# ADR 0026: mutação e cobertura em 100% em todos os pacotes
+# ADR 0026: cobertura em 100% e mutação mínima de 98% em todos os pacotes
 
 - Status: aceito.
 - Data: 2026-11-29
@@ -14,13 +14,19 @@ personalizados dos agregadores e as mensagens de erro. O Stryker 5.1 também nã
 ## Decisão
 
 - Cada pacote publicado (MemQuery, Json, Csv, Xml, InPlace, Extensions.DependencyInjection e Analyzers) tem um
-  `stryker-config.*.json` com `thresholds.break` em 100, rodado a partir de `src/<pacote>` com os projetos de teste
-  explícitos. O `mutation.yml` roda os sete numa matriz na esteira:
+  `stryker-config.*.json` com `thresholds.break` em 98 (e `high` em 100), rodado a partir de `src/<pacote>` com
+  os projetos de teste explícitos. O `mutation.yml` roda os sete numa matriz na esteira:
   em todo pull request e push na `main` que mexa em `src/`, `tests/`, nas configurações do Stryker ou no SDK,
-  e também toda segunda e sob demanda. Abaixo de 100% o Stryker sai com erro e o job falha. Um push novo no mesmo
+  e também toda segunda e sob demanda. Abaixo de 98% o Stryker sai com erro e o job falha. Um push novo no mesmo
   PR cancela a rodada anterior.
+- A meta continua sendo matar todos os mutantes, e hoje os sete pacotes estão em 100%. O mínimo do CI fica em 98%
+  porque uma versão nova do Stryker traz mutadores novos: a 5.2.0 criou dois sobreviventes no núcleo que a 5.1.0
+  não gerava, e com o mínimo em 100% a atualização do Dependabot quebrava o PR antes de alguém escrever os testes.
+  Sobrevivente novo continua sendo tratado (teste, simplificação ou anotação), só não bloqueia o merge.
 - O `coverage_gate.py` exige 100% de linhas e de ramos de cada pacote, medidos no relatório do projeto de teste
   que mais o cobre (a regra de antes, agora para os sete pacotes).
+- O README mostra a cobertura real e a quantidade de testes em badges dinâmicos: o `ci.yml` gera os números
+  (`badges.py`) a cada push na `main` e publica dois JSON na branch `badges`, lidos pelo shields.io.
 - Os testes conferem comportamento: valores, ordem, mensagens e texto SQL exatos. Ficam em `tests/*/Mutation/` e
   nos arquivos `*EdgeCaseTests.cs` dos pacotes.
 - Mutante equivalente (que não muda nenhum resultado observável) é resolvido primeiro simplificando o código
