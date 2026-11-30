@@ -40,6 +40,8 @@ Decisões no ADR 0026.
 
 - Configuração do Stryker.NET para os sete pacotes publicados (`stryker-config.*.json`), todas com `break` em 100,
   e `mutation.yml` rodando os sete numa matriz.
+- `mutation.yml` na esteira: roda em todo pull request e push na `main` que mexa em código, testes ou configuração
+  do Stryker (além de semanal e sob demanda), falha abaixo de 100% e cancela a rodada anterior do mesmo PR.
 - Testes de borda em `tests/MemQuery.Tests/Mutation/` e nos `*EdgeCaseTests.cs` do JSON, do CSV e dos analisadores:
   texto SQL de cada operação, limites de frames, paginação de grupos, comparadores dos agregadores, funções de
   texto e data, chaves de junção, MERGE com chave nula e mensagens de erro.
