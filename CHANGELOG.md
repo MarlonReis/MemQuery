@@ -17,6 +17,9 @@ Decisões no ADR 0025, que substitui o ADR 0021.
   lugar certo, e `idePeriodo` dentro de `ideADC` (antes, o item do período anterior se perdia na leitura).
 - Os modelos se chamam `EventoS1010`, `EventoS1200` e `EventoS1210` (antes `ESocialS1010`...), no namespace
   `ESocial`, e ficam em `tests/MemQuery.DocTests/ESocial`. Os scripts foram para `tools/` e `tools/esocial/`.
+- Badges no topo do README: downloads, cobertura mínima e mutation score mínimo exigidos pelo CI, workflow de
+  mutação, paridade com SQLite, dependências, verificação de vulnerabilidades, política de segurança, Dependabot,
+  analisadores e Conventional Commits.
 - `MemQuery.DocTests` compila cada README numa compilação própria (os tipos dos blocos `cs` valem para o README) e
   confere as tabelas de resultado; `MQ_ATUALIZAR_README=1` as reescreve.
 

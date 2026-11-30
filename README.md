@@ -12,6 +12,17 @@
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 ![.NET 8 | 9 | 10](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512bd4.svg)
 ![Native AOT](https://img.shields.io/badge/Native%20AOT-compat%C3%ADvel-success.svg)
+[![Downloads](https://img.shields.io/nuget/dt/MemQuery.svg?label=downloads)](https://www.nuget.org/packages/MemQuery)
+[![Cobertura mínima: 95% linhas, 90% ramos](https://img.shields.io/badge/cobertura%20m%C3%ADnima-95%25%20linhas%20%7C%2090%25%20ramos-brightgreen.svg)](.github/workflows/ci.yml)
+[![Mutação](https://github.com/MarlonReis/MemQuery/actions/workflows/mutation.yml/badge.svg)](https://github.com/MarlonReis/MemQuery/actions/workflows/mutation.yml)
+[![Mutation score mínimo: 80%](https://img.shields.io/badge/muta%C3%A7%C3%A3o%20m%C3%ADnima-80%25-brightgreen.svg)](stryker-config.json)
+[![Paridade com SQLite](https://img.shields.io/badge/paridade-SQLite-003b57.svg)](tests/MemQuery.ParityTests)
+[![Dependências: só a BCL](https://img.shields.io/badge/depend%C3%AAncias-s%C3%B3%20a%20BCL-success.svg)](#instalação)
+[![Vulnerabilidades verificadas no CI](https://img.shields.io/badge/depend%C3%AAncias%20vulner%C3%A1veis-verificadas%20no%20CI-success.svg)](.github/workflows/ci.yml)
+[![Política de segurança](https://img.shields.io/badge/seguran%C3%A7a-pol%C3%ADtica-blue.svg)](SECURITY.md)
+[![Dependabot](https://img.shields.io/badge/Dependabot-ativo-025e8c.svg?logo=dependabot)](.github/dependabot.yml)
+[![Analisadores: MQ0001 a MQ0004](https://img.shields.io/badge/analisadores-MQ0001%E2%80%93MQ0004-informational.svg)](#contribuição)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196.svg?logo=conventionalcommits)](https://www.conventionalcommits.org/pt-br/)
 
 Consultas fluentes em memória com a semântica do SQL sobre coleções .NET, XML, JSON e CSV. `NULL` segue a lógica de
 três valores, caminhos como `e.Trabalhador.Endereco.Cidade` não lançam `NullReferenceException`, e cada recurso é
@@ -7642,7 +7653,7 @@ Tudo o que está abaixo é comportamento atual, verificado no código e nos test
 | Limitação | Detalhe | Alternativa |
 | --- | --- | --- |
 | Pacotes ainda não publicados | a versão 0.1.0 não está no nuget.org | referenciar os projetos de `src/` (veja [Instalação](#instalação)) |
-| Badge de cobertura | o CI coleta a cobertura, mas ela não é publicada num serviço externo; por isso não há badge | rodar `dotnet test --collect:"XPlat Code Coverage"` localmente |
+| Badge de cobertura | o CI barra cobertura abaixo do mínimo, mas o percentual medido não é publicado num serviço externo; o badge mostra o mínimo exigido, não o valor atual | rodar `dotnet test --collect:"XPlat Code Coverage"` localmente |
 | XML sem streaming | `XmlQuery.FromXml` recebe a `string` do documento e lê tudo na memória | dividir o lote em documentos antes |
 | XML e JSON por reflexão | `XmlSource.As<T>()` e `JsonSource.As<T>()` têm `[RequiresUnreferencedCode]` e `[RequiresDynamicCode]` | `As(Func<string, T>)`, `As(JsonTypeInfo<T>)`, `AsDeserializable<T>()` |
 | Junções por nome de coluna | `InnerJoinUsing`, `LeftJoinUsing` e `NaturalJoin` usam reflexão (`[RequiresUnreferencedCode]`) | `InnerJoin` com seletores |
