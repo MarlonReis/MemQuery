@@ -1,0 +1,9 @@
+flowchart TD
+    A["Itens do S-1200<br/>(33 linhas)"] --> B["GROUP BY codLotacao"]
+    B --> C1["ADM"]
+    B --> C2["DIR"]
+    B --> C3["LOJA"]
+    C1 --> D{"HAVING<br/>SUM > 10000"}
+    C2 --> D
+    C3 --> D
+    D --> E["SELECT<br/>uma linha por grupo"]

@@ -1,0 +1,17 @@
+flowchart TD
+    subgraph INNER["INNER JOIN"]
+        I1["só chaves<br/>dos dois lados"]
+    end
+    subgraph LEFT["LEFT JOIN"]
+        L1["todas da esquerda<br/>direita: Maybe"]
+    end
+    subgraph RIGHT["RIGHT JOIN"]
+        R1["todas da direita<br/>esquerda: Maybe"]
+    end
+    subgraph FULL["FULL JOIN"]
+        F1["todas dos dois lados<br/>ambos: Maybe"]
+    end
+    INNER --> LEFT
+    INNER --> RIGHT
+    LEFT --> FULL
+    RIGHT --> FULL
