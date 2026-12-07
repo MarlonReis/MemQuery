@@ -27,6 +27,7 @@ MemQuery.CaseExpression<T, TResult>.Else(TResult otherwise) -> System.Func<T, TR
 MemQuery.CaseExpression<T, TResult>.End() -> System.Func<T, MemQuery.Maybe<TResult>>!
 MemQuery.CaseExpression<T, TResult>.When(System.Func<T, bool>! condition, TResult then) -> MemQuery.CaseExpression<T, TResult>!
 MemQuery.CaseExpression<T, TResult>.WhenQuery(System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! build, TResult then) -> MemQuery.CaseExpression<T, TResult>!
+MemQuery.CollectionConditionExtensions
 MemQuery.Condition<T, TProp>
 MemQuery.Condition<T, TProp>.All(MemQuery.SqlComparison comparison, System.Collections.Generic.IEnumerable<TProp>! values) -> MemQuery.Query<T>!
 MemQuery.Condition<T, TProp>.Any(MemQuery.SqlComparison comparison, System.Collections.Generic.IEnumerable<TProp>! values) -> MemQuery.Query<T>!
@@ -47,6 +48,7 @@ MemQuery.Condition<T, TProp>.IsNull() -> MemQuery.Query<T>!
 MemQuery.Condition<T, TProp>.LessThan(TProp value) -> MemQuery.Query<T>!
 MemQuery.Condition<T, TProp>.LessThanColumn(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! other) -> MemQuery.Query<T>!
 MemQuery.Condition<T, TProp>.LessThanOrEqualTo(TProp value) -> MemQuery.Query<T>!
+MemQuery.Condition<T, TProp>.NonNull() -> MemQuery.Query<T>!
 MemQuery.Condition<T, TProp>.Not() -> MemQuery.Condition<T, TProp>!
 MemQuery.Condition<T, TProp>.NotEqualTo(TProp value) -> MemQuery.Query<T>!
 MemQuery.Condition<T, TProp>.NotEqualToColumn(System.Linq.Expressions.Expression<System.Func<T, TProp>!>! other) -> MemQuery.Query<T>!
@@ -137,6 +139,7 @@ MemQuery.GroupingRow<T, TKey1>
 MemQuery.GroupingRow<T, TKey1>.GroupingId.get -> int
 MemQuery.GroupingRow<T, TKey1>.Key1.get -> MemQuery.Maybe<TKey1>
 MemQuery.GroupingRow<T, TKey1>.Rows.get -> System.Collections.Generic.IReadOnlyList<T>!
+MemQuery.GuidConditionExtensions
 MemQuery.IAccumulator<TValue, TResult>
 MemQuery.IAccumulator<TValue, TResult>.Add(TValue value) -> void
 MemQuery.IAccumulator<TValue, TResult>.Result.get -> TResult
@@ -366,6 +369,7 @@ MemQuery.SqlComparison.LessThan = 4 -> MemQuery.SqlComparison
 MemQuery.SqlComparison.LessThanOrEqual = 5 -> MemQuery.SqlComparison
 MemQuery.SqlComparison.NotEqual = 1 -> MemQuery.SqlComparison
 MemQuery.StringConditionExtensions
+MemQuery.TextColumnsExtensions
 MemQuery.TextConditionExtensions
 MemQuery.WindowFrame
 MemQuery.WindowFrame.End.get -> MemQuery.FrameBound
@@ -440,6 +444,12 @@ static MemQuery.BufferMaterializationExtensions.ToArraySegment<T>(this MemQuery.
 static MemQuery.BufferMaterializationExtensions.ToBitArray(this MemQuery.Query<bool>! query) -> System.Collections.BitArray!
 static MemQuery.CachingExpressionCompiler.Shared.get -> MemQuery.CachingExpressionCompiler!
 static MemQuery.Case.Of<T, TResult>() -> MemQuery.CaseExpression<T, TResult>!
+static MemQuery.CollectionConditionExtensions.HasCount<T, TItem>(this MemQuery.ICondition<T, System.Collections.Generic.IEnumerable<TItem>?>! condition, int count) -> MemQuery.Query<T>!
+static MemQuery.CollectionConditionExtensions.HasCountBetween<T, TItem>(this MemQuery.ICondition<T, System.Collections.Generic.IEnumerable<TItem>?>! condition, int min, int max) -> MemQuery.Query<T>!
+static MemQuery.CollectionConditionExtensions.IsEmpty<T, TItem>(this MemQuery.ICondition<T, System.Collections.Generic.IEnumerable<TItem>?>! condition) -> MemQuery.Query<T>!
+static MemQuery.CollectionConditionExtensions.IsNotEmpty<T, TItem>(this MemQuery.ICondition<T, System.Collections.Generic.IEnumerable<TItem>?>! condition) -> MemQuery.Query<T>!
+static MemQuery.CollectionConditionExtensions.IsNotNullOrEmpty<T, TItem>(this MemQuery.ICondition<T, System.Collections.Generic.IEnumerable<TItem>?>! condition) -> MemQuery.Query<T>!
+static MemQuery.CollectionConditionExtensions.IsNullOrEmpty<T, TItem>(this MemQuery.ICondition<T, System.Collections.Generic.IEnumerable<TItem>?>! condition) -> MemQuery.Query<T>!
 static MemQuery.DateConditionExtensions.InMonth<T>(this MemQuery.ICondition<T, System.DateTime>! condition, int year, int month) -> MemQuery.Query<T>!
 static MemQuery.DateConditionExtensions.InTheFuture<T>(this MemQuery.ICondition<T, System.DateTime>! condition) -> MemQuery.Query<T>!
 static MemQuery.DateConditionExtensions.InThePast<T>(this MemQuery.ICondition<T, System.DateTime>! condition) -> MemQuery.Query<T>!
@@ -498,6 +508,14 @@ static MemQuery.Functions.SqlFunctions.Upper(string? value) -> string?
 static MemQuery.GroupedMaterializationExtensions.ToLookup<TKey, T>(this MemQuery.GroupedQuery<TKey, T>! grouped) -> System.Linq.ILookup<TKey, T>!
 static MemQuery.GroupedMaterializationExtensions.ToMap<TKey, T, TValue>(this MemQuery.GroupedQuery<TKey, T>! grouped, System.Func<System.Linq.IGrouping<TKey, T>!, TValue>! valueSelector) -> System.Collections.Generic.Dictionary<TKey, TValue>!
 static MemQuery.GroupedMaterializationExtensions.ToMultiMap<TKey, T>(this MemQuery.GroupedQuery<TKey, T>! grouped) -> System.Collections.Generic.Dictionary<TKey, System.Collections.Generic.IReadOnlyList<T>!>!
+static MemQuery.GuidConditionExtensions.IsEmpty<T>(this MemQuery.ICondition<T, System.Guid>! condition) -> MemQuery.Query<T>!
+static MemQuery.GuidConditionExtensions.IsEmpty<T>(this MemQuery.ICondition<T, System.Guid?>! condition) -> MemQuery.Query<T>!
+static MemQuery.GuidConditionExtensions.IsNotEmpty<T>(this MemQuery.ICondition<T, System.Guid>! condition) -> MemQuery.Query<T>!
+static MemQuery.GuidConditionExtensions.IsNotEmpty<T>(this MemQuery.ICondition<T, System.Guid?>! condition) -> MemQuery.Query<T>!
+static MemQuery.GuidConditionExtensions.IsNotNullOrEmpty<T>(this MemQuery.ICondition<T, System.Guid>! condition) -> MemQuery.Query<T>!
+static MemQuery.GuidConditionExtensions.IsNotNullOrEmpty<T>(this MemQuery.ICondition<T, System.Guid?>! condition) -> MemQuery.Query<T>!
+static MemQuery.GuidConditionExtensions.IsNullOrEmpty<T>(this MemQuery.ICondition<T, System.Guid>! condition) -> MemQuery.Query<T>!
+static MemQuery.GuidConditionExtensions.IsNullOrEmpty<T>(this MemQuery.ICondition<T, System.Guid?>! condition) -> MemQuery.Query<T>!
 static MemQuery.ListMaterializationExtensions.ToArray<T>(this MemQuery.Query<T>! query) -> T[]!
 static MemQuery.ListMaterializationExtensions.ToImmutableArray<T>(this MemQuery.Query<T>! query) -> System.Collections.Immutable.ImmutableArray<T>
 static MemQuery.ListMaterializationExtensions.ToImmutableList<T>(this MemQuery.Query<T>! query) -> System.Collections.Immutable.ImmutableList<T>!
@@ -616,7 +634,27 @@ static MemQuery.StringConditionExtensions.ILike<T>(this MemQuery.ICondition<T, s
 static MemQuery.StringConditionExtensions.Like<T>(this MemQuery.ICondition<T, string?>! condition, string! pattern, char? escape = null) -> MemQuery.Query<T>!
 static MemQuery.StringConditionExtensions.SimilarTo<T>(this MemQuery.ICondition<T, string?>! condition, string! pattern, char? escape = null) -> MemQuery.Query<T>!
 static MemQuery.StringConditionExtensions.StartsWith<T>(this MemQuery.ICondition<T, string?>! condition, string! prefix, System.StringComparison comparison = System.StringComparison.Ordinal) -> MemQuery.Query<T>!
+static MemQuery.TextColumnsExtensions.IsAllBlank<T>(this MemQuery.Query<T>! query, params System.Linq.Expressions.Expression<System.Func<T, string?>!>![]! columns) -> MemQuery.Query<T>!
+static MemQuery.TextColumnsExtensions.IsAllEmpty<T>(this MemQuery.Query<T>! query, params System.Linq.Expressions.Expression<System.Func<T, string?>!>![]! columns) -> MemQuery.Query<T>!
+static MemQuery.TextColumnsExtensions.IsAnyBlank<T>(this MemQuery.Query<T>! query, params System.Linq.Expressions.Expression<System.Func<T, string?>!>![]! columns) -> MemQuery.Query<T>!
+static MemQuery.TextColumnsExtensions.IsAnyEmpty<T>(this MemQuery.Query<T>! query, params System.Linq.Expressions.Expression<System.Func<T, string?>!>![]! columns) -> MemQuery.Query<T>!
+static MemQuery.TextColumnsExtensions.IsNoneBlank<T>(this MemQuery.Query<T>! query, params System.Linq.Expressions.Expression<System.Func<T, string?>!>![]! columns) -> MemQuery.Query<T>!
+static MemQuery.TextColumnsExtensions.IsNoneEmpty<T>(this MemQuery.Query<T>! query, params System.Linq.Expressions.Expression<System.Func<T, string?>!>![]! columns) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.HasLength<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.HasLength<T>(this MemQuery.ICondition<T, string?>! condition, int length) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.HasText<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsBlank<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
 static MemQuery.TextConditionExtensions.IsEmpty<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsNotBlank<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsNotEmpty<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsNotNullOrBlank<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsNotNullOrEmpty<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsNotNullOrWhiteSpace<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsNotWhiteSpace<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsNullOrBlank<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsNullOrEmpty<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsNullOrWhiteSpace<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
+static MemQuery.TextConditionExtensions.IsWhiteSpace<T>(this MemQuery.ICondition<T, string?>! condition) -> MemQuery.Query<T>!
 static MemQuery.TextConditionExtensions.LengthBetween<T>(this MemQuery.ICondition<T, string?>! condition, int min, int max) -> MemQuery.Query<T>!
 static MemQuery.TextConditionExtensions.Matches<T>(this MemQuery.ICondition<T, string?>! condition, string! pattern, System.Text.RegularExpressions.RegexOptions options = System.Text.RegularExpressions.RegexOptions.None) -> MemQuery.Query<T>!
 static MemQuery.WindowFrame.Default.get -> MemQuery.WindowFrame!

@@ -4,6 +4,28 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Operadores de vazio, nulo ou vazio e contagem
+
+Decisões no ADR 0027.
+
+#### Adicionado
+
+- Texto (`ICondition<T, string?>`): `IsNotEmpty()`, `IsNullOrEmpty()`, `IsNotNullOrEmpty()`, `IsWhiteSpace()`,
+  `IsNotWhiteSpace()`, `IsNullOrWhiteSpace()`, `IsNotNullOrWhiteSpace()` e `HasLength(n)`; os nomes alternativos
+  `IsBlank()`, `IsNotBlank()`, `IsNullOrBlank()`, `IsNotNullOrBlank()`, `HasLength()` e `HasText()`; e `NonNull()`
+  (outro nome de `IsNotNull()`).
+- Várias colunas de texto (`Query<T>`): `IsAnyEmpty`, `IsAllEmpty`, `IsNoneEmpty`, `IsAnyBlank`, `IsAllBlank` e
+  `IsNoneBlank`, em que vazio e em branco incluem o nulo.
+- Coleções (`ICondition<T, IEnumerable<TItem>?>`, com arrays, listas, conjuntos e dicionários):
+  `IsEmpty()`, `IsNotEmpty()`, `IsNullOrEmpty()`, `IsNotNullOrEmpty()`, `HasCount(n)` e `HasCountBetween(min, max)`
+  (`CARDINALITY`).
+- `Guid` e `Guid?`: `IsEmpty()`, `IsNotEmpty()`, `IsNullOrEmpty()` e `IsNotNullOrEmpty()` (vazio é `Guid.Empty`).
+- Os `IsNullOr...` testam o nulo como `IS NULL` (nunca `UNKNOWN`; caminho ausente conta como nulo); os demais excluem
+  o nulo, como as comparações do SQL.
+- Analisador MQ0005 (aviso, com correção automática): `Satisfies(s => string.IsNullOrEmpty(s))` nunca vê as linhas
+  nulas; a correção troca por `IsNullOrEmpty()` (e o equivalente para `IsNullOrWhiteSpace` e as formas negadas).
+- README: seção "WHERE: vazio, nulo ou vazio e coleções"; casos de paridade com o SQLite para os operadores de texto.
+
 ### Documentação: exemplos no próprio README, com a entrada serializada
 
 Decisões no ADR 0025, que substitui o ADR 0021.

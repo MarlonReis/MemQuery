@@ -42,4 +42,13 @@ internal static class Descriptors
         DiagnosticSeverity.Info,
         isEnabledByDefault: true,
         description: "new HashSet<T>(query), query.ToHashSet(), query.ToDictionary(...) e as mesmas chamadas depois de ToList()/ToArray() passam pelo LINQ: uma cópia intermediária, sem a contagem da consulta e sem MemQueryOptions.Collation. ToSet e ToMap fazem o mesmo trabalho em uma passada; chave duplicada vira DuplicateKeyException (SQLSTATE 23505), e chave nula, NullKeyException.");
+
+    public static readonly DiagnosticDescriptor NullTestInSatisfies = new(
+        DiagnosticIds.NullTestInSatisfies,
+        "Teste de nulo dentro de Satisfies",
+        "O teste de 'Satisfies' nunca recebe NULL, então as linhas nulas ficam de fora: use '{0}()'",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        description: "Satisfies só testa valores não nulos: uma coluna NULL dá UNKNOWN antes de chegar ao teste, e o WHERE descarta a linha. Por isso Satisfies(s => string.IsNullOrEmpty(s)) nunca seleciona as linhas nulas. IsNullOrEmpty(), IsNullOrWhiteSpace() e as formas IsNot... testam o nulo como IS NULL.");
 }

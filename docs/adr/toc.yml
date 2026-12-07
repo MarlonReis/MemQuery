@@ -50,3 +50,5 @@
   href: 0025-exemplos-no-proprio-readme.md
 - name: "ADR 0026: mutação e cobertura em 100% em todos os pacotes"
   href: 0026-mutacao-e-cobertura-em-100.md
+- name: "ADR 0027: operadores de vazio, nulo ou vazio e contagem"
+  href: 0027-operadores-de-vazio-e-contagem.md

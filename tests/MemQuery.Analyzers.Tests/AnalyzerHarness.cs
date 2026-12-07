@@ -40,10 +40,10 @@ internal static class AnalyzerHarness
     // Só o CurrentSolution (imutável) é usado: cada documento vive numa solução nova, sem alterar o workspace.
     private static readonly AdhocWorkspace Workspace = new();
 
-    private static ImmutableArray<DiagnosticAnalyzer> Analyzers() => [new MemQueryAnalyzer(), new MaterializationAnalyzer()];
+    private static ImmutableArray<DiagnosticAnalyzer> Analyzers() => [new MemQueryAnalyzer(), new MaterializationAnalyzer(), new NullTestInSatisfiesAnalyzer()];
 
     private static CodeFixProvider FixerFor(string diagnosticId)
-        => new CodeFixProvider[] { new MemQueryCodeFixProvider(), new MaterializationCodeFixProvider() }
+        => new CodeFixProvider[] { new MemQueryCodeFixProvider(), new MaterializationCodeFixProvider(), new NullTestInSatisfiesCodeFixProvider() }
             .Single(f => f.FixableDiagnosticIds.Contains(diagnosticId));
 
     public static Document CreateDocument(string body) => CreateRawDocument(Prelude + body + Epilogue);
