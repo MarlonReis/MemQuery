@@ -1,8 +1,18 @@
 <Project>
   <!-- Gerenciamento central de versões. O núcleo (src/MemQuery) não tem dependências; os pacotes abaixo são de testes ou de pacotes opcionais. -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <!--
+      Injeção de dependência: uma versão por TFM, a da mesma major do runtime (ADR 0028). Cada major dos
+      Microsoft.Extensions.* só é suportada nos TFMs do seu suporte (a 11.0 exige net10.0+ e avisa, e com -warnaserror
+      quebra, em net8.0 e net9.0). A major mais baixa de cada TFM evita forçar quem consome o pacote a subir a DI.
+      O dependabot só propõe patches destas (.github/dependabot.yml); um TFM novo ganha uma linha própria aqui.
+    -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.23" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.23" Condition="'$(TargetFramework)' == 'net9.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" Condition="'$(TargetFramework)' != 'net8.0' and '$(TargetFramework)' != 'net9.0'" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" Condition="'$(TargetFramework)' != 'net8.0' and '$(TargetFramework)' != 'net9.0'" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <!-- Fixa o SQLite nativo dos testes de paridade numa versão sem a vulnerabilidade GHSA-2m69-gcr7-jv3q (2.1.6). -->
     <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />

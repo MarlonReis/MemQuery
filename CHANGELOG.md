@@ -4,6 +4,18 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Build: injeção de dependência com uma versão por TFM
+
+Decisões no ADR 0028.
+
+#### Corrigido
+
+- O build com `-warnaserror` falhava em net8.0 e net9.0 depois que o dependabot subiu
+  `Microsoft.Extensions.DependencyInjection(.Abstractions)` para 11.0.0, que só suporta net10.0+. Agora cada TFM usa a
+  major do próprio runtime: 8.0.x em net8.0, 9.0.x em net9.0 e 10.0.x em net10.0. O pacote
+  `MemQuery.Extensions.DependencyInjection` declara a dependência por TFM.
+- O dependabot não propõe mais majors desses pacotes, só patches; um teste de arquitetura confere a major em cada TFM.
+
 ### Documentação: exemplos no próprio README, com a entrada serializada
 
 Decisões no ADR 0025, que substitui o ADR 0021.
