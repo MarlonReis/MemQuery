@@ -111,6 +111,20 @@ public class DependencyRulesTests
     }
 
     [Fact]
+    public void DependencyInjection_ReferencesTheAbstractionsOfTheSameMajorAsItsTargetFramework()
+    {
+        // ADR 0028: a 11.0 dos Microsoft.Extensions.* só suporta net10.0+ e quebrava o build de net8.0 e net9.0 com
+        // -warnaserror. Cada TFM fica na major do próprio runtime, para não forçar quem consome o pacote a subir a DI.
+        var assembly = Assemblies.DependencyInjection;
+        var target = new System.Runtime.Versioning.FrameworkName(
+            System.Reflection.CustomAttributeExtensions
+                .GetCustomAttribute<System.Runtime.Versioning.TargetFrameworkAttribute>(assembly)!.FrameworkName);
+        var abstractions = assembly.GetReferencedAssemblies()
+            .Single(a => a.Name == "Microsoft.Extensions.DependencyInjection.Abstractions");
+        Assert.Equal(target.Version.Major, abstractions.Version!.Major);
+    }
+
+    [Fact]
     public void InternalNamespaces_AreFreeOfCycles()
         => SliceRuleDefinition.Slices()
             .Matching("MemQuery.Internal.(*)")
