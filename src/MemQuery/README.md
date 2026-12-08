@@ -18,7 +18,7 @@ escritos em C#, com a lógica de três valores do `NULL` e o resultado conferido
 - **Materialização direta:** `ToSet`, `ToMap`, `ToLookup`, `ToFrozenMap`, filas, pilhas, `ToAsyncEnumerable` e
   `ToChannel`, com política de chave repetida.
 - **Só a BCL:** nenhuma dependência externa, compatível com trimming e Native AOT.
-- **Analisadores incluídos:** MQ0001 a MQ0004 avisam sobre os erros mais comuns ao escrever consultas.
+- **Analisadores incluídos:** MQ0001 a MQ0005 avisam sobre os erros mais comuns ao escrever consultas.
 
 ## Instalação
 
