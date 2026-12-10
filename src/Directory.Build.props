@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <!-- Trimming e Native AOT: o build falha com qualquer aviso IL2xxx/IL3xxx (ADR 0012). -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'MemQuery.Analyzers'">
+  <PropertyGroup Condition="!$(MSBuildProjectName.StartsWith('MemQuery.Analyzers'))">
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
@@ -46,7 +46,7 @@
     <None Include="$(MSBuildThisFileDirectory)../assets/logo/icon.png" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'MemQuery.Analyzers'">
+  <ItemGroup Condition="!$(MSBuildProjectName.StartsWith('MemQuery.Analyzers'))">
     <PackageReference Include="MinVer" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
