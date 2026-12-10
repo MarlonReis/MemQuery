@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Testes de arquitetura no comando de cobertura
+
+#### Corrigido
+
+- `dotnet test --collect:"XPlat Code Coverage"` avisava que não encontrava o coletor no
+  `MemQuery.ArchitectureTests`. O projeto passa a referenciar o `coverlet.collector` com um `coverage.runsettings`
+  que não instrumenta nenhum assembly: a instrumentação injeta campos estáticos mutáveis e a referência a
+  `netstandard` nos pacotes, o que quebraria as regras de estado estático e de dependências.
+
 ### Operadores de vazio, nulo ou vazio e contagem
 
 Decisões no ADR 0027.

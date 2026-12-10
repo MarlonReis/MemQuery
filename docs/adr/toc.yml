@@ -52,3 +52,5 @@
   href: 0026-mutacao-e-cobertura-em-100.md
 - name: "ADR 0027: operadores de vazio, nulo ou vazio e contagem"
   href: 0027-operadores-de-vazio-e-contagem.md
+- name: "ADR 0028: leitura em massa de arquivos (proposto)"
+  href: 0028-leitura-em-massa-de-arquivos.md
