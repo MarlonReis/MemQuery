@@ -58,6 +58,7 @@ public class NullTestInSatisfiesAnalyzerTests
     [InlineData("var r = q.Where(p => p.Nome).Satisfies(s => string.IsNullOrEmpty(\"x\"));")]
     [InlineData("var r = q.Where(p => p.Nome).Satisfies(s => string.IsNullOrEmpty(s) && s.Length > 1);")]
     [InlineData("var r = q.Where(p => p.Nome).Satisfies(s => { var t = s; return string.IsNullOrEmpty(t); });")]
+    [InlineData("var r = q.Where(p => p.Nome).Satisfies(s => { throw new InvalidOperationException(); });")]
     [InlineData("var r = q.Where(p => p.Nome).Satisfies(s => s!.Equals(s));")]
     [InlineData("var r = q.Where(p => p.Nome).Satisfies(s => string.Equals(s, null));")]
     [InlineData("var r = q.Where(p => p.Nome).Satisfies(s => Texto.IsNullOrEmpty(s));")]
@@ -68,6 +69,7 @@ public class NullTestInSatisfiesAnalyzerTests
     [InlineData("var r = Outro.Satisfies(s => string.IsNullOrEmpty(s));")]
     [InlineData("var r = MemQuery.Falso.Satisfies(s => string.IsNullOrEmpty(s));")]
     [InlineData("Func<string?, bool> f = string.IsNullOrEmpty; var r = q.Where(p => p.Nome).Satisfies(f);")]
+    [InlineData("Func<string?, bool> f = string.IsNullOrEmpty; var r = q.Where(p => p.Nome).Satisfies(new Func<string?, bool>(f));")]
     public async Task NotReported_ForOtherTests(string body)
         => Assert.Empty(await Mq0005Async(body).ConfigureAwait(true));
 

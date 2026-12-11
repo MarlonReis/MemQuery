@@ -25,7 +25,9 @@ public sealed class MaterializationAnalyzer : DiagnosticAnalyzer
     /// <summary>Propriedade presente quando a correção precisa acrescentar <c>DuplicateKeyPolicy.Throw</c>.</summary>
     public const string PolicyProperty = "Policy";
 
-    private static readonly ImmutableHashSet<string> Intermediates = ImmutableHashSet.Create("ToList", "ToArray");
+    // Array explícito: com params ReadOnlySpan<string>, o compilador guarda o array num campo estático criado sob
+    // demanda, e o coverlet conta esse "já criado?" como um ramo que nunca fecha.
+    private static readonly ImmutableHashSet<string> Intermediates = ImmutableHashSet.Create(new[] { "ToList", "ToArray" });
 
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Descriptors.IndirectMaterialization);

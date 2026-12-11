@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Analisadores do MemQuery (MQ0001-MQ0004). Vão dentro do pacote MemQuery (analyzers/dotnet/cs).
+  <!-- Analisadores do MemQuery (MQ0001-MQ0005). Vão dentro do pacote MemQuery (analyzers/dotnet/cs).
        Só referenciam o compilador (Microsoft.CodeAnalysis.CSharp): Workspaces não existe no csc da linha de comando (RS1038).
        As correções de código ficam em MemQuery.Analyzers.CodeFixes. -->
   <PropertyGroup>

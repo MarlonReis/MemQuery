@@ -98,8 +98,10 @@ public static class GuidConditionExtensions
     [Pure]
     public static Query<T> IsEmpty<T>(this ICondition<T, Guid?> condition)
     {
+        // O operador nunca recebe NULL (a lógica de três valores resolve o nulo antes): comparar o Value evita o teste de
+        // HasValue do "==" anulável, um ramo que nenhuma entrada alcança.
         ArgumentNullException.ThrowIfNull(condition);
-        return condition.Satisfies(new DelegateOperator<Guid?>(static v => v == Guid.Empty, "= " + EmptySql));
+        return condition.Satisfies(new DelegateOperator<Guid?>(static v => v!.Value == Guid.Empty, "= " + EmptySql));
     }
 
     /// <summary><c>coluna &lt;&gt; '00000000-0000-0000-0000-000000000000'</c>. Nulo não passa.</summary>
@@ -117,7 +119,7 @@ public static class GuidConditionExtensions
     public static Query<T> IsNotEmpty<T>(this ICondition<T, Guid?> condition)
     {
         ArgumentNullException.ThrowIfNull(condition);
-        return condition.Satisfies(new DelegateOperator<Guid?>(static v => v != Guid.Empty, "<> " + EmptySql));
+        return condition.Satisfies(new DelegateOperator<Guid?>(static v => v!.Value != Guid.Empty, "<> " + EmptySql));
     }
 
     /// <summary><c>(coluna IS NULL OR coluna = '00000000-0000-0000-0000-000000000000')</c>: nunca é <c>UNKNOWN</c>; caminho ausente conta como nulo.</summary>
@@ -133,7 +135,7 @@ public static class GuidConditionExtensions
     /// </example>
     [Pure]
     public static Query<T> IsNullOrEmpty<T>(this ICondition<T, Guid?> condition)
-        => NullOrConditions.IsNullOr(condition, static v => v == Guid.Empty, "{0} = " + EmptySql, "{0} <> " + EmptySql, negate: false);
+        => NullOrConditions.IsNullOr(condition, static v => v!.Value == Guid.Empty, "{0} = " + EmptySql, "{0} <> " + EmptySql, negate: false);
 
     /// <summary><c>(coluna IS NOT NULL AND coluna &lt;&gt; '00000000-0000-0000-0000-000000000000')</c>: nunca é <c>UNKNOWN</c>.</summary>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
@@ -148,5 +150,5 @@ public static class GuidConditionExtensions
     /// </example>
     [Pure]
     public static Query<T> IsNotNullOrEmpty<T>(this ICondition<T, Guid?> condition)
-        => NullOrConditions.IsNullOr(condition, static v => v == Guid.Empty, "{0} = " + EmptySql, "{0} <> " + EmptySql, negate: true);
+        => NullOrConditions.IsNullOr(condition, static v => v!.Value == Guid.Empty, "{0} = " + EmptySql, "{0} <> " + EmptySql, negate: true);
 }

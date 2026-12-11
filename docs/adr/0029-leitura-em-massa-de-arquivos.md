@@ -1,4 +1,4 @@
-# ADR 0028: leitura em massa de arquivos (`FromFiles`)
+# ADR 0029: leitura em massa de arquivos (`FromFiles`)
 
 - Status: proposto (desenho, ainda sem código).
 - Data: 2026-12-08

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Correções de código dos analisadores MQ0001-MQ0004. Precisam de Microsoft.CodeAnalysis.Workspaces, que só a IDE
+  <!-- Correções de código dos analisadores MQ0001-MQ0005. Precisam de Microsoft.CodeAnalysis.Workspaces, que só a IDE
        carrega; por isso ficam fora do assembly dos analisadores (RS1038). Vão no pacote MemQuery, ao lado dele. -->
   <PropertyGroup>
     <TargetFrameworks></TargetFrameworks>
