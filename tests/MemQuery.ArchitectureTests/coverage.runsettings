@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Os testes de arquitetura leem os assemblies de produção com ArchUnitNET e reflexão. A instrumentação do
+  coverlet injeta tipos de rastreio (campos estáticos mutáveis) e a referência a netstandard nesses assemblies,
+  o que quebraria as regras de dependência e de estado estático. Por isso o coletor existe neste projeto (para o
+  comando de cobertura do CI não avisar que ele falta) mas não instrumenta nenhum assembly.
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Exclude>[*]*</Exclude>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

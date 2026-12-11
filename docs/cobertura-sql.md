@@ -14,11 +14,18 @@ Mapa de cada recurso SQL para a API correspondente. "Paridade" indica que o resu
 | `IS [NOT] NULL` | `IsNull`, `IsNotNull` | sim |
 | `IS [NOT] DISTINCT FROM` | `IsDistinctFrom`, `IsNotDistinctFrom`, `IsDistinctFromColumn` | sim |
 | `LIKE ... [ESCAPE]`, `ILIKE` | `Like`, `ILike` | sim |
+| `col = ''`, `col IS NULL OR col = ''`, `col IS NULL OR TRIM(col) = ''` | `IsEmpty`, `IsNotEmpty`, `IsNullOrEmpty`, `IsNotNullOrEmpty`, `IsWhiteSpace`, `IsNullOrWhiteSpace` (e `IsNot...`), `HasLength` | sim |
+| `CARDINALITY(col) = 0`, `col IS NULL OR CARDINALITY(col) = 0`, `CARDINALITY(col) = n` | em colunas de coleção: `IsEmpty`, `IsNotEmpty`, `IsNullOrEmpty`, `IsNotNullOrEmpty`, `HasCount`, `HasCountBetween` | não (SQLite não tem arrays) |
+| `col = '00000000-...'` (`Guid.Empty`) | em colunas `Guid`/`Guid?`: `IsEmpty`, `IsNotEmpty`, `IsNullOrEmpty`, `IsNotNullOrEmpty` | não |
 | `SIMILAR TO` | `SimilarTo` (tempo linear) | não (SQLite não tem) |
 | `~` (regex) | `Matches` (com timeout) | não |
 | `op ANY (...)`, `op ALL (...)` | `Any(SqlComparison, valores)`, `All(...)` | não (SQLite não tem) |
 | `EXISTS`, `NOT EXISTS` | `WhereExists`, `WhereNotExists`, `OrExists` | sim |
 | `AND`, `OR`, `NOT`, parênteses | `.And`, `.Or`, `AndGroup`, `OrGroup`, `AndNotGroup`, `OrNotGroup` | sim |
+
+Divergência documentada: `IsWhiteSpace` e `IsNullOrWhiteSpace` usam `char.IsWhiteSpace` (espaço, tabulação, quebra de
+linha, espaço não separável...), como `string.IsNullOrWhiteSpace`; o `TRIM` do SQL padrão tira só espaços. Um texto
+só com tabulação é "em branco" no MemQuery e não é `TRIM(col) = ''` no banco (ADR 0027).
 
 ## Funções escalares (`using static MemQuery.Functions.SqlFunctions;`)
 

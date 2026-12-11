@@ -4,6 +4,29 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Analisadores: correção do MQ0005 no assembly das correções
+
+#### Corrigido
+
+- O build quebrava depois da separação das correções de código num assembly próprio (RS1038): a
+  `NullTestInSatisfiesCodeFixProvider` (MQ0005) ficou no `MemQuery.Analyzers`, que não referencia mais
+  `Microsoft.CodeAnalysis.Workspaces`. Ela passa para o `MemQuery.Analyzers.CodeFixes`, ao lado das outras correções.
+- O ADR de leitura em massa de arquivos passa a ser o 0029 (o 0028 é o da injeção de dependência por TFM), como no
+  índice dos ADRs.
+- Cobertura de ramos de volta a 100% com o coverlet 10.1.1 e o Roslyn 5.12: os operadores de `Guid?` comparam o
+  `Value` (o operador nunca recebe `NULL`), os conjuntos de nomes dos analisadores recebem um array explícito (sem o
+  cache de array do `params ReadOnlySpan`), o MQ0005 não testa mais um `return` sem valor (impossível num `Func` que
+  devolve `bool`) e ganhou o caso do corpo que só lança exceção.
+
+### Testes de arquitetura no comando de cobertura
+
+#### Corrigido
+
+- `dotnet test --collect:"XPlat Code Coverage"` avisava que não encontrava o coletor no
+  `MemQuery.ArchitectureTests`. O projeto passa a referenciar o `coverlet.collector` com um `coverage.runsettings`
+  que não instrumenta nenhum assembly: a instrumentação injeta campos estáticos mutáveis e a referência a
+  `netstandard` nos pacotes, o que quebraria as regras de estado estático e de dependências.
+
 ### Build: injeção de dependência com uma versão por TFM
 
 Decisões no ADR 0028.
@@ -15,6 +38,28 @@ Decisões no ADR 0028.
   major do próprio runtime: 8.0.x em net8.0, 9.0.x em net9.0 e 10.0.x em net10.0. O pacote
   `MemQuery.Extensions.DependencyInjection` declara a dependência por TFM.
 - O dependabot não propõe mais majors desses pacotes, só patches; um teste de arquitetura confere a major em cada TFM.
+
+### Operadores de vazio, nulo ou vazio e contagem
+
+Decisões no ADR 0027.
+
+#### Adicionado
+
+- Texto (`ICondition<T, string?>`): `IsNotEmpty()`, `IsNullOrEmpty()`, `IsNotNullOrEmpty()`, `IsWhiteSpace()`,
+  `IsNotWhiteSpace()`, `IsNullOrWhiteSpace()`, `IsNotNullOrWhiteSpace()` e `HasLength(n)`; os nomes alternativos
+  `IsBlank()`, `IsNotBlank()`, `IsNullOrBlank()`, `IsNotNullOrBlank()`, `HasLength()` e `HasText()`; e `NonNull()`
+  (outro nome de `IsNotNull()`).
+- Várias colunas de texto (`Query<T>`): `IsAnyEmpty`, `IsAllEmpty`, `IsNoneEmpty`, `IsAnyBlank`, `IsAllBlank` e
+  `IsNoneBlank`, em que vazio e em branco incluem o nulo.
+- Coleções (`ICondition<T, IEnumerable<TItem>?>`, com arrays, listas, conjuntos e dicionários):
+  `IsEmpty()`, `IsNotEmpty()`, `IsNullOrEmpty()`, `IsNotNullOrEmpty()`, `HasCount(n)` e `HasCountBetween(min, max)`
+  (`CARDINALITY`).
+- `Guid` e `Guid?`: `IsEmpty()`, `IsNotEmpty()`, `IsNullOrEmpty()` e `IsNotNullOrEmpty()` (vazio é `Guid.Empty`).
+- Os `IsNullOr...` testam o nulo como `IS NULL` (nunca `UNKNOWN`; caminho ausente conta como nulo); os demais excluem
+  o nulo, como as comparações do SQL.
+- Analisador MQ0005 (aviso, com correção automática): `Satisfies(s => string.IsNullOrEmpty(s))` nunca vê as linhas
+  nulas; a correção troca por `IsNullOrEmpty()` (e o equivalente para `IsNullOrWhiteSpace` e as formas negadas).
+- README: seção "WHERE: vazio, nulo ou vazio e coleções"; casos de paridade com o SQLite para os operadores de texto.
 
 ### Documentação: exemplos no próprio README, com a entrada serializada
 

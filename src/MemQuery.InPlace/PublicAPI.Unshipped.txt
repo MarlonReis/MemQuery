@@ -15,3 +15,10 @@ static MemQuery.InPlace.InPlaceExtensions.TruncateInPlace<T>(this System.Collect
 static MemQuery.InPlace.InPlaceExtensions.UpdateInPlace<T>(this System.Collections.Generic.IList<T>! table, System.Func<T, T>! set) -> int
 static MemQuery.InPlace.InPlaceExtensions.UpdateInPlace<T>(this System.Collections.Generic.IList<T>! table, System.Func<T, T>! set, System.Func<MemQuery.Query<T>!, MemQuery.Query<T>!>! where, MemQuery.MemQueryOptions? options = null) -> int
 static MemQuery.InPlace.InPlaceExtensions.UpsertInPlace<T, TKey>(this System.Collections.Generic.IList<T>! table, System.Collections.Generic.IEnumerable<T>! rows, System.Func<T, TKey>! key, System.Func<T, T, T>? onConflict = null) -> MemQuery.InPlace.UpsertCounts
+MemQuery.InPlace.UpsertCounts.Deconstruct(out int Inserted, out int Updated) -> void
+MemQuery.InPlace.UpsertCounts.Equals(MemQuery.InPlace.UpsertCounts other) -> bool
+override MemQuery.InPlace.UpsertCounts.GetHashCode() -> int
+static MemQuery.InPlace.UpsertCounts.operator !=(MemQuery.InPlace.UpsertCounts left, MemQuery.InPlace.UpsertCounts right) -> bool
+static MemQuery.InPlace.UpsertCounts.operator ==(MemQuery.InPlace.UpsertCounts left, MemQuery.InPlace.UpsertCounts right) -> bool
+~override MemQuery.InPlace.UpsertCounts.Equals(object obj) -> bool
+~override MemQuery.InPlace.UpsertCounts.ToString() -> string

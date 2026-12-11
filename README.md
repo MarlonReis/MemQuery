@@ -21,7 +21,7 @@
 [![Vulnerabilidades verificadas no CI](https://img.shields.io/badge/depend%C3%AAncias%20vulner%C3%A1veis-verificadas%20no%20CI-success.svg)](.github/workflows/ci.yml)
 [![Política de segurança](https://img.shields.io/badge/seguran%C3%A7a-pol%C3%ADtica-blue.svg)](SECURITY.md)
 [![Dependabot](https://img.shields.io/badge/Dependabot-ativo-025e8c.svg?logo=dependabot)](.github/dependabot.yml)
-[![Analisadores: MQ0001 a MQ0004](https://img.shields.io/badge/analisadores-MQ0001%E2%80%93MQ0004-informational.svg)](#contribuição)
+[![Analisadores: MQ0001 a MQ0005](https://img.shields.io/badge/analisadores-MQ0001%E2%80%93MQ0005-informational.svg)](#contribuição)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196.svg?logo=conventionalcommits)](https://www.conventionalcommits.org/pt-br/)
 
 Consultas fluentes em memória com a semântica do SQL sobre coleções .NET, XML, JSON e CSV.
@@ -35,7 +35,7 @@ dentro da aplicação, sem levar os dados para um banco:
   consulta no SQLite e compara linha a linha.
 - **Menos bugs de nulo.** `NULL` segue a lógica de três valores, `SUM` de nada é `NULL`, e caminhos como
   `e.Trabalhador.Endereco.Cidade` viram `NULL` em vez de lançar `NullReferenceException`. Os analisadores MQ0001 a
-  MQ0004 apontam os erros mais comuns ainda na compilação, com correção automática.
+  MQ0005 apontam os erros mais comuns ainda na compilação, com correção automática.
 - **Nenhuma infraestrutura a mais.** Não há banco, ORM nem SQLite em memória: o pacote principal depende só da BCL,
   roda em .NET 8, 9 e 10 e é compatível com trimming e Native AOT.
 - **Arquivos de terceiros lidos com segurança.** O XML recusa DTD (sem XXE), JSON e CSV têm limites de tamanho e
@@ -153,8 +153,9 @@ consulta continua com a mesma semântica, sem um banco no meio:
   compatíveis com trimming; o que usa reflexão é marcado com `RequiresUnreferencedCode`.
 - **Documentada no IntelliSense.** Todo membro público tem descrição em português, o SQL equivalente e um exemplo que
   é compilado e executado nos testes.
-- **Analisadores incluídos.** MQ0001 a MQ0004 apontam uma expressão booleana passada como coluna, `EqualTo(null)`,
-  resultado de consulta ou de DML descartado e materialização indireta, com correção automática.
+- **Analisadores incluídos.** MQ0001 a MQ0005 apontam uma expressão booleana passada como coluna, `EqualTo(null)`,
+  resultado de consulta ou de DML descartado, materialização indireta e `string.IsNullOrEmpty` dentro de `Satisfies`,
+  com correção automática.
 
 ### Arquitetura dos pacotes
 
@@ -162,7 +163,7 @@ consulta continua com a mesma semântica, sem um banco no meio:
 graph LR
     subgraph Núcleo
         FQ["MemQuery<br/>Query&lt;T&gt;, Condition, Maybe, agregações,<br/>janelas, DML, materialização"]
-        AN["MemQuery.Analyzers<br/>MQ0001 a MQ0004"]
+        AN["MemQuery.Analyzers<br/>MQ0001 a MQ0005"]
     end
     XML["MemQuery.Xml<br/>XmlQuery.FromXml"] --> FQ
     JSON["MemQuery.Json<br/>JsonQuery.FromJson / FromJsonLines"] --> FQ
@@ -193,7 +194,7 @@ O pacote principal se chama **`MemQuery`**, igual ao assembly e ao namespace. Qu
 Depois da publicação, a instalação será por pacote:
 
 ```bash
-dotnet add package MemQuery                                   # núcleo, com os analisadores MQ0001–MQ0004
+dotnet add package MemQuery                                   # núcleo, com os analisadores MQ0001–MQ0005
 dotnet add package MemQuery.Xml                               # FROM sobre documentos XML
 dotnet add package MemQuery.Json                              # FROM sobre JSON e JSON Lines
 dotnet add package MemQuery.Csv                               # FROM sobre CSV e ToCsv
@@ -1693,7 +1694,8 @@ SELECT COUNT(*) FROM rubricas WHERE codRubr ~ '^IRRF';
 | `Matches(pattern, RegexOptions options = None)` | `~` (regex do .NET, com o `RegexTimeout` das opções) |
 | `StartsWith`, `EndsWith`, `Contains` (com `StringComparison`, padrão ordinal) | `LIKE 'x%'`, `LIKE '%x'`, `LIKE '%x%'` |
 | `EqualToIgnoreCase(v)` | `lower(a) = lower(v)` |
-| `IsEmpty()`, `LengthBetween(min, max)` | `= ''`, `length(a) BETWEEN min AND max` |
+| `IsEmpty()`, `LengthBetween(min, max)`, `HasLength(n)` | `= ''`, `length(a) BETWEEN min AND max`, `length(a) = n` |
+| `IsNullOrEmpty()`, `IsNullOrWhiteSpace()` e os demais | veja [WHERE: vazio, nulo ou vazio e coleções](#where-vazio-nulo-ou-vazio-e-coleções) |
 
 <!-- snippet: where-texto -->
 ```csharp
@@ -1757,6 +1759,98 @@ var resultado = new[]
 Observações: o caractere de escape no fim do padrão é erro (`InvalidPatternException`, SQLSTATE 22025). Um
 padrão `SIMILAR TO` mal formado também lança `InvalidPatternException` (2201B). Já `Matches` com regex inválida lança
 a `RegexParseException` do .NET (veja [Tratamento de erros](#tratamento-de-erros)).
+
+### WHERE: vazio, nulo ou vazio e coleções
+
+```sql
+SELECT COUNT(*) FROM itens WHERE matricula IS NULL OR matricula = '';
+SELECT COUNT(*) FROM itens WHERE matricula IS NULL OR TRIM(matricula) = '';
+SELECT COUNT(*) FROM beneficiarios WHERE CARDINALITY(dependentes) = 0;
+SELECT COUNT(*) FROM beneficiarios WHERE dependentes IS NULL OR CARDINALITY(dependentes) = 0;
+```
+
+Os operadores `IsNullOr...` testam o nulo como o `IS NULL`: nunca dão `UNKNOWN`, e o caminho ausente
+(`b => b.Dependente!.Nome` sem dependente) conta como nulo. Os demais seguem a regra das comparações: nulo é `UNKNOWN`
+e fica de fora, também com `Not()`.
+
+| Assinatura | SQL | Nulo |
+| --- | --- | --- |
+| `IsEmpty()`, `IsNotEmpty()` (em `ICondition<T, string?>`) | `a = ''`, `a <> ''` | fica de fora |
+| `IsNullOrEmpty()`, `IsNotNullOrEmpty()` | `(a IS NULL OR a = '')`, `(a IS NOT NULL AND a <> '')` | entra no primeiro |
+| `IsWhiteSpace()`, `IsNotWhiteSpace()` | `TRIM(a) = ''`, `TRIM(a) <> ''` | fica de fora |
+| `IsNullOrWhiteSpace()`, `IsNotNullOrWhiteSpace()` | `(a IS NULL OR TRIM(a) = '')`, `(a IS NOT NULL AND TRIM(a) <> '')` | entra no primeiro |
+| `HasLength(n)` | `CHAR_LENGTH(a) = n` | fica de fora |
+| `IsBlank()`, `IsNotBlank()`, `IsNullOrBlank()`, `IsNotNullOrBlank()` | outros nomes de `IsWhiteSpace()` e afins | como acima |
+| `HasLength()`, `HasText()` (como no Spring) | `(a IS NOT NULL AND a <> '')`, `(a IS NOT NULL AND TRIM(a) <> '')` | fica de fora |
+| `NonNull()` | `a IS NOT NULL` (outro nome de `IsNotNull()`) | fica de fora |
+| `q.IsAnyEmpty(a, b, ...)`, `IsAllEmpty`, `IsNoneEmpty` (em `Query<T>`, várias colunas) | `AND ((a IS NULL OR a = '') OR (b IS NULL OR b = '') ...)` | conta como vazio |
+| `q.IsAnyBlank(a, b, ...)`, `IsAllBlank`, `IsNoneBlank` | o mesmo com `TRIM` | conta como em branco |
+| `IsEmpty()`, `IsNotEmpty()` (em `ICondition<T, IEnumerable<TItem>?>`) | `CARDINALITY(a) = 0`, `CARDINALITY(a) > 0` | fica de fora |
+| `IsNullOrEmpty()`, `IsNotNullOrEmpty()` | `(a IS NULL OR CARDINALITY(a) = 0)`, `(a IS NOT NULL AND CARDINALITY(a) > 0)` | entra no primeiro |
+| `HasCount(n)`, `HasCountBetween(min, max)` | `CARDINALITY(a) = n`, `CARDINALITY(a) BETWEEN min AND max` | fica de fora |
+| `IsEmpty()`, `IsNotEmpty()`, `IsNullOrEmpty()`, `IsNotNullOrEmpty()` (em `ICondition<T, Guid>` e `ICondition<T, Guid?>`) | `a = '00000000-0000-0000-0000-000000000000'`... | como acima |
+
+<!-- snippet: where-vazio -->
+```csharp
+using ESocial;
+using MemQuery.Csv;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    92345678119,2026-10,FOL202610-1002,2026-10,97316482000125,ADM,,SAL,TAB01,220.00,,4200.00
+    93456789211,2026-10,FOL202610-2001,2026-10,97316482000125,LOJA,"",SAL,TAB01,220.00,,3100.00
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000125,LOJA,"   ",SAL,TAB01,220.00,,2900.00
+    """;
+
+var itens = CsvQuery.FromCsv(ITENS).As<ItemRemuneracao>();   // matrícula: "1001", NULL (campo vazio), "" (aspas) e "   "
+
+var beneficiarios = new[]
+{
+    new { CpfBenef = "91234567016", Dependentes = (string[]?)["Lucas Lima", "Marina Lima"] },
+    new { CpfBenef = "92345678119", Dependentes = (string[]?)[] },
+    new { CpfBenef = "93456789211", Dependentes = (string[]?)null },
+}.AsQuery();
+
+var resultado = new[]
+{
+    new { Filtro = "matricula IsEmpty()", Linhas = itens.Where(i => i.Matricula).IsEmpty().Count() },
+    new { Filtro = "matricula IsNullOrEmpty()", Linhas = itens.Where(i => i.Matricula).IsNullOrEmpty().Count() },
+    new { Filtro = "matricula IsNullOrWhiteSpace()", Linhas = itens.Where(i => i.Matricula).IsNullOrWhiteSpace().Count() },
+    new { Filtro = "matricula IsNotNullOrWhiteSpace()", Linhas = itens.Where(i => i.Matricula).IsNotNullOrWhiteSpace().Count() },
+    new { Filtro = "matricula Not().IsEmpty()", Linhas = itens.Where(i => i.Matricula).Not().IsEmpty().Count() },
+    new { Filtro = "matricula HasText()", Linhas = itens.Where(i => i.Matricula).HasText().Count() },
+    new { Filtro = "IsAnyBlank(matricula, codLotacao)", Linhas = itens.IsAnyBlank(i => i.Matricula, i => i.CodLotacao).Count() },
+    new { Filtro = "IsNoneBlank(matricula, codLotacao)", Linhas = itens.IsNoneBlank(i => i.Matricula, i => i.CodLotacao).Count() },
+    new { Filtro = "dependentes IsEmpty()", Linhas = beneficiarios.Where(b => b.Dependentes).IsEmpty().Count() },
+    new { Filtro = "dependentes IsNullOrEmpty()", Linhas = beneficiarios.Where(b => b.Dependentes).IsNullOrEmpty().Count() },
+    new { Filtro = "dependentes HasCount(2)", Linhas = beneficiarios.Where(b => b.Dependentes).HasCount(2).Count() },
+};
+```
+
+<!-- result: where-vazio -->
+
+| Filtro | Linhas |
+| --- | --- |
+| matricula IsEmpty() | 1 |
+| matricula IsNullOrEmpty() | 2 |
+| matricula IsNullOrWhiteSpace() | 3 |
+| matricula IsNotNullOrWhiteSpace() | 1 |
+| matricula Not().IsEmpty() | 2 |
+| matricula HasText() | 1 |
+| IsAnyBlank(matricula, codLotacao) | 3 |
+| IsNoneBlank(matricula, codLotacao) | 1 |
+| dependentes IsEmpty() | 1 |
+| dependentes IsNullOrEmpty() | 2 |
+| dependentes HasCount(2) | 1 |
+
+Nos testes de várias colunas (`IsAnyEmpty`, `IsAllBlank`...), vazio e em branco incluem o nulo, como no
+`StringUtils` do Apache Commons; o grupo entra com `AND`, e `q.OrGroup(g => g.IsAnyEmpty(...))` liga por `OR`.
+
+Observações: uma coluna `string` também é `IEnumerable<char>`, mas os operadores de texto têm precedência, então
+`IsEmpty()` numa coluna de texto é sempre `= ''`. Coleções `struct` (como `ImmutableArray<T>`) não entram pela
+covariância: converta a coluna (`Where(b => (IEnumerable<string>)b.Lista)`). O analisador **MQ0005** aponta
+`Satisfies(s => string.IsNullOrEmpty(s))`, que nunca vê as linhas nulas, e troca por `IsNullOrEmpty()`.
 
 ### WHERE: datas e booleanos
 
@@ -7744,7 +7838,7 @@ dotnet test
 | `MemQuery.ParityTests` | mesmo resultado que o SQLite para cada recurso |
 | `MemQuery.ArchitectureTests` | regras SOLID e de dependência |
 | `MemQuery.DocTests` | todos os exemplos dos XML docs e os blocos `csharp` do Markdown compilam e rodam; cada exemplo deste README e dos READMEs dos pacotes devolve a tabela mostrada |
-| `MemQuery.Analyzers.Tests` | diagnósticos e correções MQ0001 a MQ0004 |
+| `MemQuery.Analyzers.Tests` | diagnósticos e correções MQ0001 a MQ0005 |
 | `MemQuery.AotSmoke` | binário Native AOT que exercita a API (no CI) |
 
 Os exemplos ficam no próprio README: o bloco vem depois de `<!-- snippet: id -->` e a tabela de resultado depois de

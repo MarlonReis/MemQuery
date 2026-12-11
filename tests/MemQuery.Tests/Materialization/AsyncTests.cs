@@ -12,6 +12,27 @@ public class AsyncTests
 {
     private static readonly TimeSpan Limite = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// Espera a condição sem prender thread: o produtor de <c>ToChannel</c> roda no pool de threads, e um
+    /// <see cref="SpinWait.SpinUntil(Func{bool}, TimeSpan)"/> ocupando CPU e thread o atrasava nos runners com poucos
+    /// núcleos (ToChannel_StartsProducingAtTheCall passava do limite no windows-latest).
+    /// </summary>
+    private static async Task<bool> EsperarAsync(Func<bool> condicao)
+    {
+        var limite = DateTime.UtcNow + Limite;
+        while (!condicao())
+        {
+            if (DateTime.UtcNow > limite)
+            {
+                return false;
+            }
+
+            await Task.Delay(10).ConfigureAwait(false);
+        }
+
+        return true;
+    }
+
     private static async Task<List<T>> ReadAll<T>(IAsyncEnumerable<T> rows)
     {
         var lidas = new List<T>();
@@ -95,11 +116,11 @@ public class AsyncTests
     }
 
     [Fact]
-    public void ToChannel_StartsProducingAtTheCall()
+    public async Task ToChannel_StartsProducingAtTheCall()
     {
         var contador = new Contador();
         var leitor = contador.Linhas(3).AsQuery().ToChannel();
-        Assert.True(SpinWait.SpinUntil(() => leitor.Count == 3, Limite));
+        Assert.True(await EsperarAsync(() => leitor.Count == 3));
     }
 
     [Fact]
@@ -107,7 +128,7 @@ public class AsyncTests
     {
         var contador = new Contador();
         var leitor = contador.Linhas(1000).AsQuery().ToChannel(capacity: 2);
-        Assert.True(SpinWait.SpinUntil(() => leitor.Count == 2, Limite));
+        Assert.True(await EsperarAsync(() => leitor.Count == 2));
         await Task.Delay(100);
         // Duas linhas no canal e, no máximo, uma produzida esperando espaço.
         Assert.InRange(contador.Produzidas, 2, 3);
@@ -134,7 +155,7 @@ public class AsyncTests
         using var cts = new CancellationTokenSource();
         var contador = new Contador();
         var leitor = contador.Linhas(1000).AsQuery().ToChannel(capacity: 1, cts.Token);
-        Assert.True(SpinWait.SpinUntil(() => leitor.Count == 1, Limite));
+        Assert.True(await EsperarAsync(() => leitor.Count == 1));
         await cts.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => ReadAll(leitor.ReadAllAsync()));

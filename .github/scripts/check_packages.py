@@ -38,7 +38,7 @@ for pacote in pacotes:
     assembly = nome     # id do pacote = nome do assembly
     exigidos = {"README.md", "LICENSE", "icon.png", f"lib/net8.0/{assembly}.dll", f"lib/net8.0/{assembly}.xml"}
     if nome == "MemQuery":
-        exigidos.add("analyzers/dotnet/cs/MemQuery.Analyzers.dll")
+        exigidos |= {"analyzers/dotnet/cs/MemQuery.Analyzers.dll", "analyzers/dotnet/cs/MemQuery.Analyzers.CodeFixes.dll"}
     erros += [f"{pacote.name}: falta {a}" for a in sorted(exigidos - arquivos)]
     if "<license type=\"expression\">MIT</license>" not in nuspec:
         erros.append(f"{pacote.name}: licença MIT ausente no nuspec")
