@@ -1,7 +1,8 @@
 # ADR 0029: leitura em massa de arquivos (`FromFiles`)
 
-- Status: proposto (desenho, ainda sem código).
+- Status: aceito (desenho; o código vem nas entregas 4 e 5 do programa de processamento em massa).
 - Data: 2026-12-08
+- Aceito em 2026-12-10 como parte do [ADR 0030: processamento em massa](0030-processamento-em-massa.md), que define o pipeline, o orçamento de memória e o roteiro.
 
 ## Contexto
 

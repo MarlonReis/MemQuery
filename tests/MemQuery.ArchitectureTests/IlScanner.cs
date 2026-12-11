@@ -6,7 +6,10 @@ using System.Reflection.Emit;
 
 namespace MemQuery.ArchitectureTests;
 
-/// <summary>Lê o IL de um método e devolve os construtores chamados com <c>newobj</c>.</summary>
+/// <summary>
+/// Lê o IL de um método e devolve os construtores chamados com <c>newobj</c> ou os tipos citados pelas instruções
+/// (métodos chamados, campos lidos ou gravados, tipos em <c>castclass</c>, <c>isinst</c>, <c>box</c>, <c>ldtoken</c>...).
+/// </summary>
 internal static class IlScanner
 {
     private static readonly Dictionary<short, OpCode> OpCodesByValue = typeof(OpCodes)
@@ -54,6 +57,57 @@ internal static class IlScanner
             }
 
             position += operandSize;
+        }
+    }
+
+    /// <summary>Tipos citados pelas instruções do método: o tipo que declara cada método e campo, e os tipos diretos.</summary>
+    /// <param name="method">Método lido.</param>
+    /// <returns>Os tipos, com repetição.</returns>
+    public static IEnumerable<Type> ReferencedTypes(MethodBase method)
+    {
+        var il = method.GetMethodBody()?.GetILAsByteArray();
+        if (il is null)
+        {
+            yield break;
+        }
+
+        var position = 0;
+        while (position < il.Length)
+        {
+            short value = il[position++];
+            if (value == 0xFE)
+            {
+                value = (short)(0xFE00 | il[position++]);
+            }
+
+            var opCode = OpCodesByValue[value];
+            if (opCode.OperandType is OperandType.InlineMethod or OperandType.InlineField or OperandType.InlineType or OperandType.InlineTok)
+            {
+                foreach (var type in Resolve(method, BitConverter.ToInt32(il, position)))
+                {
+                    yield return type;
+                }
+            }
+
+            position += OperandSize(opCode, il, position);
+        }
+    }
+
+    private static Type[] Resolve(MethodBase method, int token)
+    {
+        try
+        {
+            return method.Module.ResolveMember(token, GenericArguments(method.DeclaringType), GenericArguments(method)) switch
+            {
+                MethodBase m => [m.DeclaringType!, .. (m as MethodInfo)?.ReturnType is { } r ? [r] : Array.Empty<Type>(), .. m.GetParameters().Select(p => p.ParameterType)],
+                FieldInfo f => [f.DeclaringType!, f.FieldType],
+                Type t => [t],
+                _ => [],
+            };
+        }
+        catch (ArgumentException)
+        {
+            return [];   // tokens genéricos que não resolvem fora de contexto
         }
     }
 

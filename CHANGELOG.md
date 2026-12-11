@@ -4,6 +4,31 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Processamento em massa: arquitetura, regras e benchmark de referência (entrega 1 de 10)
+
+#### Adicionado
+
+- [ADR 0030](docs/adr/0030-processamento-em-massa.md): pipeline em seis estágios para ler cerca de 1200 GB com
+  32 GB de RAM (enumerador de arquivos, fila de caminhos, N leitores com filtro e projeção, fila de linhas limitada,
+  operadores dentro de um orçamento de memória e *spill* em disco temporário), o estado atual com as referências de
+  código que travam o volume, o orçamento de referência para 32 GB e o roteiro das entregas 2 a 10.
+- Diagramas `docs/diagrams/massa-pipeline` (o pipeline, com o que já existe e o que falta) e
+  `docs/diagrams/massa-memoria` (o orçamento de 32 GB), com SVG gerado e conferido pelo `DiagramsTests`.
+- Seção "Processamento em massa" no `CLAUDE.md`: SOLID verificado por teste, 100% de cobertura e de mutação nos
+  pacotes tocados, concorrência determinística, entregáveis de cada entrega e a definição de pronto em 7 comandos.
+- Testes de arquitetura do programa em `SolidRulesTests`: interface pública nova com no máximo 3 membros, nenhum tipo
+  de `MemQuery.Batch` dependendo de `System.Xml`, `System.Text.Json` ou dos pacotes de formato, e tipos públicos de
+  `MemQuery.Batch` `sealed` ou abstratos. Cada regra é provada contra tipos de exemplo que a quebram.
+- Benchmark de linha de base em `benchmarks/MemQuery.Benchmarks/Massa`: gerador determinístico de eventos parecidos
+  com o S-1200 (XML por evento, XML em lote, JSON Lines e CSV, com proporção de arquivos inválidos), os comandos
+  `--massa-gerar` e `--massa-medir` e o `MassaLinhaDeBase` no BenchmarkDotNet. Números em
+  [massa-linha-de-base.md](docs/estudo/massa-linha-de-base.md).
+
+#### Alterado
+
+- [ADR 0029](docs/adr/0029-leitura-em-massa-de-arquivos.md) (`FromFiles`) passa de "proposto" a "aceito", com o
+  código nas entregas 4 e 5 do ADR 0030.
+
 ### Analisadores: correção do MQ0005 no assembly das correções
 
 #### Corrigido

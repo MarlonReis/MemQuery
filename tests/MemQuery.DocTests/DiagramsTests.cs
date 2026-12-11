@@ -47,6 +47,24 @@ public partial class DiagramsTests
         Assert.Empty(orfaos);
     }
 
+    /// <summary>
+    /// Os diagramas do processamento em massa (ADR 0030) existem com fonte e SVG e são mostrados no ADR, que é a
+    /// página que explica cada um.
+    /// </summary>
+    /// <param name="nome">Nome do diagrama, sem extensão.</param>
+    [Theory]
+    [InlineData("massa-pipeline")]
+    [InlineData("massa-memoria")]
+    public void Diagrama_DoProcessamentoEmMassa_TemFonteSvgEApareceNoAdr(string nome)
+    {
+        Assert.True(File.Exists(Path.Combine(Pasta, nome + ".mmd")), $"{nome}.mmd não existe");
+        Assert.True(File.Exists(Path.Combine(Pasta, nome + ".svg")), $"{nome}.svg não existe (rode tools/gerar_diagramas.py)");
+
+        var adr = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "docs", "adr", "0030-processamento-em-massa.md"));
+        Assert.Contains($"(../diagrams/{nome}.svg)", adr, StringComparison.Ordinal);
+        Assert.Contains($"(../diagrams/{nome}.mmd)", adr, StringComparison.Ordinal);
+    }
+
     /// <summary>SHA-256 da fonte com fins de linha LF, em hexadecimal maiúsculo (o mesmo cálculo do script).</summary>
     internal static string Hash(string fonte)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(MarkdownDocs.Normalize(fonte))));
