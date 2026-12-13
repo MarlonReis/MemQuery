@@ -28,6 +28,9 @@
         "files": [ "index.md", "toc.yml", "guia.md", "cookbook.md", "semantica-null.md", "cobertura-sql.md", "aot.md", "arquitetura.md", "relatorio-final.md", "SOLID.md", "estudo/**.md", "adr/**.md" ]
       }
     ],
+    "resource": [
+      { "files": [ "diagrams/*.svg", "diagrams/*.mmd" ] }
+    ],
     "output": "_site",
     "template": [ "default", "modern" ],
     "globalMetadata": {

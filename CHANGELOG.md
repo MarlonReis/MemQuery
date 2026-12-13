@@ -205,6 +205,12 @@ Decisões no [ADR 0031](docs/adr/0031-xml-em-streaming.md).
 - [ADR 0029](docs/adr/0029-leitura-em-massa-de-arquivos.md) (`FromFiles`) passa de "proposto" a "aceito", com o
   código nas entregas 4 e 5 do ADR 0030.
 
+#### Corrigido
+
+- O `docfx docs/docfx.json --warningsAsErrors` do CI falhava com `InvalidFileLink` nos diagramas do ADR 0030:
+  `docs/diagrams` não fazia parte do build do DocFX. O `docfx.json` passa a publicar `diagrams/*.svg` e
+  `diagrams/*.mmd` como recursos, e os links relativos `../diagrams/...` dos ADRs viram imagens e arquivos do site.
+
 ### Analisadores: correção do MQ0005 no assembly das correções
 
 #### Corrigido
