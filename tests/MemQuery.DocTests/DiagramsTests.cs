@@ -76,6 +76,7 @@ public partial class DiagramsTests
     [InlineData("xml-streaming", "0031-xml-em-streaming.md", "MemQuery.Xml")]
     [InlineData("limites-por-item", "0032-limites-por-registro.md", "MemQuery.Json,MemQuery.Csv")]
     [InlineData("fromfiles-motor", "0029-leitura-em-massa-de-arquivos.md", "MemQuery")]
+    [InlineData("pushdown", "0033-pushdown-nos-leitores.md", "MemQuery")]
     [InlineData("fromfiles-formatos", "0029-leitura-em-massa-de-arquivos.md", "MemQuery.Xml,MemQuery.Json,MemQuery.Csv")]
     public void Diagrama_DeEntrega_TemFonteSvgEApareceNoAdrENoReadme(string nome, string adr, string pacotes)
     {

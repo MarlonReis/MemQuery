@@ -15,6 +15,7 @@ internal sealed class FileBatchState(int maxRecordedFailures, TimeProvider clock
     private long? _start;
     private long? _end;
     private volatile bool _completed;
+    private int _begun;
 
     public long Succeeded => Interlocked.Read(ref _succeeded);
 
@@ -34,6 +35,10 @@ internal sealed class FileBatchState(int maxRecordedFailures, TimeProvider clock
             }
         }
     }
+
+    /// <summary>Marca o início da única enumeração dos dados.</summary>
+    /// <returns><see langword="false"/> quando os dados já foram percorridos (por esta ou por outra origem derivada).</returns>
+    public bool TryBegin() => Interlocked.Exchange(ref _begun, 1) == 0;
 
     public void Succeed() => Interlocked.Increment(ref _succeeded);
 

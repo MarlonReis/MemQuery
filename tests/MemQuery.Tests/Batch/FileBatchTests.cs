@@ -316,7 +316,7 @@ public class FileBatchTests
     public void Motor_ComoEnumeravelNaoGenerico_EntregaAsMesmasLinhas()
     {
         var arquivos = new ArquivosEmMemoria(("raiz/a.txt", "1\n2"));
-        IEnumerable dados = new FileBatchPipeline<string>(FileSet.Glob("raiz/*.txt"), new LinhasDeTexto(), Opcoes(arquivos), new FileBatchState(10, TimeProvider.System));
+        IEnumerable dados = new FileBatchPipeline<string, string>(FileSet.Glob("raiz/*.txt"), new LinhasDeTexto(), RowTransforms.Identity<string>(), Opcoes(arquivos), new FileBatchState(10, TimeProvider.System));
 
         var linhas = new System.Collections.Generic.List<object?>();
         var enumerador = dados.GetEnumerator();   // a interface não genérica (Cast usaria a genérica)

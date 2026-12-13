@@ -1496,6 +1496,54 @@ O valor 3100,00 entra no total: as linhas lidas antes do erro ficam entregues, e
 | `QueryOptions` | `MemQueryOptions.Default` | Opções da consulta `Data`. |
 | `CancellationToken` | `None` | Cancela: a enumeração lança `OperationCanceledException`. |
 
+### Filtro dentro dos leitores (pushdown)
+
+O `WHERE` e o `SELECT` de `lote.Data` rodam **dentro de cada leitor**, em paralelo, antes da fila de linhas: só a
+linha que passou, já projetada, ocupa a fila e chega a quem enumera. Não há método novo; a consulta decide sozinha e
+o resultado é o mesmo de filtrar depois, com a lógica de três valores de sempre. Um erro no filtro ou na projeção
+para o lote e chega como a exceção original, sem virar `FileFailure`.
+
+Três arquivos de log lidos por dois leitores, cada leitor descartando as linhas `ok` e projetando o que sobra:
+
+```sql
+SELECT linha, LENGTH(linha) AS tamanho FROM 'logs/**/*.txt' WHERE linha = 'ERRO';
+```
+
+[//]: # (snippet: pkg-pushdown)
+
+```csharp
+using MemQuery.Batch;
+
+var lote = FileBatch.Read(
+    FileSet.Glob("logs/**/*.txt"),
+    new Linhas(),                                                     // uma linha de texto por item
+    new FileBatchOptions { FileSystem = new ArquivosEmMemoria(), MaxDegreeOfParallelism = 2 });
+
+var resultado = lote.Data
+    .Where(l => l).EqualTo("ERRO")                                    // roda nos 2 leitores
+    .Select(l => new { Linha = l, Tamanho = l.Length })               // também: a fila só vê o que passou
+    .ToList();
+```
+
+[//]: # (result: pkg-pushdown)
+
+| Linha | Tamanho |
+| --- | --- |
+| ERRO | 4 |
+| ERRO | 4 |
+
+![Pushdown: WHERE e SELECT dentro de cada leitor](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/pushdown.svg)
+
+| Parte da consulta | Onde roda | Por quê |
+| --- | --- | --- |
+| `Where`, `And`, `Or`, grupos e `Filter` antes de `OrderBy` ou paginação | nos leitores | Não depende das outras linhas. |
+| `Select` antes de `OrderBy` ou paginação (e o `Where` depois dele) | nos leitores | Idem. |
+| `OrderBy`, `Skip`, `Take` e o que vem depois deles | em quem enumera | Precisam de todas as linhas, na ordem. |
+| Agregados (`Count`, `Sum`...) | em quem enumera | Recebem só as linhas que passaram. |
+
+Com `MaxDegreeOfParallelism` acima de 1, um `Filter` ou `Select` com um lambda que altera estado compartilhado
+precisa ser seguro para threads. `ItemsRead` continua contando os itens lidos do arquivo, inclusive os descartados.
+
 ## Desempenho, AOT e segurança
 
 O MemQuery troca um pouco de velocidade pela semântica de SQL. Com 10 mil linhas (BenchmarkDotNet, .NET 8), a razão

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -34,13 +35,8 @@ internal sealed record QueryState<T>(
 
     public IEnumerable<T> Execute()
     {
-        var rows = Source;
-
-        if (Predicate is { } predicate)
-        {
-            rows = rows.Where(row => predicate.Evaluate(row).IsTrue);
-        }
-
+        // Com pushdown (ADR 0033), o WHERE roda dentro da origem, antes da fila de linhas do motor de lote.
+        var rows = Source is IPushdownSource<T> pushdown ? Filtered(pushdown) : Filtered(Source);
         rows = ApplyOrdering(rows);
 
         if (Skip != 0)   // nunca negativo (Skip valida)
@@ -55,6 +51,20 @@ internal sealed record QueryState<T>(
 
         return rows;
     }
+
+    /// <summary>
+    /// SELECT empurrado para a origem (ADR 0033): só quando a origem aceita <i>pushdown</i> e a consulta não tem
+    /// <c>ORDER BY</c> nem paginação, que precisam das linhas antes da projeção.
+    /// </summary>
+    /// <returns>A origem filtrada e projetada, ou <see langword="null"/> quando a projeção fica depois.</returns>
+    public IEnumerable<TResult>? PushSelect<TResult>(Func<T, TResult> projection)
+        => Orderings.Count == 0 && !HasPaging && Source is IPushdownSource<T> pushdown ? Filtered(pushdown).Select(projection) : null;
+
+    private IEnumerable<T> Filtered(IEnumerable<T> rows)
+        => Predicate is { } predicate ? rows.Where(row => predicate.Evaluate(row).IsTrue) : rows;
+
+    private IPushdownSource<T> Filtered(IPushdownSource<T> rows)
+        => Predicate is { } predicate ? rows.Where(row => predicate.Evaluate(row).IsTrue) : rows;
 
     private IEnumerable<T> ApplyOrdering(IEnumerable<T> rows)
     {

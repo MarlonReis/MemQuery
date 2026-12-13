@@ -62,3 +62,5 @@
   href: 0031-xml-em-streaming.md
 - name: "ADR 0032: limites por registro no CSV e no JSON"
   href: 0032-limites-por-registro.md
+- name: "ADR 0033: pushdown de WHERE e SELECT para dentro dos leitores"
+  href: 0033-pushdown-nos-leitores.md

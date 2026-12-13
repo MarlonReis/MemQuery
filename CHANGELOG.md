@@ -4,6 +4,30 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### *Pushdown* de WHERE e SELECT para dentro dos leitores (entrega 6 de 10)
+
+Decisões no [ADR 0033](docs/adr/0033-pushdown-nos-leitores.md).
+
+#### Adicionado
+
+- O `WHERE` (condições, grupos e `Filter`) e o `SELECT` de `FileBatch<T>.Data` que vêm antes de `OrderBy` ou da
+  paginação rodam dentro de cada leitor do motor de lote, em paralelo, antes da fila de linhas. Sem API nova e com o
+  mesmo resultado: só as linhas que passaram, já projetadas, ocupam a fila.
+- Diagrama `docs/diagrams/pushdown` e a seção "Filtro dentro dos leitores (pushdown)" no README do `MemQuery`.
+
+#### Alterado
+
+- Um erro no filtro ou na projeção de um lote chega como a exceção original e não vira `FileFailure`; os outros
+  leitores param e os arquivos abertos são fechados.
+- O filtro e a projeção de um lote podem rodar em várias threads ao mesmo tempo quando `MaxDegreeOfParallelism`
+  passa de 1.
+
+#### Corrigido
+
+- O motor de lote travava quando um leitor parava com um erro que não é do arquivo (falta de memória, por exemplo)
+  e havia mais arquivos que leitores: o enumerador esperava para sempre por espaço na fila de caminhos. Agora o erro
+  cancela os outros leitores e o enumerador.
+
 ### `FromFiles` nos pacotes de formato (entrega 5 de 10)
 
 Decisões no [ADR 0029](docs/adr/0029-leitura-em-massa-de-arquivos.md), seção "Pacotes de formato".

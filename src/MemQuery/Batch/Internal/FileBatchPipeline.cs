@@ -5,21 +5,38 @@ using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
+using MemQuery.Internal;
 
 namespace MemQuery.Batch.Internal;
 
 /// <summary>
 /// O motor de lote (ADR 0029): uma tarefa lista os arquivos numa fila limitada de caminhos, N leitores tiram caminhos
 /// dela, abrem o arquivo e escrevem as linhas numa fila limitada de linhas, e quem enumera lê as linhas dessa fila. As
-/// duas filas cheias fazem quem escreve esperar, então a memória fica limitada. Percorrido uma vez só.
+/// duas filas cheias fazem quem escreve esperar, então a memória fica limitada. Percorrido uma vez só, contando as
+/// origens derivadas por <i>pushdown</i>: elas leem os mesmos arquivos.
 /// </summary>
-internal sealed class FileBatchPipeline<T>(FileSet files, IFileReader<T> reader, FileBatchOptions options, FileBatchState state) : IEnumerable<T>
+/// <remarks>
+/// Cada leitor aplica <paramref name="transform"/> ao item lido antes da fila de linhas (ADR 0033): o <c>WHERE</c> e o
+/// <c>SELECT</c> da consulta rodam em paralelo, nos N leitores, e só a linha que passou ocupa a fila.
+/// </remarks>
+/// <typeparam name="TSource">Tipo do item que o leitor do formato devolve.</typeparam>
+/// <typeparam name="T">Tipo da linha entregue.</typeparam>
+internal sealed class FileBatchPipeline<TSource, T>(
+    FileSet files,
+    IFileReader<TSource> reader,
+    RowTransform<TSource, T> transform,
+    FileBatchOptions options,
+    FileBatchState state) : IPushdownSource<T>
 {
-    private int _started;
+    public IPushdownSource<T> Where(Func<T, bool> predicate)
+        => new FileBatchPipeline<TSource, T>(files, reader, RowTransforms.Where(transform, predicate), options, state);
+
+    public IPushdownSource<TResult> Select<TResult>(Func<T, TResult> projection)
+        => new FileBatchPipeline<TSource, TResult>(files, reader, RowTransforms.Select(transform, projection), options, state);
 
     public IEnumerator<T> GetEnumerator()
     {
-        if (Interlocked.Exchange(ref _started, 1) != 0)
+        if (!state.TryBegin())
         {
             throw new InvalidOperationException(
                 "Os dados de um FileBatch só podem ser percorridos uma vez: os arquivos são lidos em streaming. "
@@ -31,6 +48,7 @@ internal sealed class FileBatchPipeline<T>(FileSet files, IFileReader<T> reader,
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
+    [SuppressMessage("Reliability", "CA2025:Do not pass IDisposable instances into unawaited tasks", Justification = "O finally espera a tarefa (work.GetAwaiter().GetResult()) antes do using descartar \"stop\".")]
     private IEnumerable<T> Run()
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(options.CancellationToken);
@@ -41,7 +59,9 @@ internal sealed class FileBatchPipeline<T>(FileSet files, IFileReader<T> reader,
             SingleReader = true,
         });
         state.Start();
-        var work = Task.Run(() => ReadAllAsync(rows.Writer, stop.Token), CancellationToken.None);
+        // Um leitor que para com erro de quem consulta (filtro, projeção, falta de memória) cancela "stop", e com ele os
+        // outros leitores e o enumerador; sem isso, o enumerador esperaria para sempre numa fila de caminhos sem leitor.
+        var work = Task.Run(() => ReadAllAsync(rows.Writer, stop), CancellationToken.None);
         try
         {
             while (rows.Reader.WaitToReadAsync(options.CancellationToken).AsTask().GetAwaiter().GetResult())
@@ -63,8 +83,9 @@ internal sealed class FileBatchPipeline<T>(FileSet files, IFileReader<T> reader,
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "O erro não é engolido: completa o canal de linhas, e quem enumera o relança.")]
-    private async Task ReadAllAsync(ChannelWriter<T> rows, CancellationToken stop)
+    private async Task ReadAllAsync(ChannelWriter<T> rows, CancellationTokenSource fault)
     {
+        var stop = fault.Token;
         // Stryker disable once Initializer,Boolean : Wait já é o padrão do canal limitado e SingleWriter é só uma dica de desempenho.
         var paths = Channel.CreateBounded<string>(new BoundedChannelOptions(options.MaxDegreeOfParallelism)
         {
@@ -74,7 +95,7 @@ internal sealed class FileBatchPipeline<T>(FileSet files, IFileReader<T> reader,
         var tasks = new Task[options.MaxDegreeOfParallelism + 1];
         for (var i = 1; i < tasks.Length; i++)
         {
-            tasks[i] = Task.Run(() => ReadFilesAsync(paths.Reader, rows, stop), CancellationToken.None);
+            tasks[i] = Task.Run(() => ReadFilesAsync(paths.Reader, rows, fault), CancellationToken.None);
         }
 
         tasks[0] = Task.Run(() => EnumerateAsync(paths.Writer, stop), CancellationToken.None);
@@ -89,7 +110,7 @@ internal sealed class FileBatchPipeline<T>(FileSet files, IFileReader<T> reader,
             error = e;
         }
 
-        rows.TryComplete(error);
+        rows.TryComplete(error is PushdownException pushdown ? pushdown.InnerException : error);   // o filtro chega como lançou
     }
 
     private async Task EnumerateAsync(ChannelWriter<string> paths, CancellationToken stop)
@@ -112,13 +133,23 @@ internal sealed class FileBatchPipeline<T>(FileSet files, IFileReader<T> reader,
         }
     }
 
-    private async Task ReadFilesAsync(ChannelReader<string> paths, ChannelWriter<T> rows, CancellationToken stop)
+    private async Task ReadFilesAsync(ChannelReader<string> paths, ChannelWriter<T> rows, CancellationTokenSource fault)
     {
-        // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
-        await foreach (var path in paths.ReadAllAsync(stop).ConfigureAwait(false))
+        var stop = fault.Token;
+        try
         {
             // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
-            await ReadFileAsync(path, rows, stop).ConfigureAwait(false);
+            await foreach (var path in paths.ReadAllAsync(stop).ConfigureAwait(false))
+            {
+                // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
+                await ReadFileAsync(path, rows, stop).ConfigureAwait(false);
+            }
+        }
+        catch
+        {
+            // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
+            await fault.CancelAsync().ConfigureAwait(false);   // no cancelamento do lote, cancelar de novo não muda nada
+            throw;
         }
     }
 
@@ -128,10 +159,14 @@ internal sealed class FileBatchPipeline<T>(FileSet files, IFileReader<T> reader,
         try
         {
             using var stream = options.FileSystem.OpenRead(path, options.BufferSize);
-            foreach (var row in reader.Read(stream, path))
+            foreach (var item in reader.Read(stream, path))
             {
-                // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
-                await rows.WriteAsync(row, stop).ConfigureAwait(false);
+                if (Apply(item, out var row))
+                {
+                    // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
+                    await rows.WriteAsync(row, stop).ConfigureAwait(false);
+                }
+
                 items++;
             }
 
@@ -143,10 +178,24 @@ internal sealed class FileBatchPipeline<T>(FileSet files, IFileReader<T> reader,
         }
     }
 
+    /// <summary>Aplica o filtro e a projeção; o erro deles é de quem consulta, não do arquivo.</summary>
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "O erro não é engolido: vai embrulhado até quem enumera, que recebe o original.")]
+    private bool Apply(TSource item, out T row)
+    {
+        try
+        {
+            return transform(item, out row);
+        }
+        catch (Exception e)
+        {
+            throw new PushdownException(e);
+        }
+    }
+
     /// <summary>
-    /// Vira falha do arquivo tudo, menos o cancelamento do próprio lote (quem enumera parou ou cancelou) e a falta de
+    /// Vira falha do arquivo tudo, menos o erro de um filtro ou projeção, o cancelamento do próprio lote (quem enumera parou ou cancelou) e a falta de
     /// memória, que não deixa seguir com segurança.
     /// </summary>
     private static bool IsFileError(Exception error, CancellationToken stop)
-        => error is not OutOfMemoryException && !(error is OperationCanceledException && stop.IsCancellationRequested);
+        => error is not (OutOfMemoryException or PushdownException) && !(error is OperationCanceledException && stop.IsCancellationRequested);
 }

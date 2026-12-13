@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph L["Cada um dos N leitores"]
+        direction TB
+        A["IFileReader#lt;T#gt;.Read<br/>um item por vez"] --> W{"WHERE<br/>(IPredicate, lógica de três valores)"}
+        W -- "verdadeiro" --> S["SELECT<br/>projeção"]
+        W -- "falso ou UNKNOWN" --> X["descartado<br/>(conta em ItemsRead)"]
+    end
+    S --> Q[["Fila de linhas<br/>só o que passou, já projetado"]]
+    Q --> C["Quem enumera<br/>ORDER BY, paginação, agregados"]
+    W -. "exceção do filtro" .-> E["PushdownException<br/>para o lote; chega a quem<br/>enumera como a original"]
+    S -. "exceção da projeção" .-> E

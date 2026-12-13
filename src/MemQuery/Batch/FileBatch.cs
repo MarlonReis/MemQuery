@@ -24,6 +24,12 @@ public static class FileBatch
     /// Lê os arquivos de <paramref name="files"/> com <paramref name="reader"/>. Nada é lido na chamada: a leitura começa
     /// quando <see cref="FileBatch{T}.Data"/> é enumerado, e só pode ser feita uma vez.
     /// </summary>
+    /// <remarks>
+    /// O <c>WHERE</c> e o <c>SELECT</c> de <see cref="FileBatch{T}.Data"/> que vêm antes de <c>ORDER BY</c> ou da paginação
+    /// rodam dentro dos leitores, em paralelo, antes da fila de linhas (ADR 0033): o resultado é o mesmo, mas um
+    /// <c>Filter</c> ou <c>Select</c> que altera estado compartilhado precisa ser seguro para threads. Um erro neles para o
+    /// lote e chega como a exceção original, sem virar <see cref="FileFailure"/>.
+    /// </remarks>
     /// <typeparam name="T">Tipo das linhas.</typeparam>
     /// <param name="files">Quais arquivos ler.</param>
     /// <param name="reader">Como transformar um arquivo em linhas.</param>
@@ -43,7 +49,7 @@ public static class FileBatch
         ArgumentNullException.ThrowIfNull(reader);
         var opcoes = options ?? FileBatchOptions.Default;
         var state = new FileBatchState(opcoes.MaxRecordedFailures, opcoes.TimeProvider);
-        var data = new Query<T>(new FileBatchPipeline<T>(files, reader, opcoes, state), opcoes.QueryOptions, files.ToString());
+        var data = new Query<T>(new FileBatchPipeline<T, T>(files, reader, RowTransforms.Identity<T>(), opcoes, state), opcoes.QueryOptions, files.ToString());
         return new FileBatch<T>(data, state);
     }
 }
