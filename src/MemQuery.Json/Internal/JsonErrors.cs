@@ -7,9 +7,13 @@ namespace MemQuery.Json.Internal;
 /// <summary>Mensagens de erro: dizem onde e o que fazer, nunca o valor lido.</summary>
 internal static class JsonErrors
 {
-    public static JsonDeserializationException TooLarge(long maxBytes) => new(
-        string.Create(CultureInfo.InvariantCulture, $"O JSON passou do limite de {maxBytes} bytes. Aumente JsonSourceOptions.MaxBytes se o documento for confiável."),
-        null, null, null, null, null);
+    public static JsonDeserializationException TooLarge(string path, long maxBytesPerItem, long? line)
+    {
+        var what = line is null ? $"O valor em '{path}'" : string.Create(CultureInfo.InvariantCulture, $"A linha {line}");
+        return new(
+            string.Create(CultureInfo.InvariantCulture, $"{what} passou do limite de {maxBytesPerItem} bytes por item. Aumente JsonSourceOptions.MaxBytesPerItem se o documento for confiável."),
+            path, line, null, null, null);
+    }
 
     public static JsonDeserializationException TooManyItems(string path, long maxItems) => new(
         string.Create(CultureInfo.InvariantCulture, $"O array em '{path}' passou do limite de {maxItems} itens. Aumente JsonSourceOptions.MaxItems se o documento for confiável."),

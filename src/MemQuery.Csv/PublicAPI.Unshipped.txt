@@ -45,7 +45,7 @@ MemQuery.Csv.CsvOptions.MaxFieldLength.get -> int
 MemQuery.Csv.CsvOptions.MaxFieldLength.init -> void
 MemQuery.Csv.CsvOptions.MaxRecordLength.get -> int
 MemQuery.Csv.CsvOptions.MaxRecordLength.init -> void
-MemQuery.Csv.CsvOptions.MaxRecords.get -> long
+MemQuery.Csv.CsvOptions.MaxRecords.get -> long?
 MemQuery.Csv.CsvOptions.MaxRecords.init -> void
 MemQuery.Csv.CsvOptions.NewLine.get -> string!
 MemQuery.Csv.CsvOptions.NewLine.init -> void

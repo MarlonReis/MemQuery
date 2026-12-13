@@ -4,6 +4,34 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Limites por registro no CSV e no JSON (entrega 3 de 10)
+
+Decisões no [ADR 0032](docs/adr/0032-limites-por-registro.md).
+
+#### Alterado
+
+- `JsonSourceOptions.MaxBytes` virou `MaxBytesPerItem` (padrão 50 MB) e passa a valer por item: cada elemento de
+  `FromArray` (com a vírgula e os espaços antes dele), cada linha de JSON Lines e o valor inteiro de `FromItem` e
+  `Deserialize`. O documento não tem mais limite de tamanho; num `Stream`, a leitura nunca guarda mais que o limite
+  + 1 byte pendentes, então a memória fica no tamanho de um item.
+- `JsonSourceOptions.MaxItems` e `CsvOptions.MaxRecords` passam a `long?`, com padrão `null` (sem limite). Definidos,
+  continuam limitando o documento, para quem quer recusar um upload maior que o esperado.
+- Mensagens novas para o limite por item: `O valor em '$[1]' passou do limite de N bytes por item...` (com `Path`) e
+  `A linha 2 passou do limite...` (com `LineNumber`) no JSON Lines.
+- **Quebra de fonte:** `MaxBytes` não existe mais; `MaxItems` e `MaxRecords` são `long?`.
+- **Mudança de comportamento:** documentos JSON acima de 50 MB ou com mais de 1.000.000 de itens, e CSV com mais de
+  10.000.000 de registros, passam a ler com as opções padrão.
+
+#### Adicionado
+
+- Testes de limite exato por item em todo tamanho de pedaço do `Stream` (`JsonPerItemLimitsTests`,
+  `CsvPerRecordLimitsTests`) e de volume (`[Trait("Categoria", "Volume")]`): 200 MB de JSON Lines e de array JSON com
+  mais de 2 milhões de itens cada e mais de 10 milhões de registros de CSV, com as opções padrão e o heap crescendo
+  menos de 64 MB. Os configs do Stryker do JSON e do CSV ganharam o `test-case-filter` que deixa o volume de fora.
+- Diagrama `docs/diagrams/limites-por-item`, seção "Arquivos grandes" nos READMEs do `MemQuery.Json` e do
+  `MemQuery.Csv` e a variante `--massa-medir JsonLines padrao` do benchmark: com as opções padrão, o JSON Lines da
+  linha de base lê os 16 arquivos e só os 2 com defeito de formato falham (antes, 15).
+
 ### XML em streaming por elemento (entrega 2 de 10)
 
 Decisões no [ADR 0031](docs/adr/0031-xml-em-streaming.md).

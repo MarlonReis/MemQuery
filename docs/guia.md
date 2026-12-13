@@ -261,7 +261,7 @@ var total = JsonQuery.FromJsonLines(lojasNdjson).As(ContextoJson.Default.Loja).S
 
 `As(JsonTypeInfo<T>)` é o caminho recomendado; `As(JsonItemParser<T>)` e `AsDeserializable<T>()`
 (`IJsonDeserializable<T>`) também dispensam reflexão. `As<T>()` usa reflexão e é marcado para trimming e AOT.
-Os limites de `JsonSourceOptions` (`MaxDepth`, `MaxBytes`, `MaxItems`) protegem contra documentos hostis; um item
+Os limites de `JsonSourceOptions` (`MaxDepth`, `MaxBytesPerItem`, `MaxItems`) protegem contra documentos hostis; um item
 inválido lança `JsonDeserializationException` com caminho, linha e posição.
 
 ### CSV

@@ -62,7 +62,7 @@ existir.
 | --- | --- | --- |
 | 1 | Esta: arquitetura, regras no `CLAUDE.md`, diagramas, testes de arquitetura e benchmark de referência | 0030 |
 | 2 | Feita ([ADR 0031](0031-xml-em-streaming.md)): XML em streaming por elemento: `XmlReader` sobre `Stream`, um `T` por elemento repetido, limite por elemento, `XmlSerializer` criado uma vez por tipo | 0031 |
-| 3 | Limites por registro no CSV e no JSON: `MaxRecordLength` e `MaxBytes` por linha ou item, e `MaxRecords` e `MaxItems` opcionais por documento | 0032 |
+| 3 | Feita ([ADR 0032](0032-limites-por-registro.md)): limites por registro no CSV e no JSON: `MaxRecordLength` e `MaxBytesPerItem` por registro, linha ou item, e `MaxRecords` e `MaxItems` opcionais por documento | 0032 |
 | 4 | Motor `FromFiles` no núcleo: enumerador, filas limitadas, N leitores, `FileBatch<T>`, `FileFailure`, cancelamento | 0029 |
 | 5 | `FromFiles` nos pacotes `Xml`, `Json` e `Csv`, e registro no `MemQuery.Extensions.DependencyInjection` | 0029 |
 | 6 | *Pushdown* de `Where` e `Select` para dentro dos leitores (filtra antes da fila de linhas) | 0033 |

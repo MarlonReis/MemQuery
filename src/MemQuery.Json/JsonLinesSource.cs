@@ -13,8 +13,8 @@ namespace MemQuery.Json;
 /// </summary>
 /// <remarks>
 /// Erros dizem a linha do texto em <see cref="JsonDeserializationException.LineNumber"/>. Os limites de
-/// <see cref="JsonSourceOptions"/> valem para o texto inteiro (<c>MaxBytes</c>), para cada linha (<c>MaxDepth</c>) e
-/// para o número de linhas (<c>MaxItems</c>).
+/// <see cref="JsonSourceOptions"/> valem para cada linha (<c>MaxBytesPerItem</c> e <c>MaxDepth</c>) e, quando
+/// definido, para o número de linhas (<c>MaxItems</c>); o tamanho do texto inteiro não tem limite.
 /// </remarks>
 /// <example>
 /// <code>

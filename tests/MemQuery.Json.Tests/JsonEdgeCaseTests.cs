@@ -176,10 +176,10 @@ public class JsonEdgeCaseTests
     }
 
     [Fact]
-    public void Stream_WithAHugeMaxBytes_StartsWithASmallBuffer()
+    public void Stream_WithAHugeMaxBytesPerItem_StartsWithASmallBuffer()
     {
         using var stream = new TrickleStream("[1,2,3]", 100);
-        var opcoes = new JsonSourceOptions { MaxBytes = long.MaxValue };
+        var opcoes = new JsonSourceOptions { MaxBytesPerItem = long.MaxValue };
 
         Assert.Equal([1, 2, 3], JsonQuery.FromJson(stream, opcoes).As(TestJsonContext.Default.Int32).FromArray().ToList());
         Assert.Equal(16 * 1024, stream.LargestBuffer);

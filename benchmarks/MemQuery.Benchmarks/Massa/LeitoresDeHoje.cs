@@ -26,7 +26,7 @@ public sealed record ResultadoDaLeitura(long Arquivos, long Falhas, long Rubrica
 public static class LeitoresDeHoje
 {
     private const decimal Mil = 1000m;
-    private static readonly JsonSourceOptions SemLimiteDeDocumento = new() { MaxBytes = long.MaxValue, MaxItems = long.MaxValue };
+    private static readonly JsonSourceOptions SemLimiteDeDocumento = new() { MaxBytesPerItem = long.MaxValue };
 
     /// <summary>CSV: <c>CsvQuery.FromCsv(Stream).As&lt;T&gt;()</c> em cada arquivo.</summary>
     /// <param name="pasta">Subpasta <c>csv</c>.</param>
@@ -40,8 +40,8 @@ public static class LeitoresDeHoje
 
     /// <summary>
     /// JSON Lines: <c>JsonQuery.FromJsonLines(Stream, opções).As(JsonTypeInfo)</c> em cada arquivo, com
-    /// <see cref="JsonSourceOptions.MaxBytes"/> e <see cref="JsonSourceOptions.MaxItems"/> no máximo: com os padrões
-    /// (50 MB e 1.000.000 de linhas por documento) os arquivos de 64 MB em média falham pelo limite, não pelo formato.
+    /// <see cref="JsonSourceOptions.MaxBytesPerItem"/> no máximo, como era a linha de base: antes do ADR 0032 os limites
+    /// padrão (50 MB e 1.000.000 de linhas por documento) faziam os arquivos de 64 MB em média falharem pelo limite.
     /// </summary>
     /// <param name="pasta">Subpasta <c>jsonl</c>.</param>
     /// <returns>As contagens.</returns>

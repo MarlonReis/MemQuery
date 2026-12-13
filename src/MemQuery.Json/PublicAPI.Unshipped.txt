@@ -29,11 +29,11 @@ MemQuery.Json.JsonSource.As<T>(System.Text.Json.Serialization.Metadata.JsonTypeI
 MemQuery.Json.JsonSource.AsDeserializable<T>() -> MemQuery.Json.JsonDocumentSource<T>!
 MemQuery.Json.JsonSourceOptions
 MemQuery.Json.JsonSourceOptions.JsonSourceOptions() -> void
-MemQuery.Json.JsonSourceOptions.MaxBytes.get -> long
-MemQuery.Json.JsonSourceOptions.MaxBytes.init -> void
+MemQuery.Json.JsonSourceOptions.MaxBytesPerItem.get -> long
+MemQuery.Json.JsonSourceOptions.MaxBytesPerItem.init -> void
 MemQuery.Json.JsonSourceOptions.MaxDepth.get -> int
 MemQuery.Json.JsonSourceOptions.MaxDepth.init -> void
-MemQuery.Json.JsonSourceOptions.MaxItems.get -> long
+MemQuery.Json.JsonSourceOptions.MaxItems.get -> long?
 MemQuery.Json.JsonSourceOptions.MaxItems.init -> void
 MemQuery.Json.JsonSourceOptions.SerializerOptions.get -> System.Text.Json.JsonSerializerOptions?
 MemQuery.Json.JsonSourceOptions.SerializerOptions.init -> void

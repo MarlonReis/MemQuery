@@ -66,22 +66,30 @@ public partial class DiagramsTests
     }
 
     /// <summary>
-    /// O diagrama da leitura de XML em streaming (ADR 0031) existe com fonte e SVG, é explicado no ADR e aparece no
-    /// README do pacote MemQuery.Xml pela URL absoluta que o nuget.org aceita.
+    /// Os diagramas das entregas do processamento em massa existem com fonte e SVG, são explicados no ADR da entrega e
+    /// aparecem no README de cada pacote tocado pela URL absoluta que o nuget.org aceita.
     /// </summary>
-    [Fact]
-    public void Diagrama_DoXmlEmStreaming_TemFonteSvgEApareceNoAdrENoReadme()
+    /// <param name="nome">Nome do diagrama, sem extensão.</param>
+    /// <param name="adr">Arquivo do ADR, em docs/adr.</param>
+    /// <param name="pacotes">Pacotes cujo README mostra o diagrama, separados por vírgula.</param>
+    [Theory]
+    [InlineData("xml-streaming", "0031-xml-em-streaming.md", "MemQuery.Xml")]
+    [InlineData("limites-por-item", "0032-limites-por-registro.md", "MemQuery.Json,MemQuery.Csv")]
+    public void Diagrama_DeEntrega_TemFonteSvgEApareceNoAdrENoReadme(string nome, string adr, string pacotes)
     {
-        const string nome = "xml-streaming";
+        ArgumentNullException.ThrowIfNull(pacotes);
         Assert.True(File.Exists(Path.Combine(Pasta, nome + ".mmd")), $"{nome}.mmd não existe");
         Assert.True(File.Exists(Path.Combine(Pasta, nome + ".svg")), $"{nome}.svg não existe (rode tools/gerar_diagramas.py)");
 
-        var adr = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "docs", "adr", "0031-xml-em-streaming.md"));
-        Assert.Contains($"(../diagrams/{nome}.svg)", adr, StringComparison.Ordinal);
-        Assert.Contains($"(../diagrams/{nome}.mmd)", adr, StringComparison.Ordinal);
+        var texto = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "docs", "adr", adr));
+        Assert.Contains($"(../diagrams/{nome}.svg)", texto, StringComparison.Ordinal);
+        Assert.Contains($"(../diagrams/{nome}.mmd)", texto, StringComparison.Ordinal);
 
-        var readme = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "src", "MemQuery.Xml", "README.md"));
-        Assert.Contains($"(https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/{nome}.svg)", readme, StringComparison.Ordinal);
+        foreach (var pacote in pacotes.Split(','))
+        {
+            var readme = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "src", pacote, "README.md"));
+            Assert.Contains($"(https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/{nome}.svg)", readme, StringComparison.Ordinal);
+        }
     }
 
     /// <summary>SHA-256 da fonte com fins de linha LF, em hexadecimal maiúsculo (o mesmo cálculo do script).</summary>

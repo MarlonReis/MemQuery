@@ -19,7 +19,7 @@ com proteção contra injeção de fórmulas em planilhas.
 - **Linhas inválidas sob controle:** `CsvFormatException` (SQLSTATE `22P04`) com linha, registro e coluna, ou o modo
   que pula a linha e registra o erro num `CsvReport`.
 - **Escrita segura:** `ToCsv` prefixa com `'` os textos que começam com `=`, `+`, `-`, `@`, tabulação ou CR.
-- **Limites e privacidade:** tamanho de campo e de registro, número de registros e de colunas; o valor lido só
+- **Limites e privacidade:** tamanho de campo e de registro, número de colunas e, quando definido, de registros; o valor lido só
   aparece na mensagem de erro se você pedir.
 
 ## Instalação
@@ -419,14 +419,86 @@ var resultado = csv.TrimEnd().Split('\n').Select(l => l.TrimEnd('\r'));
 | IRRFFER;IRRF sobre férias;9203 |
 | X;'=SOMA(A1:A9);9999 |
 
+## Arquivos grandes
+
+`FromCsv(Stream)` e `FromCsv(TextReader)` leem um registro por vez, que a consulta usa e descarta. Os limites padrão
+valem **por registro** (`MaxRecordLength`, `MaxFieldLength`, `MaxColumns`); o número de registros só tem limite com
+`MaxRecords`. Um arquivo de 10 MB ou de 1 TB lê com as mesmas opções, e a memória fica no tamanho do maior registro.
+
+Os itens do S-1200 num arquivo, lido com `File.OpenRead`, com a soma dos itens acima de R$ 1.000,00:
+
+```sql
+SELECT SUM(vrRubr) AS total FROM itens WHERE vrRubr > 1000;
+```
+
+[//]: # (snippet: pkg-csv-arquivos-grandes)
+
+```csharp
+using System.IO;
+using MemQuery.Csv;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,SAL,TAB01,220.00,,2800.00
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,VT,TAB01,,6.00,168.00
+    """;
+
+var caminho = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+File.WriteAllText(caminho, ITENS);                                    // na vida real, o arquivo já existe
+decimal? total;
+try
+{
+    using var arquivo = File.OpenRead(caminho);                       // quem abre o Stream fecha o Stream
+
+    total = CsvQuery.FromCsv(arquivo)                                 // padrão: 4 MB por registro, sem limite de registros
+        .As(Mapas.Item)                                               // um item por registro
+        .Where(i => i.VrRubr).GreaterThan(1000m)                      // WHERE vrRubr > 1000
+        .Sum(i => i.VrRubr);                                          // SUM(vrRubr): lê o arquivo uma vez
+}
+finally
+{
+    File.Delete(caminho);
+}
+
+var resultado = new { Total = total };
+```
+
+[//]: # (result: pkg-csv-arquivos-grandes)
+
+| Total |
+| --- |
+| 9300.00 |
+
+O `Stream` é percorrido uma vez: para usar o resultado mais de uma vez, materialize com `ToList()`.
+
+![Limites por item: a janela do JSON e o registro do CSV](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/limites-por-item.svg)
+
+### Opções de volume (`CsvOptions`)
+
+| Opção | Padrão | O que limita |
+| --- | --- | --- |
+| `MaxRecordLength` | 4.194.304 | Caracteres de cada registro (a soma dos campos): o limite que protege a memória. |
+| `MaxFieldLength` | 1.048.576 | Caracteres de cada campo. |
+| `MaxColumns` | 1024 | Colunas de cada registro. |
+| `MaxRecords` | `null` (sem limite) | Registros do documento, sem o cabeçalho; use para recusar um upload maior que o esperado. |
+
+### Garantia de memória
+
+O leitor guarda o registro atual e o buffer de leitura, nunca o arquivo nem os registros anteriores. Um teste lê mais
+de 10 milhões de registros (o antigo limite por documento) com as opções padrão e exige que o heap não cresça mais
+de 64 MB.
+
 ## Desempenho, AOT e segurança
 
 - O parser lê um registro por vez de `string`, `Stream` ou `TextReader`, sem carregar o arquivo inteiro.
 - O pacote é marcado com `IsAotCompatible` e `IsTrimmable`. `As<T>()` usa reflexão, mas preserva os construtores e
   as propriedades públicas de `T` com `[DynamicallyAccessedMembers]`, então não gera aviso de trimming. `CsvMap<T>`,
   `ICsvRecord<T>`, um delegate e `AsRows()` dispensam reflexão.
-- Limites padrão: campo de até 1 MB, registro de até 4 MB, 10 milhões de registros e 1.024 colunas. Passar de um
-  limite lança `CsvFormatException`:
+- Limites padrão: campo de até 1 MB, registro de até 4 MB e 1.024 colunas; o número de registros só tem limite com
+  `MaxRecords`. A memória fica no tamanho de um registro, então um arquivo de qualquer tamanho lê com o padrão. Passar
+  de um limite lança `CsvFormatException`:
 
 [//]: # (snippet: seguranca-csv)
 

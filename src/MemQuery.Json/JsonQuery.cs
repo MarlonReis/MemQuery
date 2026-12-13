@@ -123,7 +123,7 @@ public static class JsonQuery
     /// using MemQuery.Json;
     ///
     /// var arquivo = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(lojasJson));
-    /// var fonte = JsonQuery.FromJson(arquivo, new JsonSourceOptions { MaxBytes = 1024 * 1024 });
+    /// var fonte = JsonQuery.FromJson(arquivo, new JsonSourceOptions { MaxBytesPerItem = 1024 * 1024 });
     /// </code>
     /// </example>
     [Pure]

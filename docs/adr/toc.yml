@@ -60,3 +60,5 @@
   href: 0030-processamento-em-massa.md
 - name: "ADR 0031: XML em streaming por elemento"
   href: 0031-xml-em-streaming.md
+- name: "ADR 0032: limites por registro no CSV e no JSON"
+  href: 0032-limites-por-registro.md

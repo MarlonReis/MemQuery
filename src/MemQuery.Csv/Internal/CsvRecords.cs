@@ -121,7 +121,7 @@ internal sealed class CsvRecords<T>(CsvInput input, CsvOptions options, Func<Csv
 
         private void CheckRecord(CsvParser parser)
         {
-            if (parser.RecordNumber > options.MaxRecords)
+            if (parser.RecordNumber > options.MaxRecords)   // null: sem limite (a comparação com null é falsa)
             {
                 throw CsvErrors.Fatal(
                     string.Create(CultureInfo.InvariantCulture, $"O arquivo passou do limite de {options.MaxRecords} registros. Aumente CsvOptions.MaxRecords se o arquivo for confiável"),
