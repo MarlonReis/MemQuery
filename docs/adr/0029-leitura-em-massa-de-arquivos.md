@@ -180,7 +180,8 @@ classDiagram
 - **`XmlSerializer` criado uma vez por tipo** e reutilizado por todos os leitores (é thread-safe para
   `Deserialize`). Hoje `WithXmlSerializer` cria um novo a cada documento.
 - **Limite por documento, não por lote:** `MaxCharactersPerDocument` (padrão 50 milhões, como hoje) vale para cada
-  arquivo ou elemento. A proteção contra DTD e XXE continua igual.
+  arquivo ou elemento. A proteção contra DTD e XXE continua igual. O [ADR 0031](0031-xml-em-streaming.md) entregou
+  esse limite como `XmlSourceOptions.MaxCharactersPerElement`, com o cache de `XmlSerializer` e o `Func<XmlReader, T>`.
 - **Ordem não garantida por padrão:** com `PreserveOrder = true` sai na ordem dos arquivos, mais lento.
 - **Ajuste ao disco:** em SSD NVMe, mais leitores que núcleos pode ajudar, porque arquivos pequenos gastam mais tempo
   abrindo do que lendo. Em HD mecânico, 1 ou 2 leitores, para não fazer a agulha saltar entre arquivos.

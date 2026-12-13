@@ -58,3 +58,5 @@
   href: 0029-leitura-em-massa-de-arquivos.md
 - name: "ADR 0030: processamento em massa (1200 GB com 32 GB de RAM)"
   href: 0030-processamento-em-massa.md
+- name: "ADR 0031: XML em streaming por elemento"
+  href: 0031-xml-em-streaming.md

@@ -4,6 +4,43 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### XML em streaming por elemento (entrega 2 de 10)
+
+Decisões no [ADR 0031](docs/adr/0031-xml-em-streaming.md).
+
+#### Adicionado
+
+- `XmlQuery.FromXml(Stream)` e `XmlQuery.FromXml(TextReader)`, cada um com uma sobrecarga que recebe
+  `XmlSourceOptions`, e `FromXml(string, XmlSourceOptions)`. A entrada não é fechada e só pode ser percorrida uma vez:
+  a segunda enumeração lança `InvalidOperationException` com a dica de materializar com `.ToList()`.
+- `XmlSourceOptions`, um `record` imutável validado no `init`: `MaxCharactersPerElement` (padrão `50_000_000`) e
+  `MaxElements` (padrão sem limite). DTD, `XmlResolver` e expansão de entidades continuam sempre desligados, sem
+  opção.
+- `XmlSource.Elements<T>(localName)`, `Elements<T>(localName, xmlNamespace)` e as variantes com
+  `Func<XmlReader, T>` (sem reflexão, compatíveis com Native AOT), que devolvem `XmlElementSource<T>`. Um `T` por
+  elemento repetido, numa leitura só do `Stream`, com memória do tamanho de um elemento. Os erros trazem a linha, a
+  coluna e o número do elemento; uma `IOException` do `Stream` no meio volta como `IOException` com o mesmo contexto.
+- Cache de `XmlSerializer` por tipo, nome e namespace da raiz (`IXmlSerializerCache`, interno), usado por `As<T>()`
+  e por `Elements<T>()`, com suíte de contrato.
+- Testes: `XmlStreamingTests` (namespaces, elementos aninhados com o mesmo nome, elemento vazio, BOM UTF-8 e UTF-16,
+  CDATA, DTD e XXE em toda entrada, segunda enumeração, cancelamento e `IOException` no meio), limites exatos e
+  mensagens em `XmlStreamingEdgeCaseTests`, um `Stream` sintético de 2 GB com pico de heap abaixo de 64 MB
+  (`[Trait("Categoria", "Volume")]`) e paridade com o SQLite lendo de `string` e de `Stream`
+  (`XmlStreamingParityTests`).
+- Diagrama `docs/diagrams/xml-streaming`, seção "Arquivos grandes" no README do pacote e o benchmark
+  `MassaXmlEmStreaming` (`--massa-medir XmlEmLote streaming`), com os números em
+  [massa-linha-de-base.md](docs/estudo/massa-linha-de-base.md).
+
+#### Alterado
+
+- O limite de 50 milhões de caracteres passa a valer por elemento em `Elements` e continua por documento em
+  `As<T>()`; o valor vem de `XmlSourceOptions.MaxCharactersPerElement`.
+- `As<T>()` com `XmlSerializer` reutiliza o serializador do cache em vez de criar um por documento.
+- **Quebra de fonte:** `XmlQuery.FromXml(null)` com `null` literal fica ambíguo entre `string`, `Stream` e
+  `TextReader`; use um cast, como `FromXml((string)null!)`.
+- O Stryker do núcleo e do `MemQuery.Xml` ignora os testes da categoria `Volume` (`test-case-filter`), que
+  reexecutariam a leitura de 2 GB a cada mutante.
+
 ### Processamento em massa: arquitetura, regras e benchmark de referência (entrega 1 de 10)
 
 #### Adicionado

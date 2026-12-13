@@ -65,6 +65,25 @@ public partial class DiagramsTests
         Assert.Contains($"(../diagrams/{nome}.mmd)", adr, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// O diagrama da leitura de XML em streaming (ADR 0031) existe com fonte e SVG, é explicado no ADR e aparece no
+    /// README do pacote MemQuery.Xml pela URL absoluta que o nuget.org aceita.
+    /// </summary>
+    [Fact]
+    public void Diagrama_DoXmlEmStreaming_TemFonteSvgEApareceNoAdrENoReadme()
+    {
+        const string nome = "xml-streaming";
+        Assert.True(File.Exists(Path.Combine(Pasta, nome + ".mmd")), $"{nome}.mmd não existe");
+        Assert.True(File.Exists(Path.Combine(Pasta, nome + ".svg")), $"{nome}.svg não existe (rode tools/gerar_diagramas.py)");
+
+        var adr = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "docs", "adr", "0031-xml-em-streaming.md"));
+        Assert.Contains($"(../diagrams/{nome}.svg)", adr, StringComparison.Ordinal);
+        Assert.Contains($"(../diagrams/{nome}.mmd)", adr, StringComparison.Ordinal);
+
+        var readme = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "src", "MemQuery.Xml", "README.md"));
+        Assert.Contains($"(https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/{nome}.svg)", readme, StringComparison.Ordinal);
+    }
+
     /// <summary>SHA-256 da fonte com fins de linha LF, em hexadecimal maiúsculo (o mesmo cálculo do script).</summary>
     internal static string Hash(string fonte)
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(MarkdownDocs.Normalize(fonte))));
