@@ -62,6 +62,45 @@ public sealed class OrderingAndAggregateParityTests(SqliteFixture fixture) : ICl
         Assert.Equal(expected, actual);
     }
 
+    /// <summary>
+    /// O mesmo <c>ORDER BY</c> com <i>spill</i> (ADR 0035): orçamento de 3 linhas e 2 vias, para gravar vários runs e
+    /// juntá-los em rodadas.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(OrderBy))]
+    public void OrderBy_ComSpill_MatchesSqlite(string orderBy)
+    {
+        var expected = fixture.Database.Ids($"SELECT Id FROM t ORDER BY {orderBy};");
+        var options = new Batch.SpillOptions { Budget = new Batch.MemoryBudget(3), TempStorage = Batch.TempFileStorage.Default, MergeWidth = 2 };
+        var actual = Orderings[orderBy](SqliteDatabase.Query.WithSpill(RowCodec, options)).Select(r => r.Id).ToArray();
+
+        Assert.Equal(expected, actual);
+    }
+
+    private static readonly Batch.IRowCodec<Row> RowCodec = Batch.RowCodec.Create<Row>(
+        static (w, r) =>
+        {
+            w.Write(r.Id);
+            WriteNullable(w, r.A);
+            WriteNullable(w, r.B);
+            Batch.RowCodec.Text.Write(w, r.S);
+        },
+        static r => new Row(r.ReadInt32(), ReadNullable(r), ReadNullable(r), Batch.RowCodec.Text.Read(r)),
+        static _ => 1);
+
+    private static void WriteNullable(System.IO.BinaryWriter writer, int? value)
+    {
+        writer.Write(value.HasValue);
+        writer.Write(value.GetValueOrDefault());
+    }
+
+    private static int? ReadNullable(System.IO.BinaryReader reader)
+    {
+        var hasValue = reader.ReadBoolean();
+        var value = reader.ReadInt32();
+        return hasValue ? value : null;
+    }
+
     [Theory]
     [MemberData(nameof(Aggregate))]
     public void Aggregate_MatchesSqlite(string aggregate)

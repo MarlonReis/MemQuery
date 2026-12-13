@@ -66,3 +66,5 @@
   href: 0033-pushdown-nos-leitores.md
 - name: "ADR 0034: agregação combinável, AggregateBy e Top-N com heap"
   href: 0034-agregacao-combinavel.md
+- name: "ADR 0035: orçamento de memória, codec de linha e ordenação externa"
+  href: 0035-ordenacao-externa.md

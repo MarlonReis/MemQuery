@@ -61,14 +61,4 @@ internal static class TopN
         Array.Sort(kept, arrival);
         return kept;
     }
-
-    /// <summary>A ordem pedida e, no empate, quem chegou antes.</summary>
-    private sealed class ArrivalComparer<T>(IComparer<T> order) : IComparer<(T Row, long Index)>
-    {
-        public int Compare((T Row, long Index) x, (T Row, long Index) y)
-        {
-            var result = order.Compare(x.Row, y.Row);
-            return result != 0 ? result : x.Index.CompareTo(y.Index);
-        }
-    }
 }

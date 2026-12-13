@@ -47,8 +47,8 @@ Fonte: [massa-pipeline.mmd](../diagrams/massa-pipeline.mmd). Em verde o que já 
 | 2 | **Fila de caminhos**: `Channel` limitado entre o enumerador e os leitores. | capacidade × caminho | Sim: `FileBatch.Read` (entrega 4) |
 | 3 | **N leitores com filtro e projeção**: cada leitor abre um arquivo com `FileStream` sequencial, lê em streaming (`XmlReader` por elemento, `Utf8JsonReader`, leitor CSV), aplica `Where` e `Select` dentro do leitor (*pushdown*) e só entrega a linha que passou, já projetada. Arquivo ruim vira `FileFailure`, não exceção. | N × (buffer + 1 elemento) | Sim: os leitores de XML, JSON e CSV em streaming ligados ao motor (entrega 5) e o *pushdown* (entrega 6) |
 | 4 | **Fila de linhas limitada**: `Channel` com `FullMode.Wait`; cheia, o leitor espera (*backpressure*). | capacidade × linha | Sim: `FileBatchOptions.QueueCapacity` (entrega 4) |
-| 5 | **Operadores dentro de um orçamento de memória**: `Count`, `Sum`, `Average` e `AggregateBy` com acumuladores combináveis (`Merge`); `Top-N` com heap; `GroupBy`, `Distinct`, joins, janelas e `OrderBy` registram o uso num `IMemoryBudget` compartilhado. | Até o orçamento | Não |
-| 6 | **Spill em disco temporário**: ao estourar o orçamento, o operador grava *runs* ordenados (ou partições de hash) com um codec de linha binário e depois faz *merge* k-vias (ordenação externa) ou relê partição a partição (Grace hash). | Buffers de E/S | Não |
+| 5 | **Operadores dentro de um orçamento de memória**: `Count`, `Sum`, `Average` e `AggregateBy` com acumuladores combináveis (`Merge`); `Top-N` com heap; `GroupBy`, `Distinct`, joins, janelas e `OrderBy` registram o uso num `IMemoryBudget` compartilhado. | Até o orçamento | Em parte: agregados, `AggregateBy` e Top-N (entrega 7), `IMemoryBudget` e `OrderBy` (entrega 8) |
+| 6 | **Spill em disco temporário**: ao estourar o orçamento, o operador grava *runs* ordenados (ou partições de hash) com um codec de linha binário e depois faz *merge* k-vias (ordenação externa) ou relê partição a partição (Grace hash). | Buffers de E/S | Em parte: ordenação externa (entrega 8) |
 
 O motor (estágios 1 a 6) fica no núcleo `MemQuery`, no namespace `MemQuery.Batch`, e depende só de abstrações
 injetadas para o que toca o mundo externo: sistema de arquivos, relógio e disco temporário. Cada formato entra por
@@ -67,7 +67,7 @@ existir.
 | 5 | Feita ([ADR 0029](0029-leitura-em-massa-de-arquivos.md), "Pacotes de formato"): `FromFiles` nos pacotes `Xml`, `Json` e `Csv`, e registro no `MemQuery.Extensions.DependencyInjection` | 0029 |
 | 6 | Feita ([ADR 0033](0033-pushdown-nos-leitores.md)): *pushdown* de `Where` e `Select` para dentro dos leitores (filtra antes da fila de linhas) | 0033 |
 | 7 | Feita ([ADR 0034](0034-agregacao-combinavel.md)): agregação combinável (`Merge` num contrato novo, sem quebrar `IAccumulator`), `AggregateBy` e `Top-N` com heap | 0034 |
-| 8 | Orçamento de memória (`IMemoryBudget`), codec de linha binário e ordenação externa (`OrderBy` com *spill* e *merge* k-vias) | 0035 |
+| 8 | Feita ([ADR 0035](0035-ordenacao-externa.md)): orçamento de memória (`IMemoryBudget`), codec de linha binário e ordenação externa (`OrderBy` com *spill* e *merge* k-vias) | 0035 |
 | 9 | Grace hash para `GroupBy`, `Distinct`, joins e janelas (particiona em disco, processa partição a partição) | 0036 |
 | 10 | Manifesto com *zone maps* (mínimo e máximo por coluna e arquivo), *checkpoint* para retomar, documentação NuGet e release 0.2.0 | 0037 |
 

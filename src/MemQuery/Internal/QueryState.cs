@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using MemQuery.Internal.Ordering;
 using MemQuery.Internal.Predicates;
+using MemQuery.Internal.Spill;
 
 namespace MemQuery.Internal;
 
@@ -24,14 +25,15 @@ internal sealed record QueryState<T>(
     IReadOnlyList<IOrderingSpecification<T>> Orderings,
     int Skip,
     int? Take,
-    MemQueryOptions Options)
+    MemQueryOptions Options,
+    SpillPlan<T>? Spill = null)
 {
     public static QueryState<T> From(IEnumerable<T> source, string description, MemQueryOptions options)
         => new(source, description, null, [], 0, null, options);
 
     public bool HasPaging => Skip > 0 || Take is not null;
 
-    public QueryState<T> AsSubquery() => From(Execute(), "(" + Describe() + ")", Options);
+    public QueryState<T> AsSubquery() => From(Execute(), "(" + Describe() + ")", Options) with { Spill = Spill };
 
     public IEnumerable<T> Execute()
     {
@@ -45,7 +47,8 @@ internal sealed record QueryState<T>(
             return TopN.Page(rows, Skip, first, new OrderingComparer<T>(Orderings));
         }
 
-        rows = ApplyOrdering(rows);
+        // ORDER BY com WithSpill: o que passa do orçamento vai para o disco temporário (ordenação externa, ADR 0035).
+        rows = ordered && Spill is { } spill ? ExternalSort.Sort(rows, new OrderingComparer<T>(Orderings), spill) : ApplyOrdering(rows);
 
         if (Skip != 0)   // nunca negativo (Skip valida)
         {

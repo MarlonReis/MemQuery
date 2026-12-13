@@ -120,6 +120,10 @@ try
     var porLoja = CsvQuery.FromFiles(FileSet.Glob(Path.Combine(pastaLote, "*.csv")), mapaCsv).Data
         .AggregateBy(l => l.Loja, l => l.Loja, Aggregators.Count<string>()).OrderBy(p => p.Key).ToList();   // ADR 0034
     Confere("AggregateBy num lote", string.Join(",", porLoja.Select(p => $"{p.Key}={p.Value}")), "Norte=1,Sul=1");
+    var ordenadas = Query.From(new[] { "c", null, "a", "b" })
+        .WithSpill(RowCodec.Text, new SpillOptions { Budget = new MemoryBudget(0), TempStorage = new TempFileStorage(pastaLote), MergeWidth = 2 })
+        .OrderBy(s => s).ToList();   // ADR 0035: um run por linha, merge em rodadas
+    Confere("Ordenação externa", string.Join(",", ordenadas.Select(s => s ?? "NULL")), "a,b,c,NULL");
     Confere("Top-N com heap", string.Join(",", Query.From([5, 1, 4, 2]).OrderBy(n => n).Skip(1).Take(2).ToList()), "2,4");
 }
 finally

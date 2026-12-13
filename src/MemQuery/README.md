@@ -1598,6 +1598,68 @@ var resultado = lote.Data
 Para tornar um agregado seu combinável, implemente `Merge` somando o estado do outro acumulador ao seu. Valores
 nulos da coluna são ignorados, como no SQL, mas o grupo aparece com o resultado de um conjunto vazio.
 
+### Ordenar mais que a memória (WithSpill)
+
+`WithSpill(codec, opções)` deixa a consulta gravar linhas em disco temporário quando passam de um **orçamento de
+memória** (`IMemoryBudget`). O `ORDER BY` vira uma ordenação externa: ordena o que cabe, grava um *run*, e no fim
+junta os *runs* num *merge* k-vias. O resultado é o mesmo do `OrderBy` na memória, estável, e os arquivos de trabalho
+somem ao fechar, mesmo se a enumeração parar no meio. O codec (`IRowCodec<T>`) diz como gravar, ler e estimar o
+tamanho de uma linha; `RowCodec` traz os dos tipos simples e `RowCodec.Create` monta o seu, sem reflexão.
+
+As linhas dos três arquivos de log, ordenadas com um orçamento de 60 bytes (cerca de duas linhas na memória):
+
+```sql
+SELECT linha FROM 'logs/**/*.txt' ORDER BY linha;
+```
+
+[//]: # (snippet: pkg-spill)
+
+```csharp
+using MemQuery.Batch;
+
+var lote = FileBatch.Read(
+    FileSet.Glob("logs/**/*.txt"),
+    new Linhas(),
+    new FileBatchOptions { FileSystem = new ArquivosEmMemoria(), MaxDegreeOfParallelism = 1 });
+
+var opcoes = new SpillOptions { Budget = new MemoryBudget(60), MergeWidth = 2 };   // "ok" estima 28 bytes
+
+var resultado = lote.Data
+    .Select(l => (string?)l)                                          // o codec Text aceita nulos
+    .WithSpill(RowCodec.Text, opcoes)
+    .OrderBy(l => l)                                                  // runs em disco, merge k-vias
+    .Select(l => new { Linha = l })
+    .ToList();
+```
+
+[//]: # (result: pkg-spill)
+
+| Linha |
+| --- |
+| ERRO |
+| ERRO |
+| ok |
+| ok |
+| ok |
+
+![Ordenação externa: buffer no orçamento, runs em disco e merge k-vias](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/ordenacao-externa.svg)
+
+| Opção (`SpillOptions`) | Padrão | Efeito |
+| --- | --- | --- |
+| `Budget` | `MemoryBudget` de 1 GB por instância | Quanto os operadores guardam na memória; passe o mesmo a várias consultas para dividir o limite. |
+| `TempStorage` | `TempFileStorage.Default` (pasta temporária) | Onde ficam os *runs*; use um disco rápido e com espaço para a entrada. |
+| `MergeWidth` | 64 | *Runs* lidos de uma vez no *merge*; acima disso, junta em rodadas. |
+
+| Codec pronto (`RowCodec`) | Tipo | Tamanho estimado |
+| --- | --- | --- |
+| `Text` | `string?` | 24 + 2 por caractere (nulo: 0) |
+| `Int4`, `Bigint` | `int`, `long` | 4, 8 |
+| `Float8`, `Numeric` | `double`, `decimal` | 8, 16 |
+| `Timestamp` | `DateTime` (com `Kind`) | 8 |
+
+Com `Take`, o `ORDER BY` usa o heap do Top-N e não grava nada. A entrega 9 leva o mesmo `WithSpill` a `GroupBy`,
+`Distinct`, joins e janelas.
+
 ## Desempenho, AOT e segurança
 
 O MemQuery troca um pouco de velocidade pela semântica de SQL. Com 10 mil linhas (BenchmarkDotNet, .NET 8), a razão

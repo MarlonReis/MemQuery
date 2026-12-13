@@ -4,6 +4,20 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Orçamento de memória e ordenação externa (entrega 8 de 10)
+
+Decisões no [ADR 0035](docs/adr/0035-ordenacao-externa.md).
+
+#### Adicionado
+
+- `IMemoryBudget` e `MemoryBudget`: orçamento de memória em bytes, seguro para threads, dividido pelos operadores.
+- `IRowCodec<T>` e `RowCodec` (`Text`, `Int4`, `Bigint`, `Float8`, `Numeric`, `Timestamp` e `Create`): codec de linha
+  binário para o *spill*, sem reflexão.
+- `ITempStorage` e `TempFileStorage`: arquivos de trabalho apagados ao fechar.
+- `SpillOptions` (`Budget`, `TempStorage`, `MergeWidth`) e `Query<T>.WithSpill(codec[, opções])`: o `ORDER BY` sem
+  `Take` passa a ser uma ordenação externa (*runs* em disco e *merge* k-vias), com o mesmo resultado estável.
+- Diagrama `docs/diagrams/ordenacao-externa` e a seção "Ordenar mais que a memória" no README do `MemQuery`.
+
 ### Agregação combinável, `AggregateBy` e Top-N com heap (entrega 7 de 10)
 
 Decisões no [ADR 0034](docs/adr/0034-agregacao-combinavel.md).
