@@ -490,6 +490,81 @@ O leitor guarda o registro atual e o buffer de leitura, nunca o arquivo nem os r
 de 10 milhões de registros (o antigo limite por documento) com as opções padrão e exige que o heap não cresça mais
 de 64 MB.
 
+## Muitos arquivos: FromFiles
+
+`CsvQuery.FromFiles` lê um item por registro de muitos arquivos CSV ao mesmo tempo, em streaming, com o motor
+`FileBatch` do núcleo e um `CsvMap<T>` (sem reflexão). Um arquivo que falha vira uma `FileFailure` em `Fails` e o lote
+segue; os registros lidos antes do erro ficam entregues. Formato e limites vêm de `CsvOptions`, para cada arquivo.
+
+Três arquivos de vendas no formato do Excel brasileiro, um com um valor inválido, com a soma das vendas acima de
+R$ 1.000,00:
+
+```sql
+SELECT SUM(valor) AS total FROM 'vendas-*.csv' WHERE valor > 1000;
+```
+
+[//]: # (snippet: pkg-csv-fromfiles)
+
+```csharp
+using System.IO;
+using MemQuery.Batch;
+using MemQuery.Csv;
+
+var pasta = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+Directory.CreateDirectory(pasta);                                     // na vida real, os arquivos já existem
+File.WriteAllText(Path.Combine(pasta, "vendas-1.csv"), "loja;valor\nCentro;1500,00\nNorte;200,00\n");
+File.WriteAllText(Path.Combine(pasta, "vendas-2.csv"), "loja;valor\nSul;2300,00\n");
+File.WriteAllText(Path.Combine(pasta, "vendas-3.csv"), "loja;valor\nLeste;1100,00\nOeste;mil\n");   // "mil" não é número
+
+var mapa = CsvMap.For<Venda>(m => m
+    .Column("loja", v => v.Loja)
+    .Column("valor", v => v.Valor)
+    .Reads(r => new Venda(r["loja"]!, 2025, 6, default, r.Get<decimal>("valor"))));
+
+decimal? total;
+FileBatch<Venda> lote;
+try
+{
+    lote = CsvQuery.FromFiles(
+        FileSet.Glob(Path.Combine(pasta, "vendas-*.csv")),            // glob: *, ? e ** (subpastas)
+        mapa,                                                         // colunas e leitura, sem reflexão
+        new FileBatchOptions { MaxDegreeOfParallelism = 2 },          // 2 arquivos ao mesmo tempo
+        CsvOptions.PtBr);                                             // ponto e vírgula e vírgula decimal
+
+    total = lote.Data
+        .Where(v => v.Valor).GreaterThan(1000m)                       // WHERE valor > 1000
+        .Sum(v => v.Valor);                                           // SUM(valor)
+}
+finally
+{
+    Directory.Delete(pasta, recursive: true);
+}
+
+var resultado = new { Total = total, Lidos = lote.SucceededCount, ComFalha = lote.FailedCount, RegistrosAntesDoErro = lote.Fails[0].ItemsRead };
+```
+
+[//]: # (result: pkg-csv-fromfiles)
+
+| Total | Lidos | ComFalha | RegistrosAntesDoErro |
+| --- | --- | --- | --- |
+| 4900.00 | 2 | 1 | 1 |
+
+A venda Leste, lida antes do valor inválido, entra no total. `Data` é percorrido uma vez; as contagens só ficam
+finais com `IsCompleted`.
+
+![Os pacotes de formato e o motor de lote: cada FromFiles traz o seu IFileReader](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/fromfiles-formatos.svg)
+
+| Opção (`FileBatchOptions`) | Padrão | O que controla |
+| --- | --- | --- |
+| `MaxDegreeOfParallelism` | número de processadores | Arquivos lidos ao mesmo tempo (1 mantém a ordem dos arquivos). |
+| `QueueCapacity` | 1024 | Itens lidos e ainda não consumidos; cheia, os leitores esperam. |
+| `BufferSize` | 128 KB | Buffer de leitura de cada arquivo. |
+| `MaxRecordedFailures` | 10.000 | Falhas guardadas com detalhe em `Fails`; `FailedCount` é sempre exato. |
+| `CancellationToken` | `None` | Cancela: a enumeração lança `OperationCanceledException`. |
+
+O sistema de arquivos, o relógio e as opções da consulta também vêm de `FileBatchOptions`; com
+`MemQuery.Extensions.DependencyInjection`, `AddMemQuery` registra um `FileBatchOptions` pronto.
+
 ## Desempenho, AOT e segurança
 
 - O parser lê um registro por vez de `string`, `Stream` ou `TextReader`, sem carregar o arquivo inteiro.

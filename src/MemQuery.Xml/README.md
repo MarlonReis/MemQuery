@@ -512,6 +512,83 @@ elementos anteriores: a memória fica do tamanho do maior elemento, seja o arqui
 um `Stream` de 2 GB e exige que o heap não cresça mais de 64 MB. A única exceção é um nó de texto enorme dentro de
 um elemento, que o `XmlReader` guarda inteiro antes de o limite o contar.
 
+## Muitos arquivos: FromFiles
+
+`XmlQuery.FromFiles<T>` lê um documento por arquivo e `XmlQuery.FromElementFiles<T>` um item por elemento repetido,
+em streaming, de muitos arquivos ao mesmo tempo, com o motor `FileBatch` do núcleo. Um arquivo que falha (malformado,
+truncado, acima do limite) vira uma `FileFailure` em `Fails` e o lote segue; os elementos lidos antes do erro ficam
+entregues. Os limites de `XmlSourceOptions` valem para cada arquivo. Para Native AOT, use a sobrecarga com
+`Func<XmlReader, T>`.
+
+Três lotes de notas, o último cortado no meio de uma nota, com a soma das notas acima de R$ 1.000,00:
+
+```sql
+SELECT SUM(Valor) AS total FROM 'lote-*.xml' WHERE Valor > 1000;
+```
+
+[//]: # (snippet: pkg-xml-fromfiles)
+
+```csharp
+using System.IO;
+using MemQuery.Batch;
+using MemQuery.Xml;
+
+var pasta = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+Directory.CreateDirectory(pasta);                                     // na vida real, os arquivos já existem
+File.WriteAllText(Path.Combine(pasta, "lote-1.xml"), "<lote><Nota><Numero>1</Numero><Valor>1500.00</Valor></Nota><Nota><Numero>2</Numero><Valor>300.00</Valor></Nota></lote>");
+File.WriteAllText(Path.Combine(pasta, "lote-2.xml"), "<lote><Nota><Numero>3</Numero><Valor>2500.00</Valor></Nota></lote>");
+File.WriteAllText(Path.Combine(pasta, "lote-3.xml"), "<lote><Nota><Numero>4</Numero><Valor>1200.00</Valor></Nota><Nota><Numero>5</Numero>");   // cortado
+
+decimal? total;
+FileBatch<Nota> lote;
+try
+{
+    lote = XmlQuery.FromElementFiles<Nota>(
+        FileSet.Glob(Path.Combine(pasta, "lote-*.xml")),              // glob: *, ? e ** (subpastas)
+        "Nota",                                                       // um Nota por <Nota>
+        new FileBatchOptions { MaxDegreeOfParallelism = 2 },          // 2 arquivos ao mesmo tempo
+        xmlOptions: null);                                            // limites padrão, por elemento
+
+    total = lote.Data
+        .Where(n => n.Valor).GreaterThan(1000m)                       // WHERE Valor > 1000
+        .Sum(n => n.Valor);                                           // SUM(Valor)
+}
+finally
+{
+    Directory.Delete(pasta, recursive: true);
+}
+
+var resultado = new { Total = total, Lidos = lote.SucceededCount, ComFalha = lote.FailedCount, NotasAntesDoErro = lote.Fails[0].ItemsRead };
+```
+
+[//]: # (result: pkg-xml-fromfiles)
+
+| Total | Lidos | ComFalha | NotasAntesDoErro |
+| --- | --- | --- | --- |
+| 5200.00 | 2 | 1 | 1 |
+
+A nota 4, lida antes do corte, entra no total. `Data` é percorrido uma vez; as contagens só ficam finais com
+`IsCompleted`.
+
+![Os pacotes de formato e o motor de lote: cada FromFiles traz o seu IFileReader](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/fromfiles-formatos.svg)
+
+| Método | Um item por | Reflexão |
+| --- | --- | --- |
+| `FromFiles<T>(files, options, xmlOptions)` | arquivo (`As<T>().FromItem()`) | Sim (`XmlSerializer` ou `Deserialize`) |
+| `FromElementFiles<T>(files, element[, options, xmlOptions])` | elemento (`Elements<T>`) | Sim |
+| `FromElementFiles(files, element, read[, options, xmlOptions])` | elemento, lido por `read` | Não (Native AOT) |
+
+| Opção (`FileBatchOptions`) | Padrão | O que controla |
+| --- | --- | --- |
+| `MaxDegreeOfParallelism` | número de processadores | Arquivos lidos ao mesmo tempo (1 mantém a ordem dos arquivos). |
+| `QueueCapacity` | 1024 | Itens lidos e ainda não consumidos; cheia, os leitores esperam. |
+| `BufferSize` | 128 KB | Buffer de leitura de cada arquivo. |
+| `MaxRecordedFailures` | 10.000 | Falhas guardadas com detalhe em `Fails`; `FailedCount` é sempre exato. |
+| `CancellationToken` | `None` | Cancela: a enumeração lança `OperationCanceledException`. |
+
+O sistema de arquivos, o relógio e as opções da consulta também vêm de `FileBatchOptions`; com
+`MemQuery.Extensions.DependencyInjection`, `AddMemQuery` registra um `FileBatchOptions` pronto.
+
 ## Desempenho, AOT e segurança
 
 - Com `As<T>()`, o documento é lido inteiro na memória a cada enumeração. Se a consulta for enumerada mais de uma

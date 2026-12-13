@@ -75,8 +75,9 @@ internal sealed class XmlElementReader<T>(string localName, string? xmlNamespace
     }
 
     /// <summary>
-    /// Converte o elemento atual. No sucesso, fecha a subárvore, o que leva o leitor do fluxo ao fim do elemento. Num erro
-    /// a subárvore fica aberta de propósito: fechá-la leria o resto do elemento, que pode ter GBs.
+    /// Converte o elemento atual. No sucesso, lê a subárvore até o fim (<see cref="XmlElementLimitReader.Finish"/>), o que
+    /// leva o leitor do fluxo ao fim do elemento; fechar depois a subárvore lida até o fim não muda mais nada. Num
+    /// erro a subárvore fica aberta de propósito: lê-la até o fim leria o resto do elemento, que pode ter GBs.
     /// </summary>
     private T Convert(XmlReader reader, long number, int line, int column)
     {
@@ -86,6 +87,7 @@ internal sealed class XmlElementReader<T>(string localName, string? xmlNamespace
         {
             element.MoveToContent();
             item = convert(element);
+            element.Finish();
         }
         catch (Exception e) when (e is InvalidOperationException || e is XmlException || e is FormatException)
         {
@@ -93,6 +95,7 @@ internal sealed class XmlElementReader<T>(string localName, string? xmlNamespace
         }
 
         CheckLimit(element, number, line, column);   // a função de quem chamou pode ter capturado a exceção do limite
+        // Stryker disable once Statement : Finish já leu a subárvore até o fim; fechá-la não move o leitor do fluxo nem libera nada.
         element.Dispose();
         return item;
     }

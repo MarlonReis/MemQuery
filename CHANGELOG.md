@@ -4,6 +4,31 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### `FromFiles` nos pacotes de formato (entrega 5 de 10)
+
+Decisões no [ADR 0029](docs/adr/0029-leitura-em-massa-de-arquivos.md), seção "Pacotes de formato".
+
+#### Adicionado
+
+- `XmlQuery.FromFiles<T>` (um documento por arquivo) e `XmlQuery.FromElementFiles` (um item por elemento repetido,
+  com `XmlSerializer` ou com um `Func<XmlReader, T>` compatível com Native AOT).
+- `JsonQuery.FromFiles` (os itens de um array, no caminho dado) e `JsonQuery.FromJsonLinesFiles` (uma linha por
+  item), com `JsonTypeInfo<T>`.
+- `CsvQuery.FromFiles`, com `CsvMap<T>` e `CsvOptions`.
+- Todos leem muitos arquivos em paralelo com `FileBatch.Read` e aplicam os limites do formato a cada arquivo; um
+  arquivo ruim vira `FileFailure`, com os itens anteriores ao erro entregues.
+- `AddMemQuery` registra também `IFileSystem` (padrão: `PhysicalFileSystem.Instance`) e um `FileBatchOptions` com o
+  relógio e as opções do MemQuery, com `TryAdd`.
+- Diagrama `docs/diagrams/fromfiles-formatos` e a seção "Muitos arquivos: FromFiles" nos READMEs do `MemQuery.Xml`,
+  do `MemQuery.Json` e do `MemQuery.Csv`, mais "Leitura em massa de arquivos" no README da injeção de dependência.
+
+#### Corrigido
+
+- `XmlQuery.FromXml(...).Elements(nome, leitor)`: com um leitor que não lê o elemento inteiro, um arquivo truncado
+  no meio do elemento terminava sem erro, porque fechar a subárvore do `XmlReader` engole o `XmlException`. Agora o
+  resto do elemento é lido antes (sem contar no limite) e o erro vira o `FormatException` "XML inválido". O ADR 0026
+  aceita mais um mutante equivalente: o `Dispose` dessa subárvore já lida até o fim.
+
 ### Motor de leitura em massa no núcleo (entrega 4 de 10)
 
 Decisões no [ADR 0029](docs/adr/0029-leitura-em-massa-de-arquivos.md), seção "Implementação do motor".

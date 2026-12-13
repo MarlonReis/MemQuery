@@ -28,6 +28,22 @@ public class XmlStreamingTests
     private const string BilionDeRisadas =
         "<?xml version=\"1.0\"?><!DOCTYPE lote [<!ENTITY a \"rs\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\"><!ENTITY c \"&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;\">]><lote><evento><obs>&c;</obs></evento></lote>";
 
+    [Theory]
+    [InlineData("<lote><evento id=\"A\"/><evento id=\"B\"></lote>")]
+    [InlineData("<lote><evento id=\"A\"/><evento id=\"B\">")]
+    public void LeitorProprio_QueSoLeOAtributo_NaoEscondeUmArquivoTruncado(string xml)
+    {
+        // Fechar a subárvore engolia o erro do fim do arquivo e o leitor do fluxo só parava: o "B" saía como se o
+        // documento estivesse completo.
+        using var ids = XmlQuery.FromXml(xml).Elements("evento", r => r.GetAttribute("id")).AsQuery().GetEnumerator();
+
+        Assert.True(ids.MoveNext());
+        Assert.Equal("A", ids.Current);
+        var erro = Assert.Throws<FormatException>(() => ids.MoveNext());
+        Assert.StartsWith("XML inválido na linha 1", erro.Message, StringComparison.Ordinal);
+        Assert.Contains("depois de 1 elemento(s) <evento>", erro.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Stream_Elements_SomaUmRegistroPorElemento()
     {

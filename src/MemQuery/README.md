@@ -1418,7 +1418,7 @@ var naoCadastradas = Competencia.Itens()
 falha (inexistente, ilegível, com conteúdo inválido) vira uma `FileFailure` em vez de uma exceção, e o lote segue.
 A memória fica limitada por duas filas: a de caminhos e a de linhas; cheia, ela faz os leitores esperarem, seja o
 lote de 1 GB ou de 1 TB. O formato entra por `IFileReader<T>`: o `MemQuery.Xml`, o `MemQuery.Json` e o
-`MemQuery.Csv` vão trazer o seu, e um formato próprio cabe numa classe.
+`MemQuery.Csv` trazem o seu (`XmlQuery.FromFiles`, `JsonQuery.FromFiles`, `CsvQuery.FromFiles`), e um formato próprio cabe numa classe.
 
 Três arquivos de valores, um deles com uma linha inválida, lidos por dois leitores ao mesmo tempo, com a soma dos
 valores acima de R$ 1.000,00:

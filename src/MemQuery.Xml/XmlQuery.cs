@@ -19,7 +19,7 @@ namespace MemQuery.Xml;
 /// var nota = XmlQuery.FromXml(notaXml).As&lt;Nota&gt;().FromItem().Where(n =&gt; n.Valor).GreaterThan(50m).Single();
 /// </code>
 /// </example>
-public static class XmlQuery
+public static partial class XmlQuery
 {
     /// <summary>FROM xml: começa uma consulta a partir do texto de um documento XML.</summary>
     /// <param name="xml">Documento XML.</param>

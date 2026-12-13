@@ -27,7 +27,7 @@ namespace MemQuery.Json;
 ///     .ToList();
 /// </code>
 /// </example>
-public static class JsonQuery
+public static partial class JsonQuery
 {
     /// <summary>FROM json: começa uma consulta a partir do texto de um documento JSON.</summary>
     /// <param name="json">Documento JSON.</param>

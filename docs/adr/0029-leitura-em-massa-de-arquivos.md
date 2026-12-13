@@ -1,7 +1,7 @@
 # ADR 0029: leitura em massa de arquivos (`FromFiles`)
 
-- Status: aceito. O motor no núcleo foi entregue na entrega 4 (2026-12-13, seção "Implementação do motor"); o
-  `FromFiles` de cada pacote de formato vem na entrega 5.
+- Status: aceito. O motor no núcleo foi entregue na entrega 4 (2026-12-13, seção "Implementação do motor") e o
+  `FromFiles` de cada pacote de formato na entrega 5 (2026-12-13, seção "Pacotes de formato").
 - Data: 2026-12-08
 - Aceito em 2026-12-10 como parte do [ADR 0030: processamento em massa](0030-processamento-em-massa.md), que define o pipeline, o orçamento de memória e o roteiro.
 
@@ -255,3 +255,54 @@ Fonte: [fromfiles-motor.mmd](../diagrams/fromfiles-motor.mmd).
   fila de linhas nunca passa de `QueueCapacity` + 1 à frente de quem consome, e cancelar ou parar cedo deixa zero
   arquivos abertos.
 
+## Pacotes de formato (entrega 5)
+
+[![Os pacotes de formato e o motor de lote](../diagrams/fromfiles-formatos.svg)](../diagrams/fromfiles-formatos.mmd)
+
+Cada pacote traz um `IFileReader<T>` interno que abre o `Stream` do arquivo com o leitor em streaming que já existia
+(ADR 0031 e ADR 0032) e um `FromFiles` público que só monta esse leitor e chama `FileBatch.Read`. O núcleo não ganhou
+`switch` de formato nem referência aos pacotes; o formato entra pela interface.
+
+| Pacote | Método | Um item por | Opções do formato |
+| --- | --- | --- | --- |
+| `MemQuery.Xml` | `FromFiles<T>(files, options?, xmlOptions?)` | arquivo (`As<T>().FromItem()`) | `XmlSourceOptions` |
+| `MemQuery.Xml` | `FromElementFiles<T>(files, element[, options, xmlOptions])` | elemento (`Elements<T>`) | `XmlSourceOptions` |
+| `MemQuery.Xml` | `FromElementFiles(files, element, read[, options, xmlOptions])` | elemento, lido por `Func<XmlReader, T>` | `XmlSourceOptions` |
+| `MemQuery.Json` | `FromFiles(files, typeInfo, path = "$", options?, jsonOptions?)` | item do array em `path` | `JsonSourceOptions` |
+| `MemQuery.Json` | `FromJsonLinesFiles(files, typeInfo, options?, jsonOptions?)` | linha | `JsonSourceOptions` |
+| `MemQuery.Csv` | `FromFiles(files, map, options?, csvOptions?)` | registro | `CsvOptions` |
+
+`AddMemQuery`, em `MemQuery.Extensions.DependencyInjection`, registra com `TryAdd` o `IFileSystem` (padrão:
+`PhysicalFileSystem.Instance`) e um `FileBatchOptions` com esse sistema de arquivos, o `TimeProvider` e as
+`MemQueryOptions` do contêiner.
+
+### O que mudou em relação ao desenho
+
+- **Elemento repetido é um método, não uma opção.** O desenho punha `Element` em `FileBatchOptions`; ele ficou no
+  pacote XML, em `FromElementFiles`, porque o núcleo não conhece XML. O nome separado também evita duas sobrecargas
+  com parâmetros opcionais, que o analisador de API pública (RS0026 e RS0027) recusa.
+- **Sem sobrecarga de `string` para o padrão.** Os arquivos vêm sempre de um `FileSet` (`Glob`, `Match` ou `List`),
+  para que a mesma chamada sirva aos três formatos e o padrão seja validado num lugar só.
+- **Reflexão marcada.** As formas do XML que usam `XmlSerializer` levam `RequiresUnreferencedCode` e
+  `RequiresDynamicCode`, como `As<T>()` e `Elements<T>(string)`; a forma com `Func<XmlReader, T>`, o JSON com
+  `JsonTypeInfo<T>` e o CSV com `CsvMap<T>` servem ao Native AOT.
+- **O caminho do JSON é validado na chamada.** Um `path` mal escrito é erro de quem chama e lança
+  `ArgumentException` em `FromFiles`, em vez de virar uma falha por arquivo.
+
+### Correção encontrada pela suíte de contrato
+
+O contrato de `IFileReader<T>` exige exceção para um arquivo inválido depois das linhas válidas. No XML, com um
+leitor próprio que não lê o elemento inteiro (só um atributo, por exemplo), um arquivo truncado no meio do elemento
+passava em silêncio: fechar a subárvore do `XmlReader` engole o `XmlException` do fim do arquivo e o leitor do fluxo
+só para, como se o documento tivesse acabado. Agora o resto do elemento é lido antes de fechar a subárvore, sem
+contar no limite de caracteres (como já fazia o fechamento), e o erro vira o `FormatException` "XML inválido" de
+sempre. Num lote, esse arquivo é uma `FileFailure`, não um arquivo lido pela metade e contado como sucesso.
+
+### Testes
+
+- `XmlFileReader`, `JsonFileReader` (array e JSON Lines) e `CsvFileReader` passam na mesma `FileReaderContract<T>`
+  do motor, com o arquivo ligado aos projetos de teste de cada pacote.
+- Cada `FromFiles`: linhas de vários arquivos, falha com `ItemsRead` exato, limites do formato aplicados a cada
+  arquivo, opções padrão e validação dos argumentos, tudo sobre o sistema de arquivos em memória.
+- Injeção de dependência: os dois registros novos, o relógio e as opções do MemQuery no `FileBatchOptions` e um
+  `IFileSystem` registrado antes prevalecendo.

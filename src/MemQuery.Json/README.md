@@ -764,6 +764,75 @@ Num `Stream`, a leitura nunca guarda mais que `MaxBytesPerItem` + 1 bytes penden
 leitura ali, sem ler o resto do item. Os itens já entregues ficam entregues. Um teste lê 200 MB de JSON Lines e 200
 MB de array, com mais de 2 milhões de itens cada, com as opções padrão, e exige que o heap não cresça mais de 64 MB.
 
+## Muitos arquivos: FromFiles
+
+`JsonQuery.FromFiles` lê os itens de um array de cada arquivo e `JsonQuery.FromJsonLinesFiles` uma linha por item, em
+streaming, de muitos arquivos ao mesmo tempo, com o motor `FileBatch` do núcleo. Um arquivo que falha vira uma
+`FileFailure` em `Fails` e o lote segue; os itens lidos antes do erro ficam entregues. Os limites de
+`JsonSourceOptions` valem por item, em cada arquivo. Sem reflexão: o tipo vem de um contexto gerado.
+
+Três arquivos de JSON Lines de lojas, um com uma linha inválida, com a soma do faturamento de Recife:
+
+```sql
+SELECT SUM(faturamento) AS total FROM 'lojas-*.jsonl' WHERE cidade = 'Recife';
+```
+
+[//]: # (snippet: pkg-json-fromfiles)
+
+```csharp
+using System.IO;
+using MemQuery.Batch;
+using MemQuery.Json;
+
+var pasta = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+Directory.CreateDirectory(pasta);                                     // na vida real, os arquivos já existem
+File.WriteAllText(Path.Combine(pasta, "lojas-1.jsonl"), "{\"nome\":\"Boa Viagem\",\"cidade\":\"Recife\",\"faturamento\":1200.50}\n{\"nome\":\"Ponta Negra\",\"cidade\":\"Natal\",\"faturamento\":800.00}\n");
+File.WriteAllText(Path.Combine(pasta, "lojas-2.jsonl"), "{\"nome\":\"Derby\",\"cidade\":\"Recife\",\"faturamento\":950.00}\n");
+File.WriteAllText(Path.Combine(pasta, "lojas-3.jsonl"), "{\"nome\":\"Casa Forte\",\"cidade\":\"Recife\",\"faturamento\":300.00}\n{quebrado\n");
+
+decimal? total;
+FileBatch<Loja> lote;
+try
+{
+    lote = JsonQuery.FromJsonLinesFiles(
+        FileSet.Glob(Path.Combine(pasta, "lojas-*.jsonl")),           // glob: *, ? e ** (subpastas)
+        ContextoJson.Default.Loja,                                    // contexto gerado: sem reflexão
+        new FileBatchOptions { MaxDegreeOfParallelism = 2 });         // 2 arquivos ao mesmo tempo
+
+    total = lote.Data
+        .Where(l => l.Cidade).EqualTo("Recife")                       // WHERE cidade = 'Recife'
+        .Sum(l => l.Faturamento);                                     // SUM(faturamento)
+}
+finally
+{
+    Directory.Delete(pasta, recursive: true);
+}
+
+var resultado = new { Total = total, Lidos = lote.SucceededCount, ComFalha = lote.FailedCount, LinhasAntesDoErro = lote.Fails[0].ItemsRead };
+```
+
+[//]: # (result: pkg-json-fromfiles)
+
+| Total | Lidos | ComFalha | LinhasAntesDoErro |
+| --- | --- | --- | --- |
+| 2450.50 | 2 | 1 | 1 |
+
+A loja Casa Forte, lida antes da linha inválida, entra no total. Para arquivos com um array, use
+`JsonQuery.FromFiles(files, typeInfo, "$.dados.itens")`: o caminho é validado na chamada.
+
+![Os pacotes de formato e o motor de lote: cada FromFiles traz o seu IFileReader](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/fromfiles-formatos.svg)
+
+| Opção (`FileBatchOptions`) | Padrão | O que controla |
+| --- | --- | --- |
+| `MaxDegreeOfParallelism` | número de processadores | Arquivos lidos ao mesmo tempo (1 mantém a ordem dos arquivos). |
+| `QueueCapacity` | 1024 | Itens lidos e ainda não consumidos; cheia, os leitores esperam. |
+| `BufferSize` | 128 KB | Buffer de leitura de cada arquivo. |
+| `MaxRecordedFailures` | 10.000 | Falhas guardadas com detalhe em `Fails`; `FailedCount` é sempre exato. |
+| `CancellationToken` | `None` | Cancela: a enumeração lança `OperationCanceledException`. |
+
+O sistema de arquivos, o relógio e as opções da consulta também vêm de `FileBatchOptions`; com
+`MemQuery.Extensions.DependencyInjection`, `AddMemQuery` registra um `FileBatchOptions` pronto.
+
 ## Desempenho, AOT e segurança
 
 - Os itens são lidos e desserializados um a um, durante a enumeração, sem montar antes a lista do array inteiro.

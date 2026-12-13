@@ -7,6 +7,7 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using MemQuery.Batch;
 using MemQuery.Csv;
 using MemQuery.InPlace;
 using MemQuery.Json;
@@ -102,6 +103,25 @@ Confere("CSV com decimal", vendas.Skip(1).Sum(r => r.Get<decimal>("valor")), 2m)
 Confere("CSV por reflexão (DAM)", CsvQuery.FromCsv("loja,valor,canal\nCentro,10,site\n").As<VendaCsv>().Single(), new VendaCsv("Centro", 10m, Canal.Site));
 var mapaCsv = CsvMap.For<VendaCsv>(m => m.Column("loja", v => v.Loja).Reads(r => new VendaCsv(r["loja"]!, 0m, Canal.Loja)));
 Confere("CSV com CsvMap", CsvQuery.FromCsv("loja\nSul\n").As(mapaCsv).Single().Loja, "Sul");
+
+// Leitura em massa (ADR 0029): o motor e o FromFiles de cada formato, com arquivos de verdade numa pasta temporária.
+var pastaLote = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+Directory.CreateDirectory(pastaLote);
+try
+{
+    File.WriteAllText(Path.Combine(pastaLote, "a.xml"), "<lote><nota valor=\"1\"/><nota valor=\"2\"/></lote>");
+    File.WriteAllText(Path.Combine(pastaLote, "b.xml"), "<lote><nota valor=\"3\"/>");
+    File.WriteAllText(Path.Combine(pastaLote, "a.jsonl"), "1\n2\n");
+    File.WriteAllText(Path.Combine(pastaLote, "a.csv"), "loja\nSul\nNorte\n");
+    var notasLote = XmlQuery.FromElementFiles(FileSet.Glob(Path.Combine(pastaLote, "*.xml")), "nota", r => int.Parse(r.GetAttribute("valor")!, CultureInfo.InvariantCulture));
+    Confere("FromElementFiles", (notasLote.Data.Sum(), notasLote.SucceededCount, notasLote.FailedCount), (6, 1, 1));
+    Confere("FromJsonLinesFiles", JsonQuery.FromJsonLinesFiles(FileSet.Glob(Path.Combine(pastaLote, "*.jsonl")), SmokeJson.Default.Int32).Data.Sum(), 3);
+    Confere("CsvQuery.FromFiles", CsvQuery.FromFiles(FileSet.Glob(Path.Combine(pastaLote, "*.csv")), mapaCsv).Data.Count(), 2);
+}
+finally
+{
+    Directory.Delete(pastaLote, recursive: true);
+}
 
 // Materialização em coleções (ADR 0019): genéricos sobre tipos de valor e de referência, congeladas, imutáveis,
 // concorrentes, fila de prioridade com NULL por último, erro de chave duplicada e canal.
