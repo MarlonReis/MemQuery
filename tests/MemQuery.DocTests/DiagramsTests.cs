@@ -79,6 +79,7 @@ public partial class DiagramsTests
     [InlineData("pushdown", "0033-pushdown-nos-leitores.md", "MemQuery")]
     [InlineData("agregacao-combinavel", "0034-agregacao-combinavel.md", "MemQuery")]
     [InlineData("ordenacao-externa", "0035-ordenacao-externa.md", "MemQuery")]
+    [InlineData("grace-hash", "0036-grace-hash.md", "MemQuery")]
     [InlineData("fromfiles-formatos", "0029-leitura-em-massa-de-arquivos.md", "MemQuery.Xml,MemQuery.Json,MemQuery.Csv")]
     public void Diagrama_DeEntrega_TemFonteSvgEApareceNoAdrENoReadme(string nome, string adr, string pacotes)
     {

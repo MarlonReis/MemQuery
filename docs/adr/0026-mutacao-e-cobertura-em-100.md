@@ -46,7 +46,9 @@ personalizados dos agregadores e as mensagens de erro. O Stryker 5.1 também nã
   - o `Dispose` de uma subárvore do `XmlReader` que já foi lida até o fim (`XmlElementReader`), que não move o leitor
     do fluxo nem libera recurso;
   - a escolha entre o Top-N com heap e a ordenação completa (`QueryState`), que dão o mesmo resultado e só diferem
-    na memória (ADR 0034).
+    na memória (ADR 0034);
+  - o `Dispose` do gravador e do leitor que dividem o mesmo arquivo de *spill* (`SpillFile`): fechar um fecha o
+    arquivo para os dois (ADR 0036).
 - Código que o Stryker não consegue mutar sem quebrar a compilação (ele entra em "Safe Mode" e descarta todos os
   mutantes do método) é reescrito para que cada mutante compile: atribuição definida antes de `try`, padrão `is not`
   trocado por teste de nulo, lambda condicional extraída para um método.

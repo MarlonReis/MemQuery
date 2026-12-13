@@ -124,6 +124,13 @@ try
         .WithSpill(RowCodec.Text, new SpillOptions { Budget = new MemoryBudget(0), TempStorage = new TempFileStorage(pastaLote), MergeWidth = 2 })
         .OrderBy(s => s).ToList();   // ADR 0035: um run por linha, merge em rodadas
     Confere("Ordenação externa", string.Join(",", ordenadas.Select(s => s ?? "NULL")), "a,b,c,NULL");
+    var spillAot = new SpillOptions { Budget = new MemoryBudget(0), TempStorage = new TempFileStorage(pastaLote), MergeWidth = 2 };
+    var grupos = Query.From(new[] { 3, 1, 3, 2, 1, 3 }).WithSpill(RowCodec.Int4, spillAot)
+        .GroupBy(n => n).Select(g => $"{g.Key}x{g.Count()}").WithSpill(RowCodec.Text!, spillAot).OrderBy(s => s).ToList();   // ADR 0036
+    Confere("Grace hash", string.Join(",", grupos), "1x2,2x1,3x3");
+    var pares = Query.From(new[] { 1, 2 }).WithSpill(RowCodec.Int4, spillAot)
+        .InnerJoin(Query.From(new[] { 2, 2, 3 }).WithSpill(RowCodec.Int4, spillAot), n => n, m => m, (n, m) => n * m).Sum();
+    Confere("Join por Grace hash", pares, 8);
     Confere("Top-N com heap", string.Join(",", Query.From([5, 1, 4, 2]).OrderBy(n => n).Skip(1).Take(2).ToList()), "2,4");
 }
 finally

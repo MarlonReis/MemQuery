@@ -1657,8 +1657,61 @@ var resultado = lote.Data
 | `Float8`, `Numeric` | `double`, `decimal` | 8, 16 |
 | `Timestamp` | `DateTime` (com `Kind`) | 8 |
 
-Com `Take`, o `ORDER BY` usa o heap do Top-N e não grava nada. A entrega 9 leva o mesmo `WithSpill` a `GroupBy`,
-`Distinct`, joins e janelas.
+Com `Take`, o `ORDER BY` usa o heap do Top-N e não grava nada.
+
+### Agrupar e juntar mais que a memória (Grace hash)
+
+Com `WithSpill`, `GroupBy`, `Distinct`, as junções (`InnerJoin`, `LeftJoin`, `RightJoin`, `FullJoin`) e as janelas com
+`partitionBy` também respeitam o orçamento. Se a entrada não couber, o operador grava as linhas em partições no disco
+temporário pelo **hash da chave** e calcula uma partição por vez: linhas com a mesma chave ficam sempre juntas. Numa
+junção, os dois lados precisam de `WithSpill` (cada um com o seu codec). Quando grava partições, as linhas saem na
+ordem das partições; use `OrderBy` para fixar a ordem, como no SQL.
+
+As linhas dos três arquivos de log, contadas por valor com um orçamento de duas linhas:
+
+```sql
+SELECT linha, COUNT(*) AS total FROM 'logs/**/*.txt' GROUP BY linha ORDER BY linha;
+```
+
+[//]: # (snippet: pkg-grace)
+
+```csharp
+using MemQuery.Batch;
+
+var lote = FileBatch.Read(
+    FileSet.Glob("logs/**/*.txt"),
+    new Linhas(),
+    new FileBatchOptions { FileSystem = new ArquivosEmMemoria(), MaxDegreeOfParallelism = 1 });
+
+var opcoes = new SpillOptions { Budget = new MemoryBudget(60), MergeWidth = 2 };
+
+var resultado = lote.Data
+    .Select(l => (string?)l)
+    .WithSpill(RowCodec.Text, opcoes)
+    .GroupBy(l => l)                                                  // partições em disco pelo hash da linha
+    .Select(g => new { Linha = g.Key, Total = g.Count() })
+    .OrderBy(g => g.Linha)
+    .ToList();
+```
+
+[//]: # (result: pkg-grace)
+
+| Linha | Total |
+| --- | --- |
+| ERRO | 2 |
+| ok | 3 |
+
+![Grace hash: partições em disco pelo hash da chave, uma por vez](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/grace-hash.svg)
+
+| Operador | Chave das partições | Observação |
+| --- | --- | --- |
+| `GroupBy(chave)` | a chave do grupo | Ordenar os grupos (`OrderBy` no `GroupedQuery`) ainda guarda os grupos; projete e ordene a projeção. |
+| `Distinct()`, `Distinct(comparador)` | a linha, pelo `GetHashCode` da igualdade | Guarda a primeira ocorrência; o resultado continua com `WithSpill`. |
+| `InnerJoin`, `LeftJoin`, `RightJoin`, `FullJoin` | a chave da junção, nos dois lados | Só com `WithSpill` nos dois lados; cabendo o lado de construção, lê o outro em streaming. |
+| `WithWindow(..., partitionBy)` | o `PARTITION BY` | Sem `partitionBy`, a janela é uma partição só e fica na memória. |
+
+Uma partição grande demais é dividida de novo, até quatro níveis; uma chave sozinha maior que o orçamento passa dele
+em vez de falhar.
 
 ## Desempenho, AOT e segurança
 

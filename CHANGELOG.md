@@ -4,6 +4,21 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Grace hash para GROUP BY, DISTINCT, joins e janelas (entrega 9 de 10)
+
+Decisões no [ADR 0036](docs/adr/0036-grace-hash.md).
+
+#### Adicionado
+
+- Com `WithSpill`, `GroupBy`, `Distinct`, `InnerJoin`, `LeftJoin`, `RightJoin`, `FullJoin` (com `WithSpill` nos dois
+  lados) e `WithWindow` com `partitionBy` gravam partições em disco pelo hash da chave quando passam do orçamento e
+  calculam uma partição por vez (Grace hash), com as mesmas linhas.
+- Diagrama `docs/diagrams/grace-hash` e a seção "Agrupar e juntar mais que a memória" no README do `MemQuery`.
+
+#### Alterado
+
+- O `Distinct` de uma consulta com `WithSpill` continua com `WithSpill`.
+
 ### Orçamento de memória e ordenação externa (entrega 8 de 10)
 
 Decisões no [ADR 0035](docs/adr/0035-ordenacao-externa.md).
