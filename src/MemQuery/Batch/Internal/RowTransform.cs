@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace MemQuery.Batch.Internal;
 
@@ -13,6 +15,13 @@ namespace MemQuery.Batch.Internal;
 /// <param name="row">A linha, quando o item passa.</param>
 /// <returns>Se o item passa.</returns>
 internal delegate bool RowTransform<in TSource, T>(TSource item, out T row);
+
+/// <summary>Para onde um leitor manda a linha que passou: a fila de linhas ou o acumulador parcial do leitor.</summary>
+/// <typeparam name="T">Tipo da linha.</typeparam>
+/// <param name="row">A linha.</param>
+/// <param name="stop">Cancelado quando o lote para.</param>
+/// <returns>Quando a linha foi aceita.</returns>
+internal delegate ValueTask RowSink<in T>(T row, CancellationToken stop);
 
 /// <summary>Monta as transformações: a identidade do lote sem filtro e a composição com <c>WHERE</c> e <c>SELECT</c>.</summary>
 internal static class RowTransforms

@@ -4,6 +4,27 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Agregação combinável, `AggregateBy` e Top-N com heap (entrega 7 de 10)
+
+Decisões no [ADR 0034](docs/adr/0034-agregacao-combinavel.md).
+
+#### Adicionado
+
+- `IMergeableAccumulator<TValue, TResult>`: contrato que herda de `IAccumulator` e acrescenta `Merge`, para combinar
+  acumuladores parciais. Todos os agregados de `Aggregators` o implementam; `Filter`, `Distinct` e a coluna anulável
+  o implementam quando o agregado de dentro implementa.
+- `Query<T>.AggregateBy(chave, coluna, agregado)`, também para coluna anulável: `GROUP BY` com uma agregação que
+  guarda um acumulador por grupo, não as linhas.
+- Num lote de arquivos, `Aggregate`, `Sum`, `Count` e demais agregados com acumulador combinável, e o
+  `AggregateBy`, rodam dentro de cada leitor e as partes são combinadas no fim (sem `OrderBy` nem paginação).
+- Diagrama `docs/diagrams/agregacao-combinavel` e a seção "Agregar sem guardar as linhas" no README do `MemQuery`.
+
+#### Alterado
+
+- `OrderBy(...).Skip(s).Take(n)` guarda só as `s + n` primeiras linhas num heap, em vez de ordenar a entrada
+  inteira; o resultado, com empates na ordem de chegada, é o mesmo.
+- `Distinct()` sobre um agregado guarda os valores numa lista, além do conjunto, para poder combinar.
+
 ### *Pushdown* de WHERE e SELECT para dentro dos leitores (entrega 6 de 10)
 
 Decisões no [ADR 0033](docs/adr/0033-pushdown-nos-leitores.md).

@@ -66,7 +66,7 @@ existir.
 | 4 | Feita ([ADR 0029](0029-leitura-em-massa-de-arquivos.md), "Implementação do motor"): motor `FromFiles` no núcleo: enumerador, filas limitadas, N leitores, `FileBatch<T>`, `FileFailure`, cancelamento | 0029 |
 | 5 | Feita ([ADR 0029](0029-leitura-em-massa-de-arquivos.md), "Pacotes de formato"): `FromFiles` nos pacotes `Xml`, `Json` e `Csv`, e registro no `MemQuery.Extensions.DependencyInjection` | 0029 |
 | 6 | Feita ([ADR 0033](0033-pushdown-nos-leitores.md)): *pushdown* de `Where` e `Select` para dentro dos leitores (filtra antes da fila de linhas) | 0033 |
-| 7 | Agregação combinável (`Merge` num contrato novo, sem quebrar `IAccumulator`), `AggregateBy` e `Top-N` com heap | 0034 |
+| 7 | Feita ([ADR 0034](0034-agregacao-combinavel.md)): agregação combinável (`Merge` num contrato novo, sem quebrar `IAccumulator`), `AggregateBy` e `Top-N` com heap | 0034 |
 | 8 | Orçamento de memória (`IMemoryBudget`), codec de linha binário e ordenação externa (`OrderBy` com *spill* e *merge* k-vias) | 0035 |
 | 9 | Grace hash para `GroupBy`, `Distinct`, joins e janelas (particiona em disco, processa partição a partição) | 0036 |
 | 10 | Manifesto com *zone maps* (mínimo e máximo por coluna e arquivo), *checkpoint* para retomar, documentação NuGet e release 0.2.0 | 0037 |

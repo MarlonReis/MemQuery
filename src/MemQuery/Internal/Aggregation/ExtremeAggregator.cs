@@ -10,7 +10,7 @@ internal sealed class ExtremeAggregator<TValue>(int direction, IComparer<TValue>
 
     public IAccumulator<TValue, Maybe<TValue>> CreateAccumulator() => new Accumulator(direction, _comparer);
 
-    private sealed class Accumulator(int direction, IComparer<TValue> comparer) : IAccumulator<TValue, Maybe<TValue>>
+    private sealed class Accumulator(int direction, IComparer<TValue> comparer) : IMergeableAccumulator<TValue, Maybe<TValue>>
     {
         public Maybe<TValue> Result { get; private set; }
 
@@ -19,6 +19,14 @@ internal sealed class ExtremeAggregator<TValue>(int direction, IComparer<TValue>
             if (!Result.HasValue || Math.Sign(comparer.Compare(value, Result.Value)) == direction)
             {
                 Result = Maybe<TValue>.Some(value);
+            }
+        }
+
+        public void Merge(IMergeableAccumulator<TValue, Maybe<TValue>> other)
+        {
+            if (Mergeable.Same(this, other).Result is { HasValue: true } parte)
+            {
+                Add(parte.Value);
             }
         }
     }

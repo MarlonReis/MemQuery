@@ -1539,10 +1539,64 @@ var resultado = lote.Data
 | `Where`, `And`, `Or`, grupos e `Filter` antes de `OrderBy` ou paginação | nos leitores | Não depende das outras linhas. |
 | `Select` antes de `OrderBy` ou paginação (e o `Where` depois dele) | nos leitores | Idem. |
 | `OrderBy`, `Skip`, `Take` e o que vem depois deles | em quem enumera | Precisam de todas as linhas, na ordem. |
-| Agregados (`Count`, `Sum`...) | em quem enumera | Recebem só as linhas que passaram. |
+| Agregados combináveis (`Count`, `Sum`, `AggregateBy`...) sem `OrderBy` nem paginação | nos leitores | Cada leitor agrega a sua parte (ADR 0034). |
+| Outros agregados | em quem enumera | Recebem só as linhas que passaram. |
 
 Com `MaxDegreeOfParallelism` acima de 1, um `Filter` ou `Select` com um lambda que altera estado compartilhado
 precisa ser seguro para threads. `ItemsRead` continua contando os itens lidos do arquivo, inclusive os descartados.
+
+### Agregar sem guardar as linhas (AggregateBy e Top-N)
+
+Num lote, `Count`, `Sum`, `Average` e os demais agregados prontos rodam **dentro de cada leitor**: cada um agrega a
+sua parte e as partes são combinadas no fim, porque os acumuladores implementam `IMergeableAccumulator` (`Merge`).
+Um agregado seu que só implementa `IAccumulator` continua funcionando, agregando em quem enumera.
+
+`AggregateBy(chave, coluna, agregado)` é o `GROUP BY` com uma agregação que guarda **um acumulador por grupo**, não
+as linhas: a memória cresce com os grupos. E `OrderBy(...).Take(n)` guarda só as n primeiras linhas num heap, em vez
+de ordenar a entrada inteira.
+
+Quantas vezes cada linha aparece nos três arquivos de log, agregado pelos dois leitores:
+
+```sql
+SELECT linha, COUNT(linha) FROM 'logs/**/*.txt' GROUP BY linha ORDER BY linha;
+```
+
+[//]: # (snippet: pkg-aggregateby)
+
+```csharp
+using MemQuery.Batch;
+
+var lote = FileBatch.Read(
+    FileSet.Glob("logs/**/*.txt"),
+    new Linhas(),
+    new FileBatchOptions { FileSystem = new ArquivosEmMemoria(), MaxDegreeOfParallelism = 2 });
+
+var resultado = lote.Data
+    .AggregateBy(l => l, l => l, Aggregators.Count<string>())        // cada leitor conta a sua parte
+    .OrderBy(p => p.Key)                                              // a ordem entre leitores não é garantida
+    .ToList();
+```
+
+[//]: # (result: pkg-aggregateby)
+
+| Key | Value |
+| --- | --- |
+| ERRO | 2 |
+| ok | 3 |
+
+![Agregação combinável: um acumulador por leitor, combinados no fim](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/agregacao-combinavel.svg)
+
+| Operação | Memória | Paralela num lote |
+| --- | --- | --- |
+| Agregado pronto (`Sum`, `Count`, `Average`, `StringAgg`...) | um acumulador por leitor | sim, sem `OrderBy` nem paginação |
+| Agregado seu com `IMergeableAccumulator` | idem | idem |
+| Agregado seu só com `IAccumulator` | um acumulador | não |
+| `AggregateBy` | um acumulador por grupo (por leitor) | sim, se o agregado é combinável |
+| `OrderBy(...).Skip(s).Take(n)` | s + n linhas | não (heap em quem enumera) |
+| `GroupBy`, `OrderBy` sem `Take` | a entrada | não (derrame em disco na entrega 8) |
+
+Para tornar um agregado seu combinável, implemente `Merge` somando o estado do outro acumulador ao seu. Valores
+nulos da coluna são ignorados, como no SQL, mas o grupo aparece com o resultado de um conjunto vazio.
 
 ## Desempenho, AOT e segurança
 

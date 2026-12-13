@@ -37,6 +37,14 @@ internal sealed record QueryState<T>(
     {
         // Com pushdown (ADR 0033), o WHERE roda dentro da origem, antes da fila de linhas do motor de lote.
         var rows = Source is IPushdownSource<T> pushdown ? Filtered(pushdown) : Filtered(Source);
+        // ORDER BY com FETCH FIRST: só as Skip + Take primeiras linhas ficam na memória (Top-N com heap, ADR 0034).
+        // Stryker disable once Equality : sem o heap, a ordenação completa dá o mesmo resultado; a diferença é só de memória.
+        var ordered = Orderings.Count > 0;
+        if (ordered && Take is { } first && (long)Skip + first <= Array.MaxLength)
+        {
+            return TopN.Page(rows, Skip, first, new OrderingComparer<T>(Orderings));
+        }
+
         rows = ApplyOrdering(rows);
 
         if (Skip != 0)   // nunca negativo (Skip valida)
@@ -59,6 +67,24 @@ internal sealed record QueryState<T>(
     /// <returns>A origem filtrada e projetada, ou <see langword="null"/> quando a projeção fica depois.</returns>
     public IEnumerable<TResult>? PushSelect<TResult>(Func<T, TResult> projection)
         => Orderings.Count == 0 && !HasPaging && Source is IPushdownSource<T> pushdown ? Filtered(pushdown).Select(projection) : null;
+
+    /// <summary>
+    /// Agregação empurrada para a origem (ADR 0034): cada leitor agrega a sua parte e as partes são combinadas. Só quando a
+    /// origem aceita <i>pushdown</i> e a consulta não tem <c>ORDER BY</c> (que muda o resultado de <c>STRING_AGG</c> e
+    /// afins) nem paginação.
+    /// </summary>
+    /// <returns>Se agregou; quando não, quem chamou agrega as linhas de <see cref="Execute"/>.</returns>
+    public bool TryPushAggregate<TState>(Func<TState> create, Action<TState, T> add, Action<TState, TState> merge, out TState result)
+    {
+        if (Orderings.Count == 0 && !HasPaging && Source is IPushdownSource<T> pushdown)
+        {
+            result = Filtered(pushdown).Aggregate(create, add, merge);
+            return true;
+        }
+
+        result = default!;
+        return false;
+    }
 
     private IEnumerable<T> Filtered(IEnumerable<T> rows)
         => Predicate is { } predicate ? rows.Where(row => predicate.Evaluate(row).IsTrue) : rows;

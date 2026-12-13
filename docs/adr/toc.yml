@@ -64,3 +64,5 @@
   href: 0032-limites-por-registro.md
 - name: "ADR 0033: pushdown de WHERE e SELECT para dentro dos leitores"
   href: 0033-pushdown-nos-leitores.md
+- name: "ADR 0034: agregação combinável, AggregateBy e Top-N com heap"
+  href: 0034-agregacao-combinavel.md

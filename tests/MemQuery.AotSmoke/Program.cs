@@ -117,6 +117,10 @@ try
     Confere("FromElementFiles", (notasLote.Data.Sum(), notasLote.SucceededCount, notasLote.FailedCount), (6, 1, 1));
     Confere("FromJsonLinesFiles", JsonQuery.FromJsonLinesFiles(FileSet.Glob(Path.Combine(pastaLote, "*.jsonl")), SmokeJson.Default.Int32).Data.Sum(), 3);
     Confere("CsvQuery.FromFiles", CsvQuery.FromFiles(FileSet.Glob(Path.Combine(pastaLote, "*.csv")), mapaCsv).Data.Count(), 2);
+    var porLoja = CsvQuery.FromFiles(FileSet.Glob(Path.Combine(pastaLote, "*.csv")), mapaCsv).Data
+        .AggregateBy(l => l.Loja, l => l.Loja, Aggregators.Count<string>()).OrderBy(p => p.Key).ToList();   // ADR 0034
+    Confere("AggregateBy num lote", string.Join(",", porLoja.Select(p => $"{p.Key}={p.Value}")), "Norte=1,Sul=1");
+    Confere("Top-N com heap", string.Join(",", Query.From([5, 1, 4, 2]).OrderBy(n => n).Skip(1).Take(2).ToList()), "2,4");
 }
 finally
 {

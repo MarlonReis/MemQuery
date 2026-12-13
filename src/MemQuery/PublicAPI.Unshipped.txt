@@ -759,3 +759,7 @@ static MemQuery.Batch.FileSet.Glob(string! pattern) -> MemQuery.Batch.FileSet!
 static MemQuery.Batch.FileSet.List(System.Collections.Generic.IEnumerable<string!>! paths) -> MemQuery.Batch.FileSet!
 static MemQuery.Batch.FileSet.Match(string! directory, System.Text.RegularExpressions.Regex! fileName, bool recursive = true) -> MemQuery.Batch.FileSet!
 static MemQuery.Batch.PhysicalFileSystem.Instance.get -> MemQuery.Batch.PhysicalFileSystem!
+MemQuery.IMergeableAccumulator<TValue, TResult>
+MemQuery.IMergeableAccumulator<TValue, TResult>.Merge(MemQuery.IMergeableAccumulator<TValue, TResult>! other) -> void
+MemQuery.Query<T>.AggregateBy<TKey, TProp, TResult>(System.Func<T, TKey>! keySelector, System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator) -> MemQuery.Query<System.Collections.Generic.KeyValuePair<TKey, TResult>>!
+MemQuery.Query<T>.AggregateBy<TKey, TProp, TResult>(System.Func<T, TKey>! keySelector, System.Linq.Expressions.Expression<System.Func<T, TProp?>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator) -> MemQuery.Query<System.Collections.Generic.KeyValuePair<TKey, TResult>>!
