@@ -75,6 +75,7 @@ public partial class DiagramsTests
     [Theory]
     [InlineData("xml-streaming", "0031-xml-em-streaming.md", "MemQuery.Xml")]
     [InlineData("limites-por-item", "0032-limites-por-registro.md", "MemQuery.Json,MemQuery.Csv")]
+    [InlineData("fromfiles-motor", "0029-leitura-em-massa-de-arquivos.md", "MemQuery")]
     public void Diagrama_DeEntrega_TemFonteSvgEApareceNoAdrENoReadme(string nome, string adr, string pacotes)
     {
         ArgumentNullException.ThrowIfNull(pacotes);

@@ -1,6 +1,7 @@
 # ADR 0029: leitura em massa de arquivos (`FromFiles`)
 
-- Status: aceito (desenho; o código vem nas entregas 4 e 5 do programa de processamento em massa).
+- Status: aceito. O motor no núcleo foi entregue na entrega 4 (2026-12-13, seção "Implementação do motor"); o
+  `FromFiles` de cada pacote de formato vem na entrega 5.
 - Data: 2026-12-08
 - Aceito em 2026-12-10 como parte do [ADR 0030: processamento em massa](0030-processamento-em-massa.md), que define o pipeline, o orçamento de memória e o roteiro.
 
@@ -196,3 +197,61 @@ classDiagram
 - `Data` só pode ser percorrido uma vez e as contagens só ficam finais depois disso (`IsCompleted`).
 - Novo código no núcleo (`FileBatch<T>`, `FileFailure`, `FileBatchOptions`, motor interno) e uma sobrecarga
   `FromFiles` em cada pacote de formato, todos com testes, XML docs e mutação no mesmo padrão do ADR 0026.
+
+## Implementação do motor (entrega 4)
+
+O motor ficou no núcleo, no namespace `MemQuery.Batch`, sem saber de formato nenhum. Os pacotes de formato vão
+chamá-lo na entrega 5; até lá, ele já serve para qualquer formato próprio.
+
+![Motor de lote: enumerador, filas limitadas e N leitores](../diagrams/fromfiles-motor.svg)
+
+Fonte: [fromfiles-motor.mmd](../diagrams/fromfiles-motor.mmd).
+
+| Tipo | O que é |
+| --- | --- |
+| `FileBatch.Read<T>(FileSet, IFileReader<T>, FileBatchOptions?)` | Ponto de entrada. Nada é lido na chamada. |
+| `FileSet` (abstrata) | Quais arquivos: `Glob(padrão)`, `Match(pasta, regex, recursive)` e `List(caminhos)`. Derivável para outro critério. |
+| `IFileReader<T>` (1 membro) | Como um `Stream` vira linhas. É o ponto de extensão dos formatos. |
+| `IFileSystem` (2 membros) e `PhysicalFileSystem` | Listar uma pasta e abrir um arquivo. Injetado nas opções, o que torna o motor testável sem disco. |
+| `FileBatch<T>` | `Data`, `SucceededCount`, `FailedCount`, `Fails`, `IsCompleted` e `Elapsed`. |
+| `FileFailure` | `Path`, `Reason`, `Exception` e `ItemsRead`. |
+| `FileBatchOptions` | `MaxDegreeOfParallelism`, `BufferSize`, `QueueCapacity`, `MaxRecordedFailures`, `FileSystem`, `TimeProvider`, `QueryOptions` e `CancellationToken`. |
+
+### O que mudou em relação ao desenho
+
+- **`Element` e `MaxCharactersPerDocument` saíram das opções do motor.** São do formato: o XML já tem
+  `XmlSourceOptions.MaxCharactersPerElement` (ADR 0031), e o JSON e o CSV têm limites por item e por registro
+  (ADR 0032). O `FromFiles` de cada pacote, na entrega 5, recebe as opções do formato.
+- **`PreserveOrder` não entrou.** Com `MaxDegreeOfParallelism = 1` a ordem é a dos arquivos e, dentro de cada um, a
+  do arquivo; com mais leitores, só a ordem dentro de cada arquivo é garantida. Quem precisa de ordem usa
+  `OrderBy` ou um leitor só.
+- **`Progress` virou `Elapsed` e contagens ao vivo.** As contagens e `Fails` podem ser lidas de outra thread durante
+  a leitura, e `Elapsed` mede o tempo com o `TimeProvider` injetado, o relógio que os testes controlam.
+- **Erro ao listar os arquivos** (pasta que não existe, permissão) vira uma `FileFailure` com o `Path` igual à
+  descrição do `FileSet` (o glob, por exemplo), e a leitura termina com o que foi listado até ali.
+
+### Regras de execução
+
+- Duas filas limitadas (`Channel` com `FullMode.Wait`): a de caminhos, com capacidade igual ao número de leitores, e
+  a de linhas, com `QueueCapacity`. Fila cheia faz quem escreve esperar, então nunca há mais que `QueueCapacity`
+  linhas lidas e não consumidas, mais uma por leitor esperando vaga.
+- **Vira falha:** toda exceção ao abrir ou ler um arquivo, menos `OutOfMemoryException` e o cancelamento do próprio
+  lote. Um `OperationCanceledException` lançado pelo leitor por outro motivo (um prazo interno dele) é falha do
+  arquivo.
+- **Propaga para quem enumera:** o `CancellationToken` das opções e a falta de memória. Os arquivos abertos são
+  fechados antes de a exceção chegar.
+- **Parar cedo** (`Take`, `First`, `Any`) cancela os leitores e espera que fechem os arquivos antes de devolver o
+  controle. O lote fica com `IsCompleted = false`.
+- `Data` é percorrido uma vez; a segunda enumeração lança `InvalidOperationException`, como a fonte de `Stream`.
+- O glob compara nomes de forma ordinal, com maiúsculas e minúsculas diferentes em todo sistema operacional, e aceita
+  `/` e `\` como separador. Colchetes (`[abc]`) não são curinga.
+
+### Testes
+
+- Suítes de contrato compartilhadas: `FileSystemContract` (o disco de verdade numa pasta temporária e o sistema de
+  arquivos em memória dos testes) e `FileReaderContract<T>`, que os pacotes de formato vão reaproveitar.
+- Concorrência determinística, sem `Thread.Sleep` e com o paralelismo fixado nas opções: três leitores só avançam
+  quando os três arquivos estão abertos ao mesmo tempo (`CountdownEvent`), nunca há mais que N arquivos abertos, a
+  fila de linhas nunca passa de `QueueCapacity` + 1 à frente de quem consome, e cancelar ou parar cedo deixa zero
+  arquivos abertos.
+

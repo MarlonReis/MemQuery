@@ -1,5 +1,5 @@
 flowchart LR
-    E["1. Enumerador de arquivos<br/>EnumerateFiles, glob ou regex<br/>manifesto e zone maps"]
+    E["1. Enumerador de arquivos<br/>FileSet: glob, regex ou lista<br/>(manifesto e zone maps: entrega 10)"]
     FC[["2. Fila de caminhos<br/>Channel limitado"]]
     subgraph L["3. N leitores (MaxDegreeOfParallelism)"]
         direction TB
@@ -26,5 +26,5 @@ flowchart LR
 
     classDef existe fill:#d9f2d9,stroke:#2e7d32,color:#1b3d1b
     classDef falta fill:#fde2c8,stroke:#e65100,color:#4a2300
-    class FL,R existe
-    class E,FC,L1,L2,OP,SP,F falta
+    class E,FC,FL,R,F existe
+    class L1,L2,OP,SP falta

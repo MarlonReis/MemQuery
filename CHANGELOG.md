@@ -4,6 +4,33 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Motor de leitura em massa no núcleo (entrega 4 de 10)
+
+Decisões no [ADR 0029](docs/adr/0029-leitura-em-massa-de-arquivos.md), seção "Implementação do motor".
+
+#### Adicionado
+
+- Namespace `MemQuery.Batch` no núcleo, só com a BCL: `FileBatch.Read<T>(FileSet, IFileReader<T>, FileBatchOptions?)`
+  lê muitos arquivos com N leitores e duas filas limitadas (`Channel` com `FullMode.Wait`) e entrega as linhas de
+  todos numa `Query<T>`, percorrida uma vez.
+- `FileSet.Glob` (`*`, `?` e `**`, com `/` ou `\`), `FileSet.Match` (regex sobre o nome do arquivo) e `FileSet.List`,
+  todos preguiçosos. `FileSet` é abstrata para outros critérios.
+- `IFileReader<T>` (o ponto de extensão dos formatos, 1 membro) e `IFileSystem` (2 membros), com
+  `PhysicalFileSystem.Instance` como padrão.
+- `FileBatch<T>`: `Data`, `SucceededCount`, `FailedCount`, `Fails`, `IsCompleted` e `Elapsed` (medido pelo
+  `TimeProvider` das opções). `FileFailure`: `Path`, `Reason`, `Exception` e `ItemsRead`.
+- `FileBatchOptions`: `MaxDegreeOfParallelism`, `BufferSize`, `QueueCapacity`, `MaxRecordedFailures`, `FileSystem`,
+  `TimeProvider`, `QueryOptions` e `CancellationToken`, validados no `init`.
+- Toda exceção ao abrir ou ler um arquivo vira `FileFailure`, menos a falta de memória e o cancelamento do lote, que
+  chegam a quem enumera depois que os arquivos abertos são fechados. Parar cedo (`Take`, `First`) também fecha tudo.
+- Testes: suítes de contrato `FileSystemContract` (disco e memória) e `FileReaderContract<T>`, glob e regex,
+  e concorrência determinística (N arquivos abertos ao mesmo tempo, nunca mais que N, fila de linhas limitada,
+  cancelamento e parada antecipada sem arquivo aberto).
+- Diagrama `docs/diagrams/fromfiles-motor` e a seção "Muitos arquivos: FileBatch" no README do `MemQuery`.
+- Os doc-tests compilam os exemplos com `MemQuery.Batch`, `System.IO` e `System.Threading` e ignoram as diretivas
+  `using` que o exemplo repete. O ADR 0026 aceita mais um mutante equivalente: o padrão `"*"` de
+  `Directory.EnumerateFiles`.
+
 ### Limites por registro no CSV e no JSON (entrega 3 de 10)
 
 Decisões no [ADR 0032](docs/adr/0032-limites-por-registro.md).
