@@ -31,7 +31,7 @@ dotnet add package MemQuery.Xml
 ```
 
 ```xml
-<PackageReference Include="MemQuery.Xml" Version="0.1.0" />
+<PackageReference Include="MemQuery.Xml" Version="0.2.0" />
 ```
 
 | Framework | Suporte |

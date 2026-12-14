@@ -29,7 +29,7 @@ dotnet add package MemQuery.Csv
 ```
 
 ```xml
-<PackageReference Include="MemQuery.Csv" Version="0.1.0" />
+<PackageReference Include="MemQuery.Csv" Version="0.2.0" />
 ```
 
 | Framework | Suporte |

@@ -44,7 +44,9 @@ pipeline do ADR 0030 prevê um manifesto para as duas coisas.
 - **Erros.** Um manifesto ilegível chega a quem enumera como foi lançado, na largada. Um erro no `Filter` ou numa
   coluna para o lote e chega como foi lançado, sem virar `FileFailure`, como o filtro do *pushdown* (ADR 0033).
 - **Versão 0.2.0.** As entregas 1 a 10 formam a versão 0.2.0: `CHANGELOG` com a seção da versão,
-  `PublicAPI.Unshipped.txt` movido para `PublicAPI.Shipped.txt` e `MinVerMinimumMajorMinor` em 0.2. Publicar é criar a
+  `PublicAPI.Unshipped.txt` movido para `PublicAPI.Shipped.txt`, `MinVerMinimumMajorMinor` em 0.2 e
+  `PackageValidationBaselineVersion` em 0.1.0, a versão publicada. As duas quebras de fonte da entrega 3 (os limites do
+  JSON e do CSV, ADR 0032) ficam aceitas em `CompatibilitySuppressions.xml` dos dois pacotes. Publicar é criar a
   tag `v0.2.0`, que dispara o `release.yml` (ADR 0012); isso fica para quem mantém o pacote.
 
 ## Alternativas descartadas

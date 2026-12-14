@@ -28,7 +28,7 @@ dotnet add package MemQuery.InPlace
 ```
 
 ```xml
-<PackageReference Include="MemQuery.InPlace" Version="0.1.0" />
+<PackageReference Include="MemQuery.InPlace" Version="0.2.0" />
 ```
 
 | Framework | Suporte |

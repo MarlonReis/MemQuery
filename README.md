@@ -7763,7 +7763,6 @@ Tudo o que está abaixo é comportamento atual, verificado no código e nos test
 
 | Limitação | Detalhe | Alternativa |
 | --- | --- | --- |
-| Pacotes ainda não publicados | a versão 0.1.0 não está no nuget.org | referenciar os projetos de `src/` (veja [Instalação](#instalação)) |
 | Badge de cobertura | o CI barra cobertura abaixo do mínimo, mas o percentual medido não é publicado num serviço externo; o badge mostra o mínimo exigido, não o valor atual | rodar `dotnet test --collect:"XPlat Code Coverage"` localmente |
 | XML sem streaming | `XmlQuery.FromXml` recebe a `string` do documento e lê tudo na memória | dividir o lote em documentos antes |
 | XML e JSON por reflexão | `XmlSource.As<T>()` e `JsonSource.As<T>()` têm `[RequiresUnreferencedCode]` e `[RequiresDynamicCode]` | `As(Func<string, T>)`, `As(JsonTypeInfo<T>)`, `AsDeserializable<T>()` |
@@ -7783,11 +7782,18 @@ Tudo o que está abaixo é comportamento atual, verificado no código e nos test
 
 ## Migração entre versões
 
-A primeira versão publicada será a **0.1.0**; ainda não há versões anteriores no NuGet. O projeto segue
+A **0.1.0** foi a primeira versão no NuGet; a **0.2.0** traz o processamento em massa (`FileBatch`, ADR 0030). O projeto segue
 [SemVer](https://semver.org/lang/pt-BR/): até a 1.0, uma versão menor pode quebrar compatibilidade, e toda quebra
 vai para o [CHANGELOG](CHANGELOG.md) com a ADR correspondente. A API pública é rastreada pelos arquivos
 `PublicAPI.Shipped.txt` e `PublicAPI.Unshipped.txt` de cada pacote, e o build falha se um membro público mudar sem
 atualizá-los.
+
+Da 0.1.0 para a 0.2.0, só os limites do JSON e do CSV mudaram (ADR 0032):
+
+| 0.1.0 | 0.2.0 | Como migrar |
+| --- | --- | --- |
+| `JsonSourceOptions.MaxBytes` (documento inteiro) | `JsonSourceOptions.MaxBytesPerItem` (por item, padrão 50 MB) | trocar o nome; para limitar o documento, limite o `Stream` |
+| `JsonSourceOptions.MaxItems` e `CsvOptions.MaxRecords` como `long` | `long?`, com padrão `null` (sem limite) | atribuir um valor para manter um limite |
 
 Para quem usava o código que deu origem à biblioteca, estas mudanças de comportamento são as que mais pedem atenção:
 

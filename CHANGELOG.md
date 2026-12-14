@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-12-14
+
+Processamento em massa (entregas 1 a 10 do [ADR 0030](docs/adr/0030-processamento-em-massa.md)): ler cerca de
+1200 GB de arquivos com 32 GB de RAM, com *pushdown*, agregação combinável, ordenação externa, Grace hash e manifesto.
+Quebras de fonte em relação à 0.1.0: `JsonSourceOptions.MaxBytes` virou `MaxBytesPerItem`, e
+`JsonSourceOptions.MaxItems` e `CsvOptions.MaxRecords` passaram a `long?` (entrega 3).
+
 ### Manifesto com *zone maps* e *checkpoint* para retomar (entrega 10 de 10)
 
 Decisões no [ADR 0037](docs/adr/0037-manifesto-e-checkpoint.md).
@@ -387,6 +394,8 @@ Decisões no ADR 0024.
   claro e para fundo escuro. O texto está convertido em curvas e não depende de fonte instalada.
 - Todos os pacotes levam o ícone (`PackageIcon`), e o `check_packages.py` passa a exigi-lo no `.nupkg` e no nuspec.
 - README abre com o logotipo, que acompanha o tema claro ou escuro do GitHub.
+
+## [0.1.0] - 2026-11-29
 
 ### Renomeação: FluentQuery passa a se chamar MemQuery
 
@@ -809,3 +818,7 @@ Mapa completo em `docs/cobertura-sql.md`; decisões no ADR 0009.
 - `GroupedQuery.Skip`/`Take` respeitam a ordem das chamadas e rejeitam negativos.
 - `WhereExists` e afins validam argumentos na construção.
 - `Matches` com timeout de Regex.
+
+[Não lançado]: https://github.com/MarlonReis/MemQuery/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/MarlonReis/MemQuery/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/MarlonReis/MemQuery/releases/tag/v0.1.0
