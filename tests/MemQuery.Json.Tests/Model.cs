@@ -54,6 +54,9 @@ internal sealed class TrickleStream(byte[] data, int chunk) : Stream
 
     public int Reads { get; private set; }
 
+    /// <summary>Bytes já entregues ao leitor.</summary>
+    public int BytesRead => _position;
+
     /// <summary>Maior buffer que o leitor já entregou ao stream: mostra quanta memória a leitura reservou.</summary>
     public int LargestBuffer { get; private set; }
 

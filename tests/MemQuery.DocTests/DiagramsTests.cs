@@ -16,6 +16,16 @@ public partial class DiagramsTests
 {
     private static string Pasta => Path.Combine(DocSources.RepositoryRoot, "docs", "diagrams");
 
+    /// <summary>A configuração do DocFX publica os diagramas para os links relativos dos ADRs.</summary>
+    [Fact]
+    public void Docfx_IncluiDiagramasComoRecursos()
+    {
+        var docfx = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "docs", "docfx.json"));
+
+        Assert.Contains("\"resource\"", docfx, StringComparison.Ordinal);
+        Assert.Contains("\"diagrams/**\"", docfx, StringComparison.Ordinal);
+    }
+
     /// <summary>Todo .mmd tem um SVG gerado da versão atual da fonte.</summary>
     [Fact]
     public void Svg_EstaAtualizadoComAFonte()
@@ -63,6 +73,37 @@ public partial class DiagramsTests
         var adr = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "docs", "adr", "0030-processamento-em-massa.md"));
         Assert.Contains($"(../diagrams/{nome}.svg)", adr, StringComparison.Ordinal);
         Assert.Contains($"(../diagrams/{nome}.mmd)", adr, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Os diagramas das entregas do processamento em massa existem com fonte e SVG, são explicados no ADR da entrega e
+    /// aparecem no README de cada pacote tocado pela URL absoluta que o nuget.org aceita.
+    /// </summary>
+    /// <param name="nome">Nome do diagrama, sem extensão.</param>
+    /// <param name="adr">Arquivo do ADR, em docs/adr.</param>
+    /// <param name="pacotes">Pacotes cujo README mostra o diagrama, separados por vírgula.</param>
+    [Theory]
+    [InlineData("xml-streaming", "0031-xml-em-streaming.md", "MemQuery.Xml")]
+    [InlineData("limites-por-item", "0032-limites-por-registro.md", "MemQuery.Json,MemQuery.Csv")]
+    [InlineData("fromfiles-motor", "0029-leitura-em-massa-de-arquivos.md", "MemQuery")]
+    [InlineData("pushdown", "0033-pushdown-nos-leitores.md", "MemQuery")]
+    [InlineData("agregacao-combinavel", "0034-agregacao-combinavel.md", "MemQuery")]
+    [InlineData("fromfiles-formatos", "0029-leitura-em-massa-de-arquivos.md", "MemQuery.Xml,MemQuery.Json,MemQuery.Csv")]
+    public void Diagrama_DeEntrega_TemFonteSvgEApareceNoAdrENoReadme(string nome, string adr, string pacotes)
+    {
+        ArgumentNullException.ThrowIfNull(pacotes);
+        Assert.True(File.Exists(Path.Combine(Pasta, nome + ".mmd")), $"{nome}.mmd não existe");
+        Assert.True(File.Exists(Path.Combine(Pasta, nome + ".svg")), $"{nome}.svg não existe (rode tools/gerar_diagramas.py)");
+
+        var texto = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "docs", "adr", adr));
+        Assert.Contains($"(../diagrams/{nome}.svg)", texto, StringComparison.Ordinal);
+        Assert.Contains($"(../diagrams/{nome}.mmd)", texto, StringComparison.Ordinal);
+
+        foreach (var pacote in pacotes.Split(','))
+        {
+            var readme = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "src", pacote, "README.md"));
+            Assert.Contains($"(https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/{nome}.svg)", readme, StringComparison.Ordinal);
+        }
     }
 
     /// <summary>SHA-256 da fonte com fins de linha LF, em hexadecimal maiúsculo (o mesmo cálculo do script).</summary>

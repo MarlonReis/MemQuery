@@ -2,9 +2,39 @@
 MemQuery.Xml.XmlDocumentSource<T>
 MemQuery.Xml.XmlDocumentSource<T>.Deserialize() -> T
 MemQuery.Xml.XmlDocumentSource<T>.FromItem() -> MemQuery.Query<T>!
+MemQuery.Xml.XmlElementSource<T>
+MemQuery.Xml.XmlElementSource<T>.AsQuery() -> MemQuery.Query<T>!
 MemQuery.Xml.XmlQuery
 MemQuery.Xml.XmlSource
 MemQuery.Xml.XmlSource.As<T>() -> MemQuery.Xml.XmlDocumentSource<T>!
 MemQuery.Xml.XmlSource.As<T>(System.Func<string!, T>! deserializer) -> MemQuery.Xml.XmlDocumentSource<T>!
+MemQuery.Xml.XmlSource.Elements<T>(string! localName) -> MemQuery.Xml.XmlElementSource<T>!
+MemQuery.Xml.XmlSource.Elements<T>(string! localName, System.Func<System.Xml.XmlReader!, T>! read) -> MemQuery.Xml.XmlElementSource<T>!
+MemQuery.Xml.XmlSource.Elements<T>(string! localName, string? xmlNamespace) -> MemQuery.Xml.XmlElementSource<T>!
+MemQuery.Xml.XmlSource.Elements<T>(string! localName, string? xmlNamespace, System.Func<System.Xml.XmlReader!, T>! read) -> MemQuery.Xml.XmlElementSource<T>!
 MemQuery.Xml.XmlSource.Xml.get -> string!
+MemQuery.Xml.XmlSourceOptions
+MemQuery.Xml.XmlSourceOptions.<Clone>$() -> MemQuery.Xml.XmlSourceOptions!
+MemQuery.Xml.XmlSourceOptions.Equals(MemQuery.Xml.XmlSourceOptions? other) -> bool
+MemQuery.Xml.XmlSourceOptions.MaxCharactersPerElement.get -> long
+MemQuery.Xml.XmlSourceOptions.MaxCharactersPerElement.init -> void
+MemQuery.Xml.XmlSourceOptions.MaxElements.get -> long?
+MemQuery.Xml.XmlSourceOptions.MaxElements.init -> void
+MemQuery.Xml.XmlSourceOptions.XmlSourceOptions() -> void
+override MemQuery.Xml.XmlSourceOptions.Equals(object? obj) -> bool
+override MemQuery.Xml.XmlSourceOptions.GetHashCode() -> int
+override MemQuery.Xml.XmlSourceOptions.ToString() -> string!
+static MemQuery.Xml.XmlQuery.FromXml(System.IO.Stream! xml) -> MemQuery.Xml.XmlSource!
+static MemQuery.Xml.XmlQuery.FromXml(System.IO.Stream! xml, MemQuery.Xml.XmlSourceOptions! options) -> MemQuery.Xml.XmlSource!
+static MemQuery.Xml.XmlQuery.FromXml(System.IO.TextReader! xml) -> MemQuery.Xml.XmlSource!
+static MemQuery.Xml.XmlQuery.FromXml(System.IO.TextReader! xml, MemQuery.Xml.XmlSourceOptions! options) -> MemQuery.Xml.XmlSource!
 static MemQuery.Xml.XmlQuery.FromXml(string! xml) -> MemQuery.Xml.XmlSource!
+static MemQuery.Xml.XmlQuery.FromXml(string! xml, MemQuery.Xml.XmlSourceOptions! options) -> MemQuery.Xml.XmlSource!
+static MemQuery.Xml.XmlSourceOptions.Default.get -> MemQuery.Xml.XmlSourceOptions!
+static MemQuery.Xml.XmlSourceOptions.operator !=(MemQuery.Xml.XmlSourceOptions? left, MemQuery.Xml.XmlSourceOptions? right) -> bool
+static MemQuery.Xml.XmlSourceOptions.operator ==(MemQuery.Xml.XmlSourceOptions? left, MemQuery.Xml.XmlSourceOptions? right) -> bool
+static MemQuery.Xml.XmlQuery.FromFiles<T>(MemQuery.Batch.FileSet! files, MemQuery.Batch.FileBatchOptions? options = null, MemQuery.Xml.XmlSourceOptions? xmlOptions = null) -> MemQuery.Batch.FileBatch<T>!
+static MemQuery.Xml.XmlQuery.FromElementFiles<T>(MemQuery.Batch.FileSet! files, string! element) -> MemQuery.Batch.FileBatch<T>!
+static MemQuery.Xml.XmlQuery.FromElementFiles<T>(MemQuery.Batch.FileSet! files, string! element, MemQuery.Batch.FileBatchOptions? options, MemQuery.Xml.XmlSourceOptions? xmlOptions) -> MemQuery.Batch.FileBatch<T>!
+static MemQuery.Xml.XmlQuery.FromElementFiles<T>(MemQuery.Batch.FileSet! files, string! element, System.Func<System.Xml.XmlReader!, T>! read) -> MemQuery.Batch.FileBatch<T>!
+static MemQuery.Xml.XmlQuery.FromElementFiles<T>(MemQuery.Batch.FileSet! files, string! element, System.Func<System.Xml.XmlReader!, T>! read, MemQuery.Batch.FileBatchOptions? options, MemQuery.Xml.XmlSourceOptions? xmlOptions) -> MemQuery.Batch.FileBatch<T>!

@@ -83,5 +83,49 @@ cerca de 7 minutos de leitura bruta num NVMe a 3 GB/s.
   Lines ou do CSV perde o resto daquele arquivo (as linhas já entregues ficam). O `FileBatch.Fails` do ADR 0029
   resolve isso.
 
+## Entrega 2: XML em lote em streaming
+
+[ADR 0031](../adr/0031-xml-em-streaming.md). O mesmo `xml-lote/` (63 arquivos, 1.015,3 MB), lido com
+`FileStream` (buffer de 128 KB, `SequentialScan`) + `XmlQuery.FromXml(stream).Elements<EventoRemuneracao>("evento")`
+em vez de `File.ReadAllText` + `As<Lote>()` (`Massa/LeitoresEmStreaming.cs`). BenchmarkDotNet `ShortRun`, classe
+`MassaXmlEmStreaming`, as duas variantes na mesma rodada (3 min 50 s), mesma máquina:
+
+| Cenário | Média | Erro (99,9%) | MB/s | Alocado | Gen2 | Pico de memória | Arquivos com falha | Rubricas |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hoje (`ReadAllText` + `As<Lote>()`) | 13,90 s | ±0,09 s | 73,0 | 5,8 GB | 110.000 | 271,8 MB | 4 | 11.367.906 |
+| Streaming (`Elements`) | 14,65 s | ±1,85 s | 69,3 | 3,5 GB (0,60×) | 2.000 | 95,1 MB | 4 | 12.186.005 |
+
+- **Memória:** 40% menos alocação, coletas de gen2 55 vezes menos frequentes e pico 2,9 vezes menor. O pico não
+  depende mais do tamanho do arquivo: o teste de volume lê 2 GB num `Stream` com o heap crescendo menos de 64 MB.
+- **Vazão:** 5% abaixo numa thread. A contagem de caracteres por nó (o limite por elemento) custa cerca de 8% sobre o
+  `ReadSubtree` puro (13,5 s medido com `--massa-medir`); a cópia de cada elemento, descartada, levava 21 s. Com o
+  arquivo inteiro numa `string`, o leitor de hoje não paga I/O durante o parse, o que esconde parte do custo dele.
+  O ganho de vazão vem do paralelismo das entregas 4 e 5, que só é seguro com o pico constante.
+- **Falhas:** os mesmos 4 arquivos truncados falham, mas o streaming entrega os eventos lidos antes do defeito
+  (12.186.005 rubricas, todas as do lote, contra 11.367.906 de hoje, que perde o arquivo inteiro).
+- **Limite:** lotes acima de 50 milhões de caracteres, que hoje nem leem, passam; o limite vale por elemento.
+
+Para medir de novo: `dotnet run -c Release -f net10.0 -- --massa-medir XmlEmLote streaming` (uma leitura) ou
+`--filter '*MassaXmlEmStreaming*'` (BenchmarkDotNet).
+
 O `budget.json` dos benchmarks guarda só razões MemQuery ÷ linha de base por categoria (sem limites de alocação);
 estes cenários não têm par, então não entram nele.
+
+## Entrega 3: limites por registro
+
+[ADR 0032](../adr/0032-limites-por-registro.md). O mesmo `jsonl/` (16 arquivos, 1.095,2 MB), lido com
+`JsonQuery.FromJsonLines(stream).As(JsonTypeInfo)` e as **opções padrão** (`Massa/LeitoresEmStreaming.cs`,
+`--massa-medir JsonLines padrao`), contra a linha de base, que precisava subir os limites ao máximo. Uma leitura de
+cada, mesma máquina, processos separados:
+
+| Cenário | Tempo | MB/s | Alocado | Pico de memória | Arquivos com falha | Rubricas |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Linha de base (limites no máximo) | 11,44 s | 95,8 | 2.915,9 MB | 725,2 MB¹ | 2 | 7.748.475 |
+| Opções padrão (limite por linha) | 12,25 s | 89,4 | 2.915,9 MB | 75,1 MB | 2 | 7.748.475 |
+
+¹ O primeiro processo também gerou os arquivos; o pico inclui a geração.
+
+- Com o padrão de antes (50 MB e 1.000.000 de linhas por documento), 15 dos 16 arquivos falhavam. Agora os 2 que
+  falham são os que têm defeito de formato, e as linhas anteriores ao defeito já foram entregues.
+- A vazão e a alocação não mudam: o limite por linha é uma comparação por leitura do `Stream`.
+

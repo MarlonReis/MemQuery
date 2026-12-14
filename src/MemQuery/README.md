@@ -17,6 +17,8 @@ escritos em C#, com a lógica de três valores do `NULL` e o resultado conferido
   operações de conjunto, `CASE`, funções de janela, CTE recursiva, `PIVOT` e DML funcional.
 - **Materialização direta:** `ToSet`, `ToMap`, `ToLookup`, `ToFrozenMap`, filas, pilhas, `ToAsyncEnumerable` e
   `ToChannel`, com política de chave repetida.
+- **Muitos arquivos em paralelo:** `FileBatch.Read` lê um glob, uma regex ou uma lista de arquivos com N leitores e
+  filas limitadas; cada arquivo ruim vira uma `FileFailure`, não uma exceção.
 - **Só a BCL:** nenhuma dependência externa, compatível com trimming e Native AOT.
 - **Analisadores incluídos:** MQ0001 a MQ0005 avisam sobre os erros mais comuns ao escrever consultas.
 
@@ -1410,6 +1412,192 @@ var naoCadastradas = Competencia.Itens()
 | --- | --- | --- | --- | --- |
 | PREMIO | TAB01 | 2002 | FOL202610-2002 | 350.00 |
 
+## Muitos arquivos: FileBatch
+
+`FileBatch.Read` lê muitos arquivos em paralelo e entrega as linhas de todos numa única `Query<T>`. Cada arquivo que
+falha (inexistente, ilegível, com conteúdo inválido) vira uma `FileFailure` em vez de uma exceção, e o lote segue.
+A memória fica limitada por duas filas: a de caminhos e a de linhas; cheia, ela faz os leitores esperarem, seja o
+lote de 1 GB ou de 1 TB. O formato entra por `IFileReader<T>`: o `MemQuery.Xml`, o `MemQuery.Json` e o
+`MemQuery.Csv` trazem o seu (`XmlQuery.FromFiles`, `JsonQuery.FromFiles`, `CsvQuery.FromFiles`), e um formato próprio cabe numa classe.
+
+Três arquivos de valores, um deles com uma linha inválida, lidos por dois leitores ao mesmo tempo, com a soma dos
+valores acima de R$ 1.000,00:
+
+```sql
+SELECT SUM(valor) AS total FROM 'folha-*.txt' WHERE valor > 1000;
+```
+
+[//]: # (snippet: pkg-fromfiles)
+
+```csharp
+using System.IO;
+using MemQuery.Batch;
+
+var pasta = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+Directory.CreateDirectory(pasta);                                     // na vida real, os arquivos já existem
+File.WriteAllText(Path.Combine(pasta, "folha-1001.txt"), "6500.00\n828.39");
+File.WriteAllText(Path.Combine(pasta, "folha-1002.txt"), "4200.00\n426.15\n252.00");
+File.WriteAllText(Path.Combine(pasta, "folha-2001.txt"), "3100.00\nsem valor\n186.00");   // a linha 2 não é número
+
+decimal? total;
+FileBatch<decimal> lote;
+try
+{
+    lote = FileBatch.Read(
+        FileSet.Glob(Path.Combine(pasta, "folha-*.txt")),            // glob: *, ? e ** (subpastas)
+        new ValoresPorLinha(),                                        // o formato: um decimal por linha
+        new FileBatchOptions { MaxDegreeOfParallelism = 2 });         // 2 arquivos ao mesmo tempo
+
+    total = lote.Data
+        .Where(v => v).GreaterThan(1000m)                             // WHERE valor > 1000
+        .Sum(v => v);                                                 // SUM(valor): lê cada arquivo uma vez
+}
+finally
+{
+    Directory.Delete(pasta, recursive: true);
+}
+
+var resultado = new { Total = total, Lidos = lote.SucceededCount, ComFalha = lote.FailedCount, LinhasAntesDoErro = lote.Fails[0].ItemsRead };
+
+/// <summary>Um valor decimal por linha; uma linha que não é número lança FormatException e vira FileFailure.</summary>
+public sealed class ValoresPorLinha : IFileReader<decimal>
+{
+    public IEnumerable<decimal> Read(Stream stream, string path)
+    {
+        using var texto = new StreamReader(stream, leaveOpen: true);   // quem abriu o Stream fecha
+        while (texto.ReadLine() is { } linha)
+        {
+            yield return decimal.Parse(linha, System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+}
+```
+
+[//]: # (result: pkg-fromfiles)
+
+| Total | Lidos | ComFalha | LinhasAntesDoErro |
+| --- | --- | --- | --- |
+| 13800.00 | 2 | 1 | 1 |
+
+O valor 3100,00 entra no total: as linhas lidas antes do erro ficam entregues, e `ItemsRead` diz quantas foram.
+`Data` é percorrido uma vez; as contagens só ficam finais com `IsCompleted`. Uma consulta que para cedo (`Take`,
+`First`, `Any`) fecha os arquivos abertos antes de devolver o controle.
+
+![Motor de lote: enumerador, filas limitadas e N leitores](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/fromfiles-motor.svg)
+
+| Opção (`FileBatchOptions`) | Padrão | O que controla |
+| --- | --- | --- |
+| `MaxDegreeOfParallelism` | número de processadores | Arquivos lidos ao mesmo tempo (1 ou 2 em HD mecânico; 1 mantém a ordem dos arquivos). |
+| `QueueCapacity` | 1024 | Linhas lidas e ainda não consumidas; cheia, os leitores esperam. |
+| `BufferSize` | 128 KB | Buffer de leitura de cada arquivo. |
+| `MaxRecordedFailures` | 10.000 | Falhas guardadas com detalhe em `Fails`; `FailedCount` é sempre exato. |
+| `FileSystem` | `PhysicalFileSystem.Instance` | De onde vêm os arquivos (`IFileSystem`). |
+| `TimeProvider` | `TimeProvider.System` | Relógio de `Elapsed`. |
+| `QueryOptions` | `MemQueryOptions.Default` | Opções da consulta `Data`. |
+| `CancellationToken` | `None` | Cancela: a enumeração lança `OperationCanceledException`. |
+
+### Filtro dentro dos leitores (pushdown)
+
+O `WHERE` e o `SELECT` de `lote.Data` rodam **dentro de cada leitor**, em paralelo, antes da fila de linhas: só a
+linha que passou, já projetada, ocupa a fila e chega a quem enumera. Não há método novo; a consulta decide sozinha e
+o resultado é o mesmo de filtrar depois, com a lógica de três valores de sempre. Um erro no filtro ou na projeção
+para o lote e chega como a exceção original, sem virar `FileFailure`.
+
+Três arquivos de log lidos por dois leitores, cada leitor descartando as linhas `ok` e projetando o que sobra:
+
+```sql
+SELECT linha, LENGTH(linha) AS tamanho FROM 'logs/**/*.txt' WHERE linha = 'ERRO';
+```
+
+[//]: # (snippet: pkg-pushdown)
+
+```csharp
+using MemQuery.Batch;
+
+var lote = FileBatch.Read(
+    FileSet.Glob("logs/**/*.txt"),
+    new Linhas(),                                                     // uma linha de texto por item
+    new FileBatchOptions { FileSystem = new ArquivosEmMemoria(), MaxDegreeOfParallelism = 2 });
+
+var resultado = lote.Data
+    .Where(l => l).EqualTo("ERRO")                                    // roda nos 2 leitores
+    .Select(l => new { Linha = l, Tamanho = l.Length })               // também: a fila só vê o que passou
+    .ToList();
+```
+
+[//]: # (result: pkg-pushdown)
+
+| Linha | Tamanho |
+| --- | --- |
+| ERRO | 4 |
+| ERRO | 4 |
+
+![Pushdown: WHERE e SELECT dentro de cada leitor](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/pushdown.svg)
+
+| Parte da consulta | Onde roda | Por quê |
+| --- | --- | --- |
+| `Where`, `And`, `Or`, grupos e `Filter` antes de `OrderBy` ou paginação | nos leitores | Não depende das outras linhas. |
+| `Select` antes de `OrderBy` ou paginação (e o `Where` depois dele) | nos leitores | Idem. |
+| `OrderBy`, `Skip`, `Take` e o que vem depois deles | em quem enumera | Precisam de todas as linhas, na ordem. |
+| Agregados combináveis (`Count`, `Sum`, `AggregateBy`...) sem `OrderBy` nem paginação | nos leitores | Cada leitor agrega a sua parte (ADR 0034). |
+| Outros agregados | em quem enumera | Recebem só as linhas que passaram. |
+
+Com `MaxDegreeOfParallelism` acima de 1, um `Filter` ou `Select` com um lambda que altera estado compartilhado
+precisa ser seguro para threads. `ItemsRead` continua contando os itens lidos do arquivo, inclusive os descartados.
+
+### Agregar sem guardar as linhas (AggregateBy e Top-N)
+
+Num lote, `Count`, `Sum`, `Average` e os demais agregados prontos rodam **dentro de cada leitor**: cada um agrega a
+sua parte e as partes são combinadas no fim, porque os acumuladores implementam `IMergeableAccumulator` (`Merge`).
+Um agregado seu que só implementa `IAccumulator` continua funcionando, agregando em quem enumera.
+
+`AggregateBy(chave, coluna, agregado)` é o `GROUP BY` com uma agregação que guarda **um acumulador por grupo**, não
+as linhas: a memória cresce com os grupos. E `OrderBy(...).Take(n)` guarda só as n primeiras linhas num heap, em vez
+de ordenar a entrada inteira.
+
+Quantas vezes cada linha aparece nos três arquivos de log, agregado pelos dois leitores:
+
+```sql
+SELECT linha, COUNT(linha) FROM 'logs/**/*.txt' GROUP BY linha ORDER BY linha;
+```
+
+[//]: # (snippet: pkg-aggregateby)
+
+```csharp
+using MemQuery.Batch;
+
+var lote = FileBatch.Read(
+    FileSet.Glob("logs/**/*.txt"),
+    new Linhas(),
+    new FileBatchOptions { FileSystem = new ArquivosEmMemoria(), MaxDegreeOfParallelism = 2 });
+
+var resultado = lote.Data
+    .AggregateBy(l => l, l => l, Aggregators.Count<string>())        // cada leitor conta a sua parte
+    .OrderBy(p => p.Key)                                              // a ordem entre leitores não é garantida
+    .ToList();
+```
+
+[//]: # (result: pkg-aggregateby)
+
+| Key | Value |
+| --- | --- |
+| ERRO | 2 |
+| ok | 3 |
+
+![Agregação combinável: um acumulador por leitor, combinados no fim](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/agregacao-combinavel.svg)
+
+| Operação | Memória | Paralela num lote |
+| --- | --- | --- |
+| Agregado pronto (`Sum`, `Count`, `Average`, `StringAgg`...) | um acumulador por leitor | sim, sem `OrderBy` nem paginação |
+| Agregado seu com `IMergeableAccumulator` | idem | idem |
+| Agregado seu só com `IAccumulator` | um acumulador | não |
+| `AggregateBy` | um acumulador por grupo (por leitor) | sim, se o agregado é combinável |
+| `OrderBy(...).Skip(s).Take(n)` | s + n linhas | não (heap em quem enumera) |
+| `GroupBy`, `OrderBy` sem `Take` | a entrada | não (derrame em disco na entrega 8) |
+
+Para tornar um agregado seu combinável, implemente `Merge` somando o estado do outro acumulador ao seu. Valores
+nulos da coluna são ignorados, como no SQL, mas o grupo aparece com o resultado de um conjunto vazio.
+
 ## Desempenho, AOT e segurança
 
 O MemQuery troca um pouco de velocidade pela semântica de SQL. Com 10 mil linhas (BenchmarkDotNet, .NET 8), a razão
@@ -1428,7 +1616,7 @@ de tempo frente ao equivalente em LINQ é:
   490 KB para 10 mil linhas, porque o índice guarda a posição de cada linha para `RIGHT` e `FULL JOIN`.
 - Monte a consulta uma vez e reutilize: `Query<T>` é imutável e os seletores compilados ficam em cache.
 - O pacote é marcado com `IsAotCompatible` e `IsTrimmable`; o build falha com qualquer aviso de trimming ou AOT.
-- O núcleo não lê arquivos nem executa código vindo dos dados. `Matches` (expressão regular do usuário) tem tempo
+- O núcleo só lê arquivos quando você pede, com `FileBatch.Read`, e não executa código vindo dos dados. `Matches` (expressão regular do usuário) tem tempo
   limite em `MemQueryOptions.RegexTimeout`, 1 segundo por padrão.
 
 Os números completos e o orçamento do CI estão no

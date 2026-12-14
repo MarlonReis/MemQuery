@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph L1["Leitor 1"]
+        direction TB
+        A1["linhas do arquivo<br/>(já filtradas)"] --> P1["acumulador parcial<br/>Add, sem trava"]
+    end
+    subgraph L2["Leitor N"]
+        direction TB
+        A2["linhas do arquivo<br/>(já filtradas)"] --> P2["acumulador parcial<br/>Add, sem trava"]
+    end
+    P1 --> M{"IMergeableAccumulator<br/>Merge, no fim"}
+    P2 --> M
+    M --> R["Result<br/>em quem chamou"]
+    N["acumulador sem Merge,<br/>ORDER BY ou paginação"] -. "agrega em quem enumera,<br/>como antes" .-> R
+    T["ORDER BY + Take(n)"] --> H[["heap de n linhas<br/>Top-N estável"]]

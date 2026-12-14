@@ -6,19 +6,25 @@ namespace MemQuery.Json.Internal;
 
 /// <summary>
 /// Janela de bytes ainda não consumidos de um documento JSON: o documento inteiro na memória, ou um buffer que cresce
-/// sob demanda lendo de um <see cref="Stream"/>. Aplica o limite de tamanho e remove o BOM UTF-8.
+/// sob demanda lendo de um <see cref="Stream"/>. Remove o BOM UTF-8 e, num <see cref="Stream"/>, nunca guarda mais que
+/// <see cref="JsonSourceOptions.MaxBytesPerItem"/> + 1 bytes pendentes (ADR 0032).
 /// </summary>
+/// <remarks>
+/// Quem lê só pede mais bytes (<see cref="Fill"/>) quando o que está pendente não forma um item inteiro: nesse momento
+/// os pendentes são o item atual e o que vem antes dele desde o último item confirmado. Por isso, mais que
+/// <c>MaxBytesPerItem</c> pendentes já é um item acima do limite, e a leitura para sem guardar o resto.
+/// </remarks>
 internal sealed class JsonWindow
 {
     private const int InitialBufferSize = 16 * 1024;
 
     private readonly Stream? _stream;
-    private readonly long _maxBytes;
+    private readonly long _maxBytesPerItem;
+    private readonly int _readCap;
     private ReadOnlyMemory<byte> _memory;
     private byte[] _buffer = [];
     private int _start;
     private int _end;
-    private long _totalRead;
     private bool _bomChecked;
     private long _line = 1;
     private long _position;
@@ -27,21 +33,17 @@ internal sealed class JsonWindow
     {
         _memory = memory;
         _stream = stream;
-        _maxBytes = options.MaxBytes;
+        _maxBytesPerItem = options.MaxBytesPerItem;
+        _readCap = (int)Math.Min(_maxBytesPerItem, Array.MaxLength);   // nenhum buffer passa de Array.MaxLength
         State = new JsonReaderState(ReaderOptions(options));
         if (stream is null)
         {
             IsFinal = true;
-            if (memory.Length > _maxBytes)
-            {
-                throw JsonErrors.TooLarge(_maxBytes);
-            }
-
             SkipBom();
         }
         else
         {
-            _buffer = new byte[(int)Math.Min(InitialBufferSize, Math.Max(_maxBytes, 4))];
+            _buffer = new byte[(int)Math.Min(InitialBufferSize, Math.Max(_maxBytesPerItem, 4))];
         }
     }
 
@@ -89,20 +91,24 @@ internal sealed class JsonWindow
         }
     }
 
+    /// <summary>Limite de bytes de um item (<see cref="JsonSourceOptions.MaxBytesPerItem"/>).</summary>
+    public long MaxBytesPerItem => _maxBytesPerItem;
+
     /// <summary>Lê mais bytes do <see cref="Stream"/>; devolve <see langword="false"/> quando já não há o que ler.</summary>
-    public bool Fill()
+    /// <param name="at">Caminho do valor sendo lido, para a mensagem de erro.</param>
+    /// <param name="line">Linha sendo lida (JSON Lines), para a mensagem de erro.</param>
+    /// <exception cref="JsonDeserializationException">Quando os bytes pendentes já passam de <see cref="MaxBytesPerItem"/>.</exception>
+    public bool Fill(string at, long? line = null)
     {
         if (IsFinal)
         {
             return false;
         }
 
-        // Stryker disable once Equality : com _start == 0 a cópia é de um trecho sobre ele mesmo; ">= 0" só copia à toa.
-        if (_start > 0)
+        Compact();
+        if (_end > _maxBytesPerItem)
         {
-            Buffer.BlockCopy(_buffer, _start, _buffer, 0, _end - _start);
-            _end -= _start;
-            _start = 0;
+            throw JsonErrors.TooLarge(at, _maxBytesPerItem, line);
         }
 
         // Stryker disable once Equality,Arithmetic : aqui _start é 0 (a janela acabou de ser compactada) e ler um byte a mais antes de olhar o BOM não muda o resultado.
@@ -120,6 +126,18 @@ internal sealed class JsonWindow
         return true;
     }
 
+    /// <summary>Move os bytes pendentes para o início do buffer: depois disso, <c>_end</c> é o total pendente.</summary>
+    private void Compact()
+    {
+        // Stryker disable once Equality : com _start == 0 a cópia é de um trecho sobre ele mesmo; ">= 0" só copia à toa.
+        if (_start > 0)
+        {
+            Buffer.BlockCopy(_buffer, _start, _buffer, 0, _end - _start);
+            _end -= _start;
+            _start = 0;
+        }
+    }
+
     /// <summary>Linha (a partir de 1) e posição em bytes (a partir de 0) do byte <paramref name="offset"/> da janela.</summary>
     public (long Line, long Position) Locate(int offset)
     {
@@ -133,22 +151,22 @@ internal sealed class JsonWindow
     {
         if (_end == _buffer.Length)
         {
-            // Stryker disable once Checked : o estouro exigiria um buffer acima de 1 GB, além de qualquer MaxBytes testável.
+            // Stryker disable once Checked : o estouro exigiria um buffer acima de 1 GB, além de qualquer MaxBytesPerItem testável.
             Array.Resize(ref _buffer, checked(_buffer.Length * 2));
         }
 
-        var read = _stream!.Read(_buffer, _end, _buffer.Length - _end);
+        // Nunca mais que MaxBytesPerItem + 1 pendentes (mais os 3 do BOM, antes de olhá-lo): o byte a mais é o que mostra
+        // que um item passou do limite, e lê-lo é o que distingue esse caso de um item exatamente no limite. A conta evita
+        // o estouro com long.MaxValue: o limite de leitura é o menor entre MaxBytesPerItem e Array.MaxLength, e
+        // Array.MaxLength + 4 ainda cabe num int.
+        var count = Math.Min(_buffer.Length - _end, _readCap - _end + 1 + (_bomChecked ? 0 : 3));
+        var read = _stream!.Read(_buffer, _end, count);
         if (read == 0)
         {
             IsFinal = true;
         }
 
         _end += read;
-        _totalRead += read;
-        if (_totalRead > _maxBytes)
-        {
-            throw JsonErrors.TooLarge(_maxBytes);
-        }
     }
 
     private void SkipBom()

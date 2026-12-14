@@ -1,0 +1,13 @@
+flowchart LR
+    A["FileSet<br/>Glob, Match ou List"] --> B["Enumerador<br/>IFileSystem.EnumerateFiles<br/>preguiçoso"]
+    B --> C[["Fila de caminhos<br/>Channel limitado a N"]]
+    C --> W1["Leitor 1"]
+    C --> W2["Leitor 2"]
+    C --> WN["Leitor N"]
+    W1 & W2 & WN --> R["IFileSystem.OpenRead<br/>+ IFileReader#lt;T#gt;.Read"]
+    R -- "linha" --> D[["Fila de linhas<br/>QueueCapacity: cheia, o leitor espera"]]
+    R -- "exceção" --> F["FileFailure<br/>Path, Reason, Exception, ItemsRead"]
+    D --> Q["FileBatch#lt;T#gt;.Data<br/>Query#lt;T#gt;: Where, Sum, Count..."]
+    F --> S["FileBatch#lt;T#gt;<br/>SucceededCount, FailedCount, Fails,<br/>IsCompleted, Elapsed"]
+    Q --> U["Aplicação"]
+    S --> U

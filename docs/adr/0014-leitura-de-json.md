@@ -66,7 +66,9 @@ Não há parâmetros opcionais: cada método tem a sobrecarga sem opções e a c
 
 - **No leitor:** `MaxDepth`, sem comentários e sem vírgula final. Valem em todos os caminhos, inclusive com um
   `JsonTypeInfo` cujo contexto permitiria comentários: quem tokeniza é o nosso leitor.
-- **Na janela:** `MaxBytes`. Um `Stream` sem fim para de ser lido assim que passa do limite.
+- **Na janela:** `MaxBytes`. Um `Stream` sem fim para de ser lido assim que passa do limite. (O
+  [ADR 0032](0032-limites-por-registro.md) trocou este limite por `MaxBytesPerItem`, que vale por item, e deixou
+  `MaxItems` sem limite por padrão.)
 - **Nos enumeradores:** `MaxItems`.
 - **Na reflexão:** opções próprias, com nomes sem diferenciar maiúsculas, `JsonNumberHandling.Strict`, sem
   comentários e com a mesma profundidade. `SerializerOptions` substitui essas opções inteiras.

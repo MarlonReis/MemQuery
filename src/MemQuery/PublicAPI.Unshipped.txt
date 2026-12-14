@@ -691,3 +691,75 @@ static MemQuery.RowChange<T>.operator ==(MemQuery.RowChange<T> left, MemQuery.Ro
 ~override MemQuery.MaterializationContext.ToString() -> string
 ~override MemQuery.RowChange<T>.Equals(object obj) -> bool
 ~override MemQuery.RowChange<T>.ToString() -> string
+MemQuery.Batch.FileBatch
+MemQuery.Batch.FileBatch<T>
+MemQuery.Batch.FileBatch<T>.Data.get -> MemQuery.Query<T>!
+MemQuery.Batch.FileBatch<T>.Elapsed.get -> System.TimeSpan
+MemQuery.Batch.FileBatch<T>.FailedCount.get -> long
+MemQuery.Batch.FileBatch<T>.Fails.get -> System.Collections.Generic.IReadOnlyList<MemQuery.Batch.FileFailure!>!
+MemQuery.Batch.FileBatch<T>.IsCompleted.get -> bool
+MemQuery.Batch.FileBatch<T>.SucceededCount.get -> long
+MemQuery.Batch.FileBatchOptions
+MemQuery.Batch.FileBatchOptions.<Clone>$() -> MemQuery.Batch.FileBatchOptions!
+MemQuery.Batch.FileBatchOptions.BufferSize.get -> int
+MemQuery.Batch.FileBatchOptions.BufferSize.init -> void
+MemQuery.Batch.FileBatchOptions.CancellationToken.get -> System.Threading.CancellationToken
+MemQuery.Batch.FileBatchOptions.CancellationToken.init -> void
+MemQuery.Batch.FileBatchOptions.Equals(MemQuery.Batch.FileBatchOptions? other) -> bool
+MemQuery.Batch.FileBatchOptions.FileBatchOptions() -> void
+MemQuery.Batch.FileBatchOptions.FileSystem.get -> MemQuery.Batch.IFileSystem!
+MemQuery.Batch.FileBatchOptions.FileSystem.init -> void
+MemQuery.Batch.FileBatchOptions.MaxDegreeOfParallelism.get -> int
+MemQuery.Batch.FileBatchOptions.MaxDegreeOfParallelism.init -> void
+MemQuery.Batch.FileBatchOptions.MaxRecordedFailures.get -> int
+MemQuery.Batch.FileBatchOptions.MaxRecordedFailures.init -> void
+MemQuery.Batch.FileBatchOptions.QueryOptions.get -> MemQuery.MemQueryOptions!
+MemQuery.Batch.FileBatchOptions.QueryOptions.init -> void
+MemQuery.Batch.FileBatchOptions.QueueCapacity.get -> int
+MemQuery.Batch.FileBatchOptions.QueueCapacity.init -> void
+MemQuery.Batch.FileBatchOptions.TimeProvider.get -> System.TimeProvider!
+MemQuery.Batch.FileBatchOptions.TimeProvider.init -> void
+MemQuery.Batch.FileFailure
+MemQuery.Batch.FileFailure.<Clone>$() -> MemQuery.Batch.FileFailure!
+MemQuery.Batch.FileFailure.Deconstruct(out string! Path, out string! Reason, out System.Exception! Exception, out long ItemsRead) -> void
+MemQuery.Batch.FileFailure.Equals(MemQuery.Batch.FileFailure? other) -> bool
+MemQuery.Batch.FileFailure.Exception.get -> System.Exception!
+MemQuery.Batch.FileFailure.Exception.init -> void
+MemQuery.Batch.FileFailure.FileFailure(string! Path, string! Reason, System.Exception! Exception, long ItemsRead) -> void
+MemQuery.Batch.FileFailure.ItemsRead.get -> long
+MemQuery.Batch.FileFailure.ItemsRead.init -> void
+MemQuery.Batch.FileFailure.Path.get -> string!
+MemQuery.Batch.FileFailure.Path.init -> void
+MemQuery.Batch.FileFailure.Reason.get -> string!
+MemQuery.Batch.FileFailure.Reason.init -> void
+MemQuery.Batch.FileSet
+MemQuery.Batch.FileSet.FileSet() -> void
+MemQuery.Batch.IFileReader<T>
+MemQuery.Batch.IFileReader<T>.Read(System.IO.Stream! stream, string! path) -> System.Collections.Generic.IEnumerable<T>!
+MemQuery.Batch.IFileSystem
+MemQuery.Batch.IFileSystem.EnumerateFiles(string! directory, bool recursive) -> System.Collections.Generic.IEnumerable<string!>!
+MemQuery.Batch.IFileSystem.OpenRead(string! path, int bufferSize) -> System.IO.Stream!
+MemQuery.Batch.PhysicalFileSystem
+MemQuery.Batch.PhysicalFileSystem.EnumerateFiles(string! directory, bool recursive) -> System.Collections.Generic.IEnumerable<string!>!
+MemQuery.Batch.PhysicalFileSystem.OpenRead(string! path, int bufferSize) -> System.IO.Stream!
+abstract MemQuery.Batch.FileSet.Enumerate(MemQuery.Batch.IFileSystem! fileSystem) -> System.Collections.Generic.IEnumerable<string!>!
+override MemQuery.Batch.FileBatchOptions.Equals(object? obj) -> bool
+override MemQuery.Batch.FileBatchOptions.GetHashCode() -> int
+override MemQuery.Batch.FileBatchOptions.ToString() -> string!
+override MemQuery.Batch.FileFailure.Equals(object? obj) -> bool
+override MemQuery.Batch.FileFailure.GetHashCode() -> int
+override MemQuery.Batch.FileFailure.ToString() -> string!
+static MemQuery.Batch.FileBatch.Read<T>(MemQuery.Batch.FileSet! files, MemQuery.Batch.IFileReader<T>! reader, MemQuery.Batch.FileBatchOptions? options = null) -> MemQuery.Batch.FileBatch<T>!
+static MemQuery.Batch.FileBatchOptions.Default.get -> MemQuery.Batch.FileBatchOptions!
+static MemQuery.Batch.FileBatchOptions.operator !=(MemQuery.Batch.FileBatchOptions? left, MemQuery.Batch.FileBatchOptions? right) -> bool
+static MemQuery.Batch.FileBatchOptions.operator ==(MemQuery.Batch.FileBatchOptions? left, MemQuery.Batch.FileBatchOptions? right) -> bool
+static MemQuery.Batch.FileFailure.operator !=(MemQuery.Batch.FileFailure? left, MemQuery.Batch.FileFailure? right) -> bool
+static MemQuery.Batch.FileFailure.operator ==(MemQuery.Batch.FileFailure? left, MemQuery.Batch.FileFailure? right) -> bool
+static MemQuery.Batch.FileSet.Glob(string! pattern) -> MemQuery.Batch.FileSet!
+static MemQuery.Batch.FileSet.List(System.Collections.Generic.IEnumerable<string!>! paths) -> MemQuery.Batch.FileSet!
+static MemQuery.Batch.FileSet.Match(string! directory, System.Text.RegularExpressions.Regex! fileName, bool recursive = true) -> MemQuery.Batch.FileSet!
+static MemQuery.Batch.PhysicalFileSystem.Instance.get -> MemQuery.Batch.PhysicalFileSystem!
+MemQuery.IMergeableAccumulator<TValue, TResult>
+MemQuery.IMergeableAccumulator<TValue, TResult>.Merge(MemQuery.IMergeableAccumulator<TValue, TResult>! other) -> void
+MemQuery.Query<T>.AggregateBy<TKey, TProp, TResult>(System.Func<T, TKey>! keySelector, System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator) -> MemQuery.Query<System.Collections.Generic.KeyValuePair<TKey, TResult>>!
+MemQuery.Query<T>.AggregateBy<TKey, TProp, TResult>(System.Func<T, TKey>! keySelector, System.Linq.Expressions.Expression<System.Func<T, TProp?>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator) -> MemQuery.Query<System.Collections.Generic.KeyValuePair<TKey, TResult>>!

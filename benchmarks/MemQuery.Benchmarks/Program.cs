@@ -15,7 +15,9 @@ using MemQuery.Benchmarks;
 //   dotnet run -c Release -f net8.0 -- --budget --short o mesmo, com menos iterações (CI)
 //   dotnet run -c Release -f net10.0 -- --massa-gerar [GB] [inválidos]   gera os arquivos do benchmark de massa (ADR 0030)
 //   dotnet run -c Release -f net10.0 -- --massa-medir <formato>          uma leitura de 1 GB: MB/s, alocação e pico
+//   dotnet run -c Release -f net10.0 -- --massa-medir XmlEmLote streaming  o XML em lote lido por elemento (ADR 0031)
 //   dotnet run -c Release -f net10.0 -- --filter '*MassaLinhaDeBase*'   a linha de base no BenchmarkDotNet (ShortRun)
+//   dotnet run -c Release -f net10.0 -- --filter '*MassaXmlEmStreaming*'  XML em lote: hoje × streaming (ShortRun)
 if (MemQuery.Benchmarks.Massa.ComandosDeMassa.Executar(args) is { } codigo)
 {
     return codigo;

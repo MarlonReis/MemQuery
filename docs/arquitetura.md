@@ -94,4 +94,5 @@ A lista completa está em `docs/adr/`. As decisões das fontes de dados: [0013](
 [0018](adr/0018-integracao-json-e-csv.md) (paridade, benchmarks e mutação). A meta de mutação e cobertura em
 100% em todos os pacotes está no [0026](adr/0026-mutacao-e-cobertura-em-100.md). O processamento em massa (1200 GB com 32 GB de
 RAM: pipeline, orçamento de memória e roteiro em 10 entregas) está no [0030](adr/0030-processamento-em-massa.md), com
-a API `FromFiles` no [0029](adr/0029-leitura-em-massa-de-arquivos.md).
+a API `FromFiles` no [0029](adr/0029-leitura-em-massa-de-arquivos.md) e o XML em streaming por elemento no
+[0031](adr/0031-xml-em-streaming.md).
