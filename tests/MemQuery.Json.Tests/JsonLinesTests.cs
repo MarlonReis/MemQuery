@@ -81,7 +81,7 @@ public class JsonLinesTests
     {
         var poucas = new JsonSourceOptions { MaxItems = 2 };
         var rasas = new JsonSourceOptions { MaxDepth = 1 };
-        var pequenas = new JsonSourceOptions { MaxBytes = 20 };
+        var pequenas = new JsonSourceOptions { MaxBytesPerItem = 20 };
 
         Assert.Throws<JsonDeserializationException>(() => JsonQuery.FromJsonLines(Medidas, poucas).As(TestJsonContext.Default.Medida).ToList());
         Assert.Throws<JsonDeserializationException>(() => JsonQuery.FromJsonLines("[[1]]\n", rasas).As(b => b.Length).ToList());

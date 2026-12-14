@@ -26,7 +26,7 @@ public sealed partial class Query<T>
     /// </example>
     [Pure]
     public TResult Aggregate<TProp, TResult>(Expression<Func<T, TProp>> column, IAggregator<TProp, TResult> aggregator)
-        => AggregateRows(AsEnumerable(), column, aggregator);
+        => AggregateColumn(column, aggregator);
 
     /// <summary>Como <see cref="Aggregate{TProp, TResult}(Expression{Func{T, TProp}}, IAggregator{TProp, TResult})"/>, para colunas anuláveis (<c>decimal?</c> com <c>Aggregators.Sum&lt;decimal&gt;()</c>).</summary>
     /// <typeparam name="TProp">Tipo da coluna, sem o <c>?</c>.</typeparam>
@@ -43,7 +43,7 @@ public sealed partial class Query<T>
     [Pure]
     public TResult Aggregate<TProp, TResult>(Expression<Func<T, TProp?>> column, IAggregator<TProp, TResult> aggregator)
         where TProp : struct
-        => AggregateRows(AsEnumerable(), column, new NullableAdapter<TProp, TResult>(aggregator ?? throw new ArgumentNullException(nameof(aggregator))));
+        => AggregateColumn(column, new NullableAdapter<TProp, TResult>(aggregator ?? throw new ArgumentNullException(nameof(aggregator))));
 
     /// <summary>Como o <c>Aggregate</c> com <c>FILTER</c>, para colunas anuláveis.</summary>
     /// <typeparam name="TProp">Tipo da coluna, sem o <c>?</c>.</typeparam>
@@ -63,22 +63,51 @@ public sealed partial class Query<T>
         where TProp : struct
         => Aggregate(column, new NullableAdapter<TProp, TResult>(aggregator ?? throw new ArgumentNullException(nameof(aggregator))), filter);
 
-    private TResult AggregateRows<TProp, TResult>(IEnumerable<T> rows, Expression<Func<T, TProp>> column, IAggregator<TProp, TResult> aggregator)
+    /// <summary>
+    /// Agrega a coluna; num lote de arquivos com acumulador combinável, cada leitor agrega a sua parte e as partes são
+    /// combinadas no fim (ADR 0034).
+    /// </summary>
+    private TResult AggregateColumn<TProp, TResult>(Expression<Func<T, TProp>> column, IAggregator<TProp, TResult> aggregator)
     {
         ArgumentNullException.ThrowIfNull(aggregator);
         var accessor = Column(column);
-        var accumulator = aggregator.CreateAccumulator();
+        return TryPushAggregate(aggregator, (accumulator, row) => AddValue(accumulator, accessor, row), out var pushed)
+            ? pushed
+            : AggregateRows(AsEnumerable(), accessor, aggregator);
+    }
 
+    private static TResult AggregateRows<TProp, TResult>(IEnumerable<T> rows, IColumnAccessor<T, TProp> accessor, IAggregator<TProp, TResult> aggregator)
+    {
+        var accumulator = aggregator.CreateAccumulator();
         foreach (var row in rows)
         {
-            var value = accessor.Get(row);
-            if (value.HasValue)
-            {
-                accumulator.Add(value.Value);
-            }
+            AddValue(accumulator, accessor, row);
         }
 
         return accumulator.Result;
+    }
+
+    private static void AddValue<TProp, TResult>(IAccumulator<TProp, TResult> accumulator, IColumnAccessor<T, TProp> accessor, T row)
+    {
+        var value = accessor.Get(row);
+        if (value.HasValue)
+        {
+            accumulator.Add(value.Value);
+        }
+    }
+
+    /// <summary>Agrega na origem quando ela aceita <i>pushdown</i> e o acumulador é combinável.</summary>
+    private bool TryPushAggregate<TValue, TResult>(IAggregator<TValue, TResult> aggregator, Action<IAccumulator<TValue, TResult>, T> add, out TResult result)
+    {
+        result = default!;
+        if (aggregator.CreateAccumulator() is not IMergeableAccumulator<TValue, TResult>
+            || !_state.TryPushAggregate<IMergeableAccumulator<TValue, TResult>>(() => (IMergeableAccumulator<TValue, TResult>)aggregator.CreateAccumulator(), add, static (total, part) => total.Merge(part), out var total))
+        {
+            return false;
+        }
+
+        result = total.Result;
+        return true;
     }
 
     /// <summary>
@@ -102,10 +131,11 @@ public sealed partial class Query<T>
     public TResult Aggregate<TProp, TResult>(Expression<Func<T, TProp>> column, IAggregator<TProp, TResult> aggregator, Func<Query<T>, Query<T>> filter)
     {
         var keep = PredicateCombiner.ToFunc(BuildCondition(filter, nameof(filter)));
+        ArgumentNullException.ThrowIfNull(aggregator);
 
         // O FILTER vale para a consulta inteira: não pode entrar na árvore do WHERE, onde a precedência
         // do AND o ligaria só ao último termo de um OR.
-        return AggregateRows(AsEnumerable().Where(keep), column, aggregator);
+        return AggregateRows(AsEnumerable().Where(keep), Column(column), aggregator);
     }
 
     /// <summary>Agrega as próprias linhas (por exemplo, <c>COUNT(*)</c> ou uma agregação sobre a linha inteira).</summary>
@@ -122,6 +152,11 @@ public sealed partial class Query<T>
     public TResult Aggregate<TResult>(IAggregator<T, TResult> aggregator)
     {
         ArgumentNullException.ThrowIfNull(aggregator);
+        if (TryPushAggregate(aggregator, static (accumulator, row) => accumulator.Add(row), out var pushed))
+        {
+            return pushed;
+        }
+
         var accumulator = aggregator.CreateAccumulator();
 
         foreach (var row in AsEnumerable())

@@ -19,7 +19,7 @@ namespace MemQuery.Csv;
 ///     .Sum(r =&gt; r.Get&lt;decimal&gt;("valor"));
 /// </code>
 /// </example>
-public static class CsvQuery
+public static partial class CsvQuery
 {
     /// <summary>FROM csv: começa uma consulta a partir de um texto CSV (RFC 4180).</summary>
     /// <param name="csv">Texto CSV.</param>

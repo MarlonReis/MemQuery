@@ -16,7 +16,7 @@ Respondemos em até 5 dias úteis com a avaliação e um prazo para a correção
 | ReDoS em `Matches` (regex do usuário) | Timeout obrigatório (`MemQueryOptions.RegexTimeout`, padrão 1 s) | `TextConditionExtensions.Matches` |
 | ReDoS em `SIMILAR TO` | `RegexOptions.NonBacktracking` (tempo linear) | `Internal/Text/SimilarToPattern.cs` |
 | ReDoS em `LIKE`/`ILIKE` | Casamento próprio, sem regex, em tempo linear | `Internal/Text/LikePattern.cs` |
-| XXE e bomba de entidades em XML | `DtdProcessing.Prohibit`, `XmlResolver = null`, `MaxCharactersFromEntities = 0`, limite de 50 milhões de caracteres | `MemQuery.Xml/XmlDeserializers.cs` |
+| XXE e bomba de entidades em XML | `DtdProcessing.Prohibit`, `XmlResolver = null`, `MaxCharactersFromEntities = 0` em toda entrada (`string`, `Stream`, `TextReader`), limite de 50 milhões de caracteres por elemento ou documento (`XmlSourceOptions`) | `MemQuery.Xml/Internal/XmlReaderFactory.cs` |
 | Recursão infinita em `WITH RECURSIVE` | Limite de iterações (`maxRecursion`, padrão 1000) com `RecursionLimitExceededException` | `Query.Recursive.cs` |
 | Dependências vulneráveis | `dotnet list package --vulnerable` no CI e Dependabot semanal | `.github/` |
 | Integridade do pacote | Build determinístico, SourceLink e símbolos `.snupkg` | `src/Directory.Build.props` |

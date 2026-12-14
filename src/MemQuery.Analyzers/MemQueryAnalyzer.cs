@@ -10,9 +10,11 @@ namespace MemQuery.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
 {
-    private static readonly ImmutableHashSet<string> ColumnStarters = ImmutableHashSet.Create("Where", "And", "Or");
+    // Array explícito: com params ReadOnlySpan<string>, o compilador guarda o array num campo estático criado sob
+    // demanda, e o coverlet conta esse "já criado?" como um ramo que nunca fecha.
+    private static readonly ImmutableHashSet<string> ColumnStarters = ImmutableHashSet.Create(new[] { "Where", "And", "Or" });
 
-    private static readonly ImmutableHashSet<string> BooleanCompletions = ImmutableHashSet.Create("IsTrue", "IsFalse", "Not", "Satisfies", "EqualTo", "NotEqualTo", "In", "IsNull", "IsNotNull", "IsDistinctFrom", "IsNotDistinctFrom");
+    private static readonly ImmutableHashSet<string> BooleanCompletions = ImmutableHashSet.Create(new[] { "IsTrue", "IsFalse", "Not", "Satisfies", "EqualTo", "NotEqualTo", "In", "IsNull", "IsNotNull", "IsDistinctFrom", "IsNotDistinctFrom" });
 
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =

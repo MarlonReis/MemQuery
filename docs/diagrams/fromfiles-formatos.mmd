@@ -1,0 +1,8 @@
+flowchart LR
+    X["XmlQuery.FromFiles#lt;T#gt;<br/>XmlQuery.FromElementFiles"] --> XR["XmlFileReader#lt;T#gt;<br/>FromXml(Stream) + As ou Elements"]
+    J["JsonQuery.FromFiles<br/>JsonQuery.FromJsonLinesFiles"] --> JR["JsonFileReader#lt;T#gt;<br/>FromJson ou FromJsonLines(Stream)"]
+    C["CsvQuery.FromFiles"] --> CR["CsvFileReader#lt;T#gt;<br/>FromCsv(Stream) + CsvMap"]
+    XR & JR & CR -- "implementam" --> I["IFileReader#lt;T#gt;<br/>(núcleo, MemQuery.Batch)"]
+    I --> M["FileBatch.Read<br/>N leitores, filas limitadas"]
+    DI["AddMemQuery<br/>IFileSystem + FileBatchOptions"] -. "opções" .-> M
+    M --> L["FileBatch#lt;T#gt;<br/>Data, Fails, contagens"]

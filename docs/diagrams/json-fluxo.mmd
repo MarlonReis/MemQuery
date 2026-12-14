@@ -9,6 +9,6 @@ flowchart TB
     TI --> SEL["FromArray(caminho) / FromItem()"]
     DS --> SEL
     RF --> SEL
-    SEL --> LIM["Limites: MaxDepth, MaxBytes, MaxItems"]
+    SEL --> LIM["Limites: MaxDepth, MaxBytesPerItem, MaxItems"]
     LIM --> Q["Query#lt;T#gt;"]
     LIM -.->|"JSON inválido ou limite"| ERR["JsonDeserializationException<br/>SQLSTATE 22032"]

@@ -1,20 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Benchmarks contra LINQ to Objects, System.Text.Json e CsvHelper. Uso no Program.cs; orçamento de regressão em budget.json (ADR 0012). -->
+  <!-- Benchmarks contra LINQ to Objects, System.Text.Json e CsvHelper, e a linha de base de leitura em massa (Massa/, ADR 0030). Uso no Program.cs; orçamento de regressão em budget.json (ADR 0012). -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <Optimize>true</Optimize>
     <!-- BenchmarkDotNet gera classes derivadas das classes de benchmark: elas precisam ser públicas e não seladas. -->
     <NoWarn>$(NoWarn);CA1515</NoWarn>
+    <!-- LibraryImport do getrusage (pico de memória no macOS, Massa/PicoDeMemoria.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="CsvHelper" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\MemQuery\MemQuery.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Csv\MemQuery.Csv.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Json\MemQuery.Json.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.Xml\MemQuery.Xml.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="budget.json" CopyToOutputDirectory="PreserveNewest" />

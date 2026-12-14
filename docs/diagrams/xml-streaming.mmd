@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor App as Aplicação
+    participant F as Stream (File.OpenRead)
+    participant R as XmlReader seguro
+    participant L as Leitor do elemento (ReadSubtree + contagem)
+    participant S as XmlSerializer em cache ou Func#lt;XmlReader, T#gt;
+    participant Q as Query#lt;T#gt;
+
+    App->>F: File.OpenRead("lote.xml")
+    App->>Q: XmlQuery.FromXml(stream).Elements#lt;Evento#gt;("evento").AsQuery()
+    Note over Q: nada foi lido ainda
+    App->>Q: Where(...).Sum(...)
+    Q->>R: XmlReader.Create(stream): DTD proibida, sem XmlResolver
+    loop um elemento #lt;evento#gt; por vez
+        R->>F: lê o próximo bloco
+        R->>R: avança até o próximo #lt;evento#gt;
+        alt passou de MaxElements
+            R-->>App: FormatException (nº do elemento, linha e coluna)
+        end
+        R->>L: ReadSubtree: o mesmo leitor, limitado ao elemento
+        L->>S: um nó por vez, contando os caracteres
+        alt passou de MaxCharactersPerElement ou o elemento não converte
+            L-->>App: FormatException (nº do elemento, linha e coluna)
+        else dentro do limite
+            S-->>Q: Evento
+            Q-->>App: soma o evento e descarta
+        end
+    end
+    Note over F: o Stream não é fechado e não pode ser lido de novo

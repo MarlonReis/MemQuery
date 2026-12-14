@@ -36,7 +36,7 @@ public class XmlTests
     {
         //Assert.Throws<FormatException>(() => XmlQuery.FromXml("<Pedido>").As<Pedido>().Deserialize());
         Assert.Throws<FormatException>(() => XmlQuery.FromXml("<Outro/>").As<Pedido>().Deserialize());
-        Assert.Throws<ArgumentNullException>(() => XmlQuery.FromXml(null!));
+        Assert.Throws<ArgumentNullException>(() => XmlQuery.FromXml((string)null!));
     }
 
     [Fact]

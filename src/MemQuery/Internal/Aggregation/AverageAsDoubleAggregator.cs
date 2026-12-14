@@ -11,7 +11,7 @@ internal sealed class AverageAsDoubleAggregator<TNumber> : IAggregator<TNumber, 
 
     public IAccumulator<TNumber, double?> CreateAccumulator() => new Accumulator();
 
-    private sealed class Accumulator : IAccumulator<TNumber, double?>
+    private sealed class Accumulator : IMergeableAccumulator<TNumber, double?>
     {
         private double _total;
         private long _count;
@@ -22,6 +22,13 @@ internal sealed class AverageAsDoubleAggregator<TNumber> : IAggregator<TNumber, 
         {
             _total += double.CreateChecked(value);
             _count++;
+        }
+
+        public void Merge(IMergeableAccumulator<TNumber, double?> other)
+        {
+            var parte = Mergeable.Same(this, other);
+            _total += parte._total;
+            _count += parte._count;
         }
     }
 }

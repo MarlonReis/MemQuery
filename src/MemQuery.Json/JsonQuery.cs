@@ -27,7 +27,7 @@ namespace MemQuery.Json;
 ///     .ToList();
 /// </code>
 /// </example>
-public static class JsonQuery
+public static partial class JsonQuery
 {
     /// <summary>FROM json: começa uma consulta a partir do texto de um documento JSON.</summary>
     /// <param name="json">Documento JSON.</param>
@@ -123,7 +123,7 @@ public static class JsonQuery
     /// using MemQuery.Json;
     ///
     /// var arquivo = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(lojasJson));
-    /// var fonte = JsonQuery.FromJson(arquivo, new JsonSourceOptions { MaxBytes = 1024 * 1024 });
+    /// var fonte = JsonQuery.FromJson(arquivo, new JsonSourceOptions { MaxBytesPerItem = 1024 * 1024 });
     /// </code>
     /// </example>
     [Pure]

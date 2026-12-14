@@ -18,8 +18,10 @@ limites seguros e um caminho completo para Native AOT.
 - **Caminho até o array:** `FromArray("$.eventos")` lê só o array dentro de um envelope; `FromItem()` e
   `Deserialize()` leem o documento inteiro.
 - **Fontes:** `string`, `ReadOnlyMemory<byte>` (UTF-8) e `Stream`, para JSON e para JSON Lines.
-- **Limites seguros por padrão:** profundidade 64, 50 MB e 1.000.000 de itens, sem comentários, sem vírgula final e
-  sem números entre aspas.
+- **Arquivos grandes em streaming:** `FromJson(Stream)` e `FromJsonLines(Stream)` leem um item por vez; os limites
+  valem por item, então a memória não cresce com o tamanho do arquivo.
+- **Limites seguros por padrão:** profundidade 64 e 50 MB por item (ou por linha), sem comentários, sem vírgula final
+  e sem números entre aspas. O documento não tem limite de tamanho: a memória fica no tamanho de um item.
 - **Erros com contexto:** `JsonDeserializationException` (SQLSTATE `22032`) traz o caminho, a linha, a posição e o
   tipo, sem expor o valor lido.
 
@@ -594,8 +596,8 @@ var resultado = tipados.Select(l => new { l.Cpf, l.VrLiq, Total = porDelegate.Su
 
 ### Limites de leitura
 
-`JsonSourceOptions` troca os limites: `MaxDepth`, `MaxBytes` e `MaxItems` (itens de um array ou linhas de JSON
-Lines). `SerializerOptions` só vale para `As<T>()`, o caminho com reflexão. Com `MaxItems = 3`, o S-1010 (15
+`JsonSourceOptions` troca os limites: `MaxDepth`, `MaxBytesPerItem` (bytes de cada item, de cada linha de JSON Lines
+ou do valor inteiro de `FromItem`) e `MaxItems` (itens de um array ou linhas de JSON Lines; sem limite por padrão). `SerializerOptions` só vale para `As<T>()`, o caminho com reflexão. Com `MaxItems = 3`, o S-1010 (15
 rubricas) é recusado:
 
 [//]: # (snippet: json-limites)
@@ -665,7 +667,7 @@ const string JSON = """
     ]
     """;
 
-var limites = new JsonSourceOptions { MaxItems = 3, MaxDepth = 32, MaxBytes = 1_000_000 };
+var limites = new JsonSourceOptions { MaxItems = 3, MaxDepth = 32, MaxBytesPerItem = 1_000_000 };
 string mensagem;
 try
 {
@@ -686,6 +688,151 @@ var resultado = mensagem;
 | --- |
 | 22032: O array em '$' passou do limite de 3 itens. Aumente JsonSourceOptions.MaxItems se o documento for confiável. |
 
+## Arquivos grandes
+
+`FromJson(Stream)` e `FromJsonLines(Stream)` leem em streaming: um item de `FromArray` ou uma linha de JSON Lines por
+vez, que a consulta usa e descarta. Os limites padrão valem **por item**, não pelo documento: um arquivo de 10 MB ou
+de 1 TB lê com as mesmas opções, e a memória fica no tamanho do maior item.
+
+Um arquivo de JSON Lines com três S-1200, lido com `File.OpenRead`, com a soma dos itens acima de R$ 1.000,00:
+
+```sql
+SELECT SUM(vrRubr) AS total FROM itens WHERE vrRubr > 1000;
+```
+
+[//]: # (snippet: pkg-json-arquivos-grandes)
+
+```csharp
+using System.IO;
+using ESocial;
+using ESocial.S1200;
+using MemQuery.Json;
+
+const string NDJSON = """
+    {"evtRemun":{"Id":"ID1973164820000002026110109000000001","ideEvento":{"perApur":"2026-10"},"ideTrabalhador":{"cpfTrab":"91234567016"},"dmDev":[{"ideDmDev":"FOL202610-1001","codCateg":101,"infoPerApur":{"ideEstabLot":[{"tpInsc":1,"nrInsc":"97316482000125","codLotacao":"ADM","remunPerApur":[{"matricula":"1001","itensRemun":[{"codRubr":"SAL","ideTabRubr":"TAB01","qtdRubr":220.0,"vrRubr":6500.0},{"codRubr":"INSS","ideTabRubr":"TAB01","fatorRubr":14.0,"vrRubr":828.39}]}]}]}}]}}
+    {"evtRemun":{"Id":"ID1973164820000002026110109000000002","ideEvento":{"perApur":"2026-10"},"ideTrabalhador":{"cpfTrab":"92345678119"},"dmDev":[{"ideDmDev":"FOL202610-1002","codCateg":101,"infoPerApur":{"ideEstabLot":[{"tpInsc":1,"nrInsc":"97316482000125","codLotacao":"ADM","remunPerApur":[{"matricula":"1002","itensRemun":[{"codRubr":"SAL","ideTabRubr":"TAB01","qtdRubr":220.0,"vrRubr":4200.0},{"codRubr":"INSS","ideTabRubr":"TAB01","fatorRubr":12.0,"vrRubr":426.15},{"codRubr":"VT","ideTabRubr":"TAB01","fatorRubr":6.0,"vrRubr":252.0}]}]}]}}]}}
+    {"evtRemun":{"Id":"ID1973164820000002026110109000000003","ideEvento":{"perApur":"2026-10"},"ideTrabalhador":{"cpfTrab":"93456789211"},"dmDev":[{"ideDmDev":"FOL202610-2001","codCateg":101,"infoPerApur":{"ideEstabLot":[{"tpInsc":1,"nrInsc":"97316482000206","codLotacao":"LOJA","remunPerApur":[{"matricula":"2001","itensRemun":[{"codRubr":"SAL","ideTabRubr":"TAB01","qtdRubr":220.0,"vrRubr":3100.0},{"codRubr":"INSS","ideTabRubr":"TAB01","fatorRubr":12.0,"vrRubr":306.89},{"codRubr":"VT","ideTabRubr":"TAB01","fatorRubr":6.0,"vrRubr":186.0}]}]}]}}]}}
+    """;
+
+var caminho = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+File.WriteAllText(caminho, NDJSON);                                   // na vida real, o arquivo já existe
+decimal? total;
+try
+{
+    using var arquivo = File.OpenRead(caminho);                       // quem abre o Stream fecha o Stream
+
+    total = JsonQuery.FromJsonLines(arquivo)                          // padrão: 50 MB por linha, sem limite de linhas
+        .As(S1200Json.Default.EventoS1200)                            // um S-1200 por vez
+        .SelectMany(e =>                                              // uma linha por itensRemun
+            from dm in e.EvtRemun.DmDev
+            from est in dm.InfoPerApur?.IdeEstabLot ?? []
+            from remun in est.RemunPerApur
+            from item in remun.ItensRemun
+            select item)
+        .Where(i => i.VrRubr).GreaterThan(1000m)                      // WHERE vrRubr > 1000
+        .Sum(i => i.VrRubr);                                          // SUM(vrRubr): lê o arquivo uma vez
+}
+finally
+{
+    File.Delete(caminho);
+}
+
+var resultado = new { Total = total };
+```
+
+[//]: # (result: pkg-json-arquivos-grandes)
+
+| Total |
+| --- |
+| 13800.0 |
+
+O `Stream` é percorrido uma vez: para usar o resultado mais de uma vez, materialize com `ToList()`.
+
+![Limites por item: a janela do JSON e o registro do CSV](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/limites-por-item.svg)
+
+### Opções de volume (`JsonSourceOptions`)
+
+| Opção | Padrão | O que limita |
+| --- | --- | --- |
+| `MaxBytesPerItem` | 50 MB | Bytes de cada item de `FromArray` (com a vírgula e os espaços antes dele), de cada linha de JSON Lines (sem o `\n`) ou do valor inteiro de `FromItem` e `Deserialize`. |
+| `MaxItems` | `null` (sem limite) | Itens de um array ou linhas de JSON Lines numa enumeração; use para recusar um upload maior que o esperado. |
+| `MaxDepth` | 64 | Profundidade de objetos e arrays de cada item. |
+
+### Garantia de memória
+
+Num `Stream`, a leitura nunca guarda mais que `MaxBytesPerItem` + 1 bytes pendentes: um item que não cabe para a
+leitura ali, sem ler o resto do item. Os itens já entregues ficam entregues. Um teste lê 200 MB de JSON Lines e 200
+MB de array, com mais de 2 milhões de itens cada, com as opções padrão, e exige que o heap não cresça mais de 64 MB.
+
+## Muitos arquivos: FromFiles
+
+`JsonQuery.FromFiles` lê os itens de um array de cada arquivo e `JsonQuery.FromJsonLinesFiles` uma linha por item, em
+streaming, de muitos arquivos ao mesmo tempo, com o motor `FileBatch` do núcleo. Um arquivo que falha vira uma
+`FileFailure` em `Fails` e o lote segue; os itens lidos antes do erro ficam entregues. Os limites de
+`JsonSourceOptions` valem por item, em cada arquivo. Sem reflexão: o tipo vem de um contexto gerado.
+
+Três arquivos de JSON Lines de lojas, um com uma linha inválida, com a soma do faturamento de Recife:
+
+```sql
+SELECT SUM(faturamento) AS total FROM 'lojas-*.jsonl' WHERE cidade = 'Recife';
+```
+
+[//]: # (snippet: pkg-json-fromfiles)
+
+```csharp
+using System.IO;
+using MemQuery.Batch;
+using MemQuery.Json;
+
+var pasta = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+Directory.CreateDirectory(pasta);                                     // na vida real, os arquivos já existem
+File.WriteAllText(Path.Combine(pasta, "lojas-1.jsonl"), "{\"nome\":\"Boa Viagem\",\"cidade\":\"Recife\",\"faturamento\":1200.50}\n{\"nome\":\"Ponta Negra\",\"cidade\":\"Natal\",\"faturamento\":800.00}\n");
+File.WriteAllText(Path.Combine(pasta, "lojas-2.jsonl"), "{\"nome\":\"Derby\",\"cidade\":\"Recife\",\"faturamento\":950.00}\n");
+File.WriteAllText(Path.Combine(pasta, "lojas-3.jsonl"), "{\"nome\":\"Casa Forte\",\"cidade\":\"Recife\",\"faturamento\":300.00}\n{quebrado\n");
+
+decimal? total;
+FileBatch<Loja> lote;
+try
+{
+    lote = JsonQuery.FromJsonLinesFiles(
+        FileSet.Glob(Path.Combine(pasta, "lojas-*.jsonl")),           // glob: *, ? e ** (subpastas)
+        ContextoJson.Default.Loja,                                    // contexto gerado: sem reflexão
+        new FileBatchOptions { MaxDegreeOfParallelism = 2 });         // 2 arquivos ao mesmo tempo
+
+    total = lote.Data
+        .Where(l => l.Cidade).EqualTo("Recife")                       // WHERE cidade = 'Recife'
+        .Sum(l => l.Faturamento);                                     // SUM(faturamento)
+}
+finally
+{
+    Directory.Delete(pasta, recursive: true);
+}
+
+var resultado = new { Total = total, Lidos = lote.SucceededCount, ComFalha = lote.FailedCount, LinhasAntesDoErro = lote.Fails[0].ItemsRead };
+```
+
+[//]: # (result: pkg-json-fromfiles)
+
+| Total | Lidos | ComFalha | LinhasAntesDoErro |
+| --- | --- | --- | --- |
+| 2450.50 | 2 | 1 | 1 |
+
+A loja Casa Forte, lida antes da linha inválida, entra no total. Para arquivos com um array, use
+`JsonQuery.FromFiles(files, typeInfo, "$.dados.itens")`: o caminho é validado na chamada.
+
+![Os pacotes de formato e o motor de lote: cada FromFiles traz o seu IFileReader](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/fromfiles-formatos.svg)
+
+| Opção (`FileBatchOptions`) | Padrão | O que controla |
+| --- | --- | --- |
+| `MaxDegreeOfParallelism` | número de processadores | Arquivos lidos ao mesmo tempo (1 mantém a ordem dos arquivos). |
+| `QueueCapacity` | 1024 | Itens lidos e ainda não consumidos; cheia, os leitores esperam. |
+| `BufferSize` | 128 KB | Buffer de leitura de cada arquivo. |
+| `MaxRecordedFailures` | 10.000 | Falhas guardadas com detalhe em `Fails`; `FailedCount` é sempre exato. |
+| `CancellationToken` | `None` | Cancela: a enumeração lança `OperationCanceledException`. |
+
+O sistema de arquivos, o relógio e as opções da consulta também vêm de `FileBatchOptions`; com
+`MemQuery.Extensions.DependencyInjection`, `AddMemQuery` registra um `FileBatchOptions` pronto.
+
 ## Desempenho, AOT e segurança
 
 - Os itens são lidos e desserializados um a um, durante a enumeração, sem montar antes a lista do array inteiro.
@@ -693,7 +840,7 @@ var resultado = mensagem;
   `InvalidOperationException`, então materialize o resultado (`ToList()`) se precisar dele mais de uma vez.
 - `As<T>()` usa reflexão e está marcado com `[RequiresUnreferencedCode]` e `[RequiresDynamicCode]`; o compilador avisa
   quando a aplicação usa trimming ou Native AOT. Os outros três caminhos não têm essas marcas.
-- Os limites (`MaxDepth`, `MaxBytes`, `MaxItems`) valem em todos os caminhos de leitura, inclusive com o contexto
+- Os limites (`MaxDepth`, `MaxBytesPerItem`, `MaxItems`) valem em todos os caminhos de leitura, inclusive com o contexto
   gerado. Aumente-os só para fontes confiáveis.
 - A mensagem de erro não inclui o valor lido, para não vazar dados de documentos sensíveis em logs.
 
