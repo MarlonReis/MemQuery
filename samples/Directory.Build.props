@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    Exemplos completos dos READMEs dos pacotes (ADR 0038). Cada projeto é um aplicativo de console como o do
+    "dotnet new console": usings implícitos e nullable ligados. O Program.cs aparece inteiro no README do pacote, e a
+    saída do console logo abaixo; o MemQuery.DocTests confere os dois.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

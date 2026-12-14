@@ -111,6 +111,127 @@ ORDER BY total DESC
 FETCH FIRST 3 ROWS ONLY;
 ```
 
+## Exemplo completo
+
+Consultas com WHERE, LEFT JOIN, GROUP BY, ORDER BY e erros com SQLSTATE sobre listas comuns, com a lógica de três valores do NULL. É um aplicativo de console inteiro: crie o projeto, instale o pacote e troque o `Program.cs` por este.
+
+```bash
+dotnet new console -n Exemplo
+cd Exemplo
+dotnet add package MemQuery
+```
+
+[//]: # (snippet: exemplo-completo)
+
+```csharp
+// Exemplo completo do MemQuery: consultas com a semântica do SQL sobre listas comuns do .NET.
+// Para rodar: dotnet new console -n Exemplo && cd Exemplo && dotnet add package MemQuery,
+// troque o Program.cs por este arquivo e rode dotnet run.
+using System.Globalization;
+using MemQuery;
+
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("pt-BR");   // valores com vírgula decimal na saída
+
+List<Departamento> departamentos =
+[
+    new(1, "Tecnologia"),
+    new(2, "Financeiro"),
+    new(3, "Jurídico"),
+];
+
+List<Funcionario> funcionarios =
+[
+    new(1, "Ana", DepartamentoId: 1, Salario: 12_000m, GerenteId: null),
+    new(2, "Bruno", DepartamentoId: 1, Salario: 8_500m, GerenteId: 1),
+    new(3, "Carla", DepartamentoId: 2, Salario: null, GerenteId: 1),      // salário ainda não informado (NULL)
+    new(4, "Diego", DepartamentoId: 2, Salario: 6_200m, GerenteId: 3),
+    new(5, "Elisa", DepartamentoId: null, Salario: 4_800m, GerenteId: 1), // sem departamento (NULL)
+];
+
+// 1. WHERE com a lógica de três valores: "Salario > 5000" é UNKNOWN para a Carla, que fica de fora,
+//    e o NOT também não a traz de volta, como no SQL.
+// SELECT nome FROM funcionarios WHERE salario > 5000
+var acimaDe5Mil = funcionarios.AsQuery().Where(f => f.Salario).GreaterThan(5_000m).Select(f => f.Nome).ToList();
+// SELECT nome FROM funcionarios WHERE NOT (salario > 5000)
+var naoAcimaDe5Mil = funcionarios.AsQuery().Where(f => f.Salario).Not().GreaterThan(5_000m).Select(f => f.Nome).ToList();
+Console.WriteLine($"Salário acima de 5 mil: {string.Join(", ", acimaDe5Mil)}");
+Console.WriteLine($"NOT (salário acima de 5 mil): {string.Join(", ", naoAcimaDe5Mil)}");
+
+// 2. LEFT JOIN: o lado que pode faltar chega como Maybe<T>, sem NullReferenceException.
+// SELECT f.nome, COALESCE(d.nome, '(sem departamento)') FROM funcionarios f LEFT JOIN departamentos d ON d.id = f.departamentoId
+var lotacao = funcionarios.AsQuery()
+    .LeftJoin(departamentos, f => f.DepartamentoId, d => d.Id,
+        (f, d) => $"{f.Nome} → {(d.HasValue ? d.Value.Nome : "(sem departamento)")}")
+    .ToList();
+Console.WriteLine($"Lotação: {string.Join("; ", lotacao)}");
+
+// 3. GROUP BY e HAVING; COUNT(salario) e SUM(salario) ignoram o NULL, como no SQL.
+// SELECT departamentoId, COUNT(*), COUNT(salario), SUM(salario) FROM funcionarios
+// WHERE departamentoId IS NOT NULL GROUP BY departamentoId HAVING COUNT(*) >= 2 ORDER BY departamentoId
+var porDepartamento = funcionarios.AsQuery()
+    .Where(f => f.DepartamentoId).IsNotNull()
+    .GroupBy(f => f.DepartamentoId)
+    .Having(g => g.Count() >= 2)
+    .Select(g => new { Departamento = g.Key, Pessoas = g.Count(), ComSalario = g.Count(f => f.Salario is not null), Folha = g.Sum(f => f.Salario) })
+    .OrderBy(x => x.Departamento)
+    .ToList();
+foreach (var d in porDepartamento)
+{
+    Console.WriteLine($"Departamento {d.Departamento}: {d.Pessoas} pessoas, {d.ComSalario} com salário, folha {d.Folha:N2}");
+}
+
+// 4. ORDER BY com NULLS LAST (o padrão do ANSI para o ASC) e paginação.
+// SELECT nome, salario FROM funcionarios ORDER BY salario DESC NULLS LAST FETCH FIRST 3 ROWS ONLY
+var maioresSalarios = funcionarios.AsQuery()
+    .OrderByDescending(f => f.Salario, NullOrdering.Last)
+    .Take(3)
+    .Select(f => $"{f.Nome} ({f.Salario:N2})")
+    .ToList();
+Console.WriteLine($"Maiores salários: {string.Join(", ", maioresSalarios)}");
+
+// 5. Materialização direta numa coleção do .NET, com a política para chave repetida.
+// SELECT id, nome FROM funcionarios  →  Dictionary<int, string>
+Dictionary<int, string> nomesPorId = funcionarios.AsQuery().ToMap(f => f.Id, f => f.Nome);
+Console.WriteLine($"Funcionário 4: {nomesPorId[4]}");
+
+// 6. Erros com a semântica do SQL: uma subconsulta escalar com mais de uma linha.
+try
+{
+    // SELECT (SELECT id FROM funcionarios WHERE gerenteId = 1)
+    var unico = funcionarios.AsQuery().Where(f => f.GerenteId).EqualTo(1).Select(f => f.Id).AsScalar();
+    Console.WriteLine($"Único subordinado: {unico.GetValueOrDefault()}");
+}
+catch (CardinalityViolationException e)
+{
+    Console.WriteLine($"SQLSTATE {e.SqlState}: {e.Message}");
+}
+
+/// <summary>Um departamento da empresa.</summary>
+internal sealed record Departamento(int Id, string Nome);
+
+/// <summary>Um funcionário; salário, departamento e gerente podem ser NULL.</summary>
+internal sealed record Funcionario(int Id, string Nome, int? DepartamentoId, decimal? Salario, int? GerenteId);
+```
+
+Saída de `dotnet run`:
+
+[//]: # (saida: exemplo-completo)
+
+```text
+Salário acima de 5 mil: Ana, Bruno, Diego
+NOT (salário acima de 5 mil): Elisa
+Lotação: Ana → Tecnologia; Bruno → Tecnologia; Carla → Financeiro; Diego → Financeiro; Elisa → (sem departamento)
+Departamento 1: 2 pessoas, 2 com salário, folha 20.500,00
+Departamento 2: 2 pessoas, 1 com salário, folha 6.200,00
+Maiores salários: Ana (12.000,00), Bruno (8.500,00), Diego (6.200,00)
+Funcionário 4: Diego
+SQLSTATE 21000: A subconsulta escalar devolveu mais de uma linha.
+```
+
+O mesmo programa está em
+[samples/MemQuery.Exemplo](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Exemplo); um teste compila, executa e
+confere este código e esta saída.
+
 ## Como o pacote se encaixa
 
 O núcleo não lê formatos: recebe qualquer `IEnumerable<T>`. Os pacotes de formato e de integração dependem dele.
@@ -1858,6 +1979,119 @@ catch (DuplicateKeyException e)
 | Excecao | SqlState | KeyText | RowNumber | Message |
 | --- | --- | --- | --- | --- |
 | DuplicateKeyException | 23505 | SAL | 7 | Chave duplicada: 'SAL' já apareceu antes da linha 7. Use DuplicateKeyPolicy.KeepFirst ou KeepLast se repetições são esperadas, ou ToLookup/ToMultiMap para agrupar. |
+
+## Referência da API
+
+Os tipos públicos do pacote, com a primeira frase da documentação XML. Cada membro tem a documentação completa, com
+exemplo e SQL equivalente, no IntelliSense e no [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
+
+[//]: # (api: inicio)
+
+### `MemQuery`
+
+| Tipo | Categoria | Descrição |
+| --- | --- | --- |
+| `AggregatorExtensions` | classe estática | Modificadores de agregação: `FILTER (WHERE ...)` e `DISTINCT`. |
+| `Aggregators` | classe estática | Agregações prontas do SQL, para usar com `Query<T>.Aggregate` ou como base de novas agregações. |
+| `AsyncMaterializationExtensions` | classe estática | Entrega as linhas de forma assíncrona: como `IAsyncEnumerable`, para `await foreach`, ou num `Channel` limitado, para um consumidor em outra tarefa (ADR 0019, D8 e D9). |
+| `BoolConditionExtensions` | classe estática | Operadores para colunas booleanas (`IS TRUE` / `IS FALSE`). |
+| `BufferMaterializationExtensions` | classe estática | Materialização em buffers: `BitArray`, `ArraySegment` e um `Span` do chamador. |
+| `CachingExpressionCompiler` | classe | Decorador que guarda as funções compiladas por igualdade estrutural da árvore de expressão: `f => f.Nome` escrito em dois lugares do código é compilado uma única vez. |
+| `CardinalityViolationException` | exceção | O comando afetaria a mesma linha mais de uma vez, ou uma subconsulta escalar devolveu mais de uma linha (SQLSTATE `21000`, cardinality violation). |
+| `Case` | classe estática | `CASE WHEN ... THEN ... ELSE ... END`, para usar dentro de `Select`. |
+| `CaseExpression<T, TResult>` | classe | Expressão CASE em construção (imutável). |
+| `CollectionConditionExtensions` | classe estática | Operadores para colunas de coleção (`CARDINALITY` do SQL): vazia, nula ou vazia, contagem. |
+| `Condition<T, TProp>` | classe | Condição em construção sobre uma coluna: complete com um operador (`EqualTo`, `Between`, `In`, `IsNull`...) para obter a consulta filtrada. |
+| `DateConditionExtensions` | classe estática | Operadores para colunas de data (`DateTime`). |
+| `DmlResult<T>` | classe | Resultado de um comando DML funcional (`INSERT`, `UPDATE`, `DELETE`, `UPSERT`, `MERGE`, `TRUNCATE`): a nova tabela e as linhas afetadas, como um `RETURNING`. |
+| `DuplicateKeyException` | exceção | Duas linhas têm a mesma chave num mapa com `DuplicateKeyPolicy.Throw` (SQLSTATE `23505`, unique violation), como uma restrição `UNIQUE` no banco. |
+| `DuplicateKeyPolicy` | enumeração | O que um mapa faz quando duas linhas têm a mesma chave. |
+| `FrameBound` | struct | Limite de um frame: `UNBOUNDED PRECEDING`, `n PRECEDING`, `CURRENT ROW`, `n FOLLOWING` ou `UNBOUNDED FOLLOWING`. |
+| `FrameExclusion` | enumeração | Cláusula `EXCLUDE` do frame. |
+| `FrameUnit` | enumeração | Unidade do frame de uma janela. |
+| `GroupedMaterializationExtensions` | classe estática | Materialização de uma consulta agrupada (`GroupedQuery`): um mapa da chave do grupo para um valor calculado, um multimapa com as linhas ou um `ILookup` (ADR 0019, D10). |
+| `GroupedQuery<TKey, T>` | classe | Resultado de `GROUP BY`: continue com `Having`, `OrderBy`/`ThenBy`, `Skip`/`Take` e `Select`. |
+| `GroupingRow<T, TKey1, TKey2, TKey3>` | classe | Uma linha de resultado de `GROUPING SETS`, `ROLLUP` ou `CUBE` com 3 coluna(s) de agrupamento. |
+| `GroupingRow<T, TKey1, TKey2>` | classe | Uma linha de resultado de `GROUPING SETS`, `ROLLUP` ou `CUBE` com 2 coluna(s) de agrupamento. |
+| `GroupingRow<T, TKey1>` | classe | Uma linha de resultado de `GROUPING SETS`, `ROLLUP` ou `CUBE` com 1 coluna(s) de agrupamento. |
+| `GuidConditionExtensions` | classe estática | Operadores para colunas `Guid`: o "vazio" é `Guid.Empty` (`00000000-0000-0000-0000-000000000000`), o valor que fica num identificador nunca atribuído. |
+| `IAccumulator<TValue, TResult>` | interface | Estado de uma agregação em andamento. |
+| `IAggregator<TValue, TResult>` | interface | Função de agregação (SUM, AVG, MIN, STRING_AGG...). |
+| `ICollectionMaterializer<T, TCollection>` | interface | Monta uma coleção a partir das linhas de uma consulta: o ponto de extensão de `Query.To`. |
+| `IColumnAccessor<T, TProp>` | interface | Lê o valor de uma coluna de uma linha, sem lançar exceção quando o caminho passa por nulos. |
+| `ICondition<T, TProp>` | interface | Contrato mínimo para criar operadores de coluna por extensão (princípio aberto/fechado): basta testar o valor não nulo com `ICondition.Satisfies`. |
+| `IExpressionCompiler` | interface | Compila seletores de coluna (`e => e.A.B`) em funções null-safe. |
+| `IMergeableAccumulator<TValue, TResult>` | interface | Acumulador que pode ser combinado com outro do mesmo agregado (ADR 0034): cada leitor do motor de lote agrega a sua parte em paralelo e as partes são somadas no fim, sem passar as linhas por uma thread só. |
+| `IQueryFactory` | interface | Cria consultas com opções definidas na raiz de composição (por exemplo, via injeção de dependência). |
+| `IValueOperator<TProp>` | interface | Operador de comparação aplicado ao valor (não nulo) de uma coluna: o ponto de extensão para novos operadores sem alterar o MemQuery (princípio aberto/fechado). |
+| `IWindowFunction<T, TResult>` | interface | Função de janela (`ROW_NUMBER`, `RANK`, `LAG`...): calcula um valor por linha de uma partição. |
+| `InvalidPatternException` | exceção | Padrão de `LIKE`, `ILIKE` ou `SIMILAR TO` inválido: escape no fim do padrão (SQLSTATE `22025`, invalid escape sequence) ou expressão mal formada (SQLSTATE `2201B`, invalid regular expression). |
+| `ListMaterializationExtensions` | classe estática | Materialização em listas e arrays: todas preservam a ordem da consulta (`ORDER BY`) e executam a consulta uma única vez. |
+| `MapMaterializationExtensions` | classe estática | Materialização em mapas: uma entrada por chave, como uma tabela com `UNIQUE(chave)`. |
+| `MaterializationContext` | struct | O que a consulta sabe no momento da materialização: a contagem de linhas, quando conhecida sem enumerar, e o comparador de texto (`MemQueryOptions.Collation`). |
+| `Maybe<T>` | struct | Valor lido de uma coluna, que pode estar presente, ser nulo ou estar ausente (um objeto intermediário do caminho era nulo). |
+| `MaybeExtensions` | classe estática | Conversões de `Maybe` para os tipos anuláveis do C#. |
+| `MemQueryException` | classe abstrata | Base dos erros de dados dos pacotes de entrada do MemQuery (`MemQuery.Json`, `MemQuery.Csv`): permite capturar qualquer falha de leitura ou desserialização num único `catch`. |
+| `MemQueryOptions` | classe | Configuração imutável do MemQuery (raiz de composição). |
+| `MergeBuilder<T, TSource, TKey>` | classe | Monta um `MERGE INTO destino USING origem ON chave`. |
+| `MultiMapMaterializationExtensions` | classe estática | Materialização em multimapas: várias linhas por chave, como `GROUP BY`. |
+| `NullKeyException` | exceção | Uma linha tem chave `NULL` num mapa, que não aceita chave nula (SQLSTATE `23502`, not null violation). |
+| `NullOrdering` | enumeração | Posição dos nulos na ordenação (`NULLS FIRST` / `NULLS LAST`). |
+| `NullSafeExpressionCompiler` | classe | Compilador sem cache: reescreve a árvore de forma null-safe e compila a cada chamada. |
+| `PivotRow<TKey, TColumn, TResult>` | classe | Uma linha de `PIVOT`: a chave da linha e um valor agregado por coluna. |
+| `Query` | classe estática | Pontos de entrada do MemQuery (cláusula `FROM`) e funções escalares estáticas. |
+| `Query<T>` | classe | Consulta fluente, imutável e adiada sobre uma sequência em memória, com semântica de SQL. |
+| `QueryExtensions` | classe estática | Extensões para iniciar consultas a partir de coleções. |
+| `QueryFactory` | classe | Implementação padrão de `IQueryFactory`. |
+| `QueryFlattenExtensions` | classe estática | Extensões de achatamento (UNNEST). |
+| `QueueMaterializationExtensions` | classe estática | Materialização em filas, pilhas e coleções concorrentes. |
+| `RecursionLimitExceededException` | exceção | Uma CTE recursiva (`WITH RECURSIVE`) passou do limite de iterações (SQLSTATE `54001`, statement too complex). |
+| `RowChange<T>` | struct | Uma linha alterada por `UPDATE`, `UPSERT` ou `MERGE`: o par `OLD`/`NEW` do `RETURNING`. |
+| `SetMaterializationExtensions` | classe estática | Materialização em conjuntos: cada valor uma vez, como `SELECT DISTINCT`. |
+| `SqlBool` | struct | Valor lógico de três estados do SQL: `TRUE`, `FALSE` ou `UNKNOWN` (lógica de Kleene). |
+| `SqlComparison` | enumeração | Operador de comparação usado com `ANY`/`ALL` (`coluna > ALL (...)`). |
+| `StringConditionExtensions` | classe estática | Operadores de texto para `ICondition` (LIKE, ILIKE, prefixo, sufixo, contém). |
+| `TextColumnsExtensions` | classe estática | Testes de vazio e de branco sobre várias colunas de texto de uma vez (como o `isAnyEmpty` e o `isNoneBlank` do Apache Commons). |
+| `TextConditionExtensions` | classe estática | Operadores de texto adicionais (REGEXP, vazio, nulo ou vazio, em branco, tamanho). |
+| `WindowFrame` | classe | Frame de uma função de janela: `{ROWS \| RANGE \| GROUPS} BETWEEN início AND fim [EXCLUDE ...]`. |
+| `WindowFunctions` | classe estática | Funções de janela prontas, para usar com `Query<T>.WithWindow`. |
+| `WindowPartition<T>` | classe | Uma partição de uma função de janela (`OVER (PARTITION BY ... ORDER BY ...)`), já ordenada. |
+| `WindowSpec<T, TOrder>` | classe | Janela nomeada (`WINDOW w AS (PARTITION BY ... ORDER BY ...)`): defina uma vez e reutilize em várias funções. |
+
+### `MemQuery.Batch`
+
+| Tipo | Categoria | Descrição |
+| --- | --- | --- |
+| `FileBatch` | classe estática | Ponto de entrada do motor de lote (ADR 0029): lê muitos arquivos em paralelo, com filas limitadas, e entrega as linhas de todos numa única `Query`. |
+| `FileBatch<T>` | classe | Um lote de arquivos lido por `FileBatch.Read`: as linhas de todos os arquivos em `FileBatch.Data`, e as contagens e falhas, atualizadas enquanto `FileBatch.Data` é percorrido. |
+| `FileBatchOptions` | record | Opções do motor de lote: quantos arquivos ler ao mesmo tempo, o tamanho das filas e dos buffers, onde ficam os arquivos, o relógio e o cancelamento. |
+| `FileFailure` | record | Um arquivo que não foi lido até o fim: o caminho, o motivo, a exceção original e quantas linhas saíram dele. |
+| `FileManifestStore` | classe | Manifesto num arquivo de texto (ADR 0037): uma linha por entrada, só acrescentada e gravada direto no disco. |
+| `FileSet` | classe abstrata | Quais arquivos ler: um caminho, um glob (`*`, `?` e `**`), uma expressão regular sobre o nome do arquivo ou uma lista pronta. |
+| `IFileReader<T>` | interface | Transforma o conteúdo de um arquivo em linhas. |
+| `IFileSystem` | interface | Acesso aos arquivos usado pelo motor de lote: listar uma pasta e abrir um arquivo para leitura. |
+| `IManifestStore` | interface | Onde o manifesto de um lote fica guardado (ADR 0037): uma entrada por arquivo lido por inteiro, só acrescentada. |
+| `IMemoryBudget` | interface | Orçamento de memória dividido pelos operadores que guardam linhas (ADR 0035): antes de guardar, o operador reserva; sem espaço, grava o que tem em disco temporário (spill) e libera. |
+| `IRowCodec<T>` | interface | Codec de linha binário (ADR 0035): grava e lê uma linha nos arquivos temporários do spill e estima quanto ela ocupa na memória, para o `IMemoryBudget`. |
+| `ITempStorage` | interface | Disco temporário do spill (ADR 0035): cria um arquivo de trabalho que some quando é fechado. |
+| `ManifestEntry` | classe | Um arquivo lido por inteiro, como o manifesto o guarda (ADR 0037): o caminho, quantas linhas o leitor devolveu e o zone map de cada coluna. |
+| `ManifestOptions<T>` | classe | O manifesto de um lote (ADR 0037): onde guardar, que colunas ganham zone map, se retoma do checkpoint e que arquivos já conhecidos pular pelo zone map. |
+| `MemoryBudget` | classe | `IMemoryBudget` com um limite fixo em bytes, seguro para vários operadores e threads ao mesmo tempo. |
+| `PhysicalFileSystem` | classe | O disco da máquina: `Directory.EnumerateFiles` e um `FileStream` com `FileOptions.SequentialScan`. |
+| `RowCodec` | classe estática | Codecs de linha prontos para os tipos simples, com os nomes dos tipos do SQL, e `RowCodec.Create` para os seus tipos (ADR 0035). |
+| `SpillOptions` | record | Opções do spill de uma consulta (ADR 0035): o orçamento de memória, o disco temporário e quantos arquivos juntar de uma vez no merge. |
+| `TempFileStorage` | classe | `ITempStorage` em arquivos de uma pasta, abertos com `FileOptions.DeleteOnClose`: o sistema operacional apaga o arquivo ao fechar, mesmo se o processo cair. |
+| `ZoneColumn<T>` | classe | Uma coluna com zone map no manifesto (ADR 0037): o nome gravado e como tirar o valor de cada linha lida, como `long`. |
+| `ZoneMap` | classe | O zone map de uma coluna num arquivo (ADR 0037): o menor e o maior valor não nulos e quantos nulos o arquivo tem. |
+
+### `MemQuery.Functions`
+
+| Tipo | Categoria | Descrição |
+| --- | --- | --- |
+| `DatePart` | enumeração | Parte de uma data, para `EXTRACT`, `DATE_TRUNC`, `DATEADD` e `DATEDIFF`. |
+| `SqlFunctions` | classe estática | Funções escalares do SQL para usar dentro das expressões de coluna, com a regra do SQL: argumento `NULL` produz `NULL` (exceto `SqlFunctions.Coalesce`, `SqlFunctions.ConcatWs`, `SqlFunctions.Greatest` e `SqlFunctions.Least`, que ignoram nulos, como no PostgreSQL). |
+
+[//]: # (api: fim)
 
 ## Pacotes relacionados e links
 

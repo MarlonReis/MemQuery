@@ -89,6 +89,113 @@ SELECT * FROM itens i
 WHERE NOT EXISTS (SELECT 1 FROM rubricas r WHERE r.codRubr = i.codRubr);
 ```
 
+## Exemplo completo
+
+Lê um CSV no padrão brasileiro com um mapa sem reflexão, pula a linha inválida registrando o erro, agrupa e grava o resultado em CSV. É um aplicativo de console inteiro: crie o projeto, instale o pacote e troque o `Program.cs` por este.
+
+```bash
+dotnet new console -n Exemplo
+cd Exemplo
+dotnet add package MemQuery.Csv
+```
+
+[//]: # (snippet: exemplo-completo)
+
+```csharp
+// Exemplo completo do MemQuery.Csv: ler CSV no padrão brasileiro, consultar com SQL e gravar o resultado em CSV.
+// Para rodar: dotnet new console -n Exemplo && cd Exemplo && dotnet add package MemQuery.Csv,
+// troque o Program.cs por este arquivo e rode dotnet run.
+using System.Globalization;
+using MemQuery;
+using MemQuery.Csv;
+
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("pt-BR");
+
+// Vendas exportadas por uma planilha brasileira: ';' como separador, vírgula decimal e data dd/MM/yyyy.
+// A linha 5 tem um valor que não é número.
+const string Vendas = """
+    data;loja;produto;quantidade;valor
+    02/10/2026;Centro;Café;3;12,50
+    02/10/2026;Norte;Café;1;12,50
+    03/10/2026;Centro;Pão de queijo;10;2,40
+    03/10/2026;Norte;Bolo;;dezoito
+    04/10/2026;Centro;Bolo;2;18,00
+    04/10/2026;Norte;Pão de queijo;6;2,40
+    """;
+
+// O mapa declara as colunas uma vez e serve para ler e para gravar, sem reflexão (compatível com Native AOT).
+var mapa = CsvMap.For<Venda>(m => m
+    .Column("data", v => v.Data)
+    .Column("loja", v => v.Loja)
+    .Column("produto", v => v.Produto)
+    .Column("quantidade", v => v.Quantidade)
+    .Column("valor", v => v.Valor)
+    .Reads(r => new Venda(
+        r.Get<DateOnly>("data"),
+        r["loja"]!,
+        r["produto"]!,
+        r.Get<int?>("quantidade"),                  // vazio vira NULL
+        r.Get<decimal>("valor"))));
+
+// Linhas que não convertem são puladas e registradas no relatório, em vez de interromper a leitura.
+var relatorio = new CsvReport();
+var opcoes = new CsvOptions
+{
+    Delimiter = ';',
+    Culture = CultureInfo.GetCultureInfo("pt-BR"),
+    OnInvalidRow = CsvInvalidRowHandling.Skip,
+    Report = relatorio,
+};
+
+// SELECT loja, SUM(quantidade * valor) AS total FROM vendas
+// WHERE quantidade IS NOT NULL GROUP BY loja ORDER BY total DESC
+var totalPorLoja = CsvQuery.FromCsv(Vendas, opcoes).As(mapa)
+    .Where(v => v.Quantidade).IsNotNull()
+    .GroupBy(v => v.Loja)
+    .Select(g => new TotalLoja(g.Key, g.Sum(v => v.Quantidade!.Value * v.Valor)))
+    .OrderByDescending(t => t.Total)
+    .ToList();
+
+foreach (var loja in totalPorLoja)
+{
+    Console.WriteLine($"{loja.Loja}: {loja.Total:C}");
+}
+
+foreach (var erro in relatorio.Errors)
+{
+    Console.WriteLine($"Linha {erro.LineNumber} ignorada (SQLSTATE {erro.SqlState}): {erro.Message}");
+}
+
+// O resultado volta para CSV no mesmo padrão brasileiro, pronto para abrir na planilha.
+var mapaTotais = CsvMap.For<TotalLoja>(m => m
+    .Column("loja", t => t.Loja)
+    .Column("total", t => t.Total));
+Console.Write(totalPorLoja.ToCsv(mapaTotais, CsvOptions.PtBr));
+
+/// <summary>Uma linha do arquivo de vendas.</summary>
+internal sealed record Venda(DateOnly Data, string Loja, string Produto, int? Quantidade, decimal Valor);
+
+/// <summary>O total vendido por uma loja.</summary>
+internal sealed record TotalLoja(string Loja, decimal Total);
+```
+
+Saída de `dotnet run`:
+
+[//]: # (saida: exemplo-completo)
+
+```text
+Centro: R$ 97,50
+Norte: R$ 26,90
+Linha 5 ignorada (SQLSTATE 22P04): Valor que não converte para Decimal (linha 5, registro 4, coluna 'valor').
+loja;total
+Centro;97,50
+Norte;26,90
+```
+
+O mesmo programa está em
+[samples/MemQuery.Csv.Exemplo](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Csv.Exemplo); um teste compila, executa e
+confere este código e esta saída.
+
 ## Como o pacote se encaixa
 
 O núcleo não conhece CSV. Este pacote lê e grava o texto, e o núcleo faz a consulta:
@@ -653,6 +760,33 @@ catch (CsvFormatException e)
 | Excecao | SqlState | LineNumber | RecordNumber | ColumnName | ColumnIndex | Message |
 | --- | --- | --- | --- | --- | --- | --- |
 | CsvFormatException | 22P04 | 5 | 4 | vrLiq | 6 | Valor que não converte para Decimal (linha 5, registro 4, coluna 'vrLiq'). |
+
+## Referência da API
+
+Os tipos públicos do pacote, com a primeira frase da documentação XML. Cada membro tem a documentação completa, com
+exemplo e SQL equivalente, no IntelliSense e no [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
+
+[//]: # (api: inicio)
+
+### `MemQuery.Csv`
+
+| Tipo | Categoria | Descrição |
+| --- | --- | --- |
+| `CsvColumnAttribute` | classe | Liga uma propriedade ou um parâmetro de construtor a uma coluna do CSV, pelo nome no cabeçalho ou pela posição. |
+| `CsvFormatException` | exceção | O CSV está mal formado, passou de um limite ou um campo não pôde ser convertido (SQLSTATE `22P04`, bad copy file format, o código do PostgreSQL para `COPY` com arquivo inválido). |
+| `CsvInvalidRowHandling` | enumeração | O que fazer com uma linha inválida: número errado de colunas, aspas fora do lugar ou valor que não converte. |
+| `CsvMap` | classe estática | Cria um `CsvMap`: o mapeamento explícito, compatível com trimming e Native AOT. |
+| `CsvMap<T>` | classe | Mapeamento explícito entre `T` e colunas CSV, sem reflexão. |
+| `CsvOptions` | classe | Formato e limites da leitura de CSV. |
+| `CsvQuery` | classe estática | Ponto de entrada para consultas sobre CSV: `CsvQuery.FromCsv(texto).AsRows()`. |
+| `CsvRecord` | classe | O registro que está sendo lido, entregue aos mapeamentos (`CsvSource.As`, `CsvMap` e `ICsvRecord`). |
+| `CsvReport` | classe | Relatório das linhas puladas com `CsvInvalidRowHandling.Skip`: um `CsvFormatException` por linha, com linha, registro e coluna. |
+| `CsvRow` | classe | Uma linha do CSV como dicionário somente leitura: nome da coluna (sem diferenciar maiúsculas) para o texto do campo. |
+| `CsvSource` | classe | CSV ainda não lido. |
+| `CsvWriting` | classe estática | `ToCsv`: grava itens como CSV (RFC 4180) com um `CsvMap`, com proteção contra injeção de fórmulas (`CsvOptions.EscapeFormulas`). |
+| `ICsvRecord<TSelf>` | interface | Tipo que sabe se ler de um registro CSV, sem reflexão: compatível com trimming e Native AOT. |
+
+[//]: # (api: fim)
 
 ## Pacotes relacionados e links
 

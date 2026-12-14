@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Fora do repositório, troque a referência ao projeto por: dotnet add package MemQuery.Extensions.DependencyInjection -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MemQuery.Extensions.DependencyInjection\MemQuery.Extensions.DependencyInjection.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+</Project>

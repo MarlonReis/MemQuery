@@ -4,6 +4,18 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Documentação de referência dos pacotes no NuGet
+
+Decisões no [ADR 0038](docs/adr/0038-documentacao-de-referencia-dos-pacotes.md).
+
+#### Adicionado
+
+- Seção "Exemplo completo" no README de cada pacote: um aplicativo de console inteiro, sem os modelos do eSocial, com
+  os comandos para criar o projeto e a saída do console. Os programas ficam em `samples/<Pacote>.Exemplo`, entram na
+  solução e um teste compila, executa e confere código e saída.
+- Seção "Referência da API" no README de cada pacote: os tipos públicos por namespace, com a categoria e a primeira
+  frase da documentação XML, gerada e conferida por teste (`MQ_ATUALIZAR_README=1` regenera).
+
 ## [0.2.0] - 2026-12-14
 
 Processamento em massa (entregas 1 a 10 do [ADR 0030](docs/adr/0030-processamento-em-massa.md)): ler cerca de

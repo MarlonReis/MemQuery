@@ -222,6 +222,13 @@ cd MemQuery
 dotnet test tests/MemQuery.DocTests   # compila os exemplos e confere cada tabela de resultado
 ```
 
+Para um programa inteiro, sem os modelos do eSocial, cada pacote tem um aplicativo de console em
+[`samples`](samples/README.md), o mesmo da seção "Exemplo completo" do README do pacote:
+
+```bash
+dotnet run --project samples/MemQuery.Csv.Exemplo
+```
+
 ## Início rápido em 5 minutos
 
 Os três passos abaixo partem do texto que chega ao sistema: o XML de um S-1200, um CSV com os itens de remuneração
@@ -7753,7 +7760,8 @@ Sim, com as ressalvas da tabela em [Trimming e Native AOT](#trimming-e-native-ao
 
 Não. Eles ficam no projeto de testes da documentação (`tests/MemQuery.DocTests/ESocial`) para mostrar a
 biblioteca num domínio real. Você pode copiá-los ou gerá-los de novo com `tools/esocial/gerar_modelos.py`, mas eles
-não são publicados no NuGet nem validados contra todas as regras do eSocial (só contra o XSD).
+não são publicados no NuGet nem validados contra todas as regras do eSocial (só contra o XSD). Para começar sem
+eles, use os exemplos completos de [`samples`](samples/README.md), que só dependem do pacote.
 
 </details>
 
@@ -7843,7 +7851,7 @@ dotnet test
 | `MemQuery.Json.Tests`, `MemQuery.Csv.Tests` | leitura, mapeamento e escrita: unidade, propriedade (FsCheck), segurança e concorrência |
 | `MemQuery.ParityTests` | mesmo resultado que o SQLite para cada recurso |
 | `MemQuery.ArchitectureTests` | regras SOLID e de dependência |
-| `MemQuery.DocTests` | todos os exemplos dos XML docs e os blocos `csharp` do Markdown compilam e rodam; cada exemplo deste README e dos READMEs dos pacotes devolve a tabela mostrada |
+| `MemQuery.DocTests` | todos os exemplos dos XML docs e os blocos `csharp` do Markdown compilam e rodam; cada exemplo deste README e dos READMEs dos pacotes devolve a tabela mostrada; o exemplo completo e a referência da API de cada README de pacote batem com `samples/` e com os XML docs |
 | `MemQuery.Analyzers.Tests` | diagnósticos e correções MQ0001 a MQ0005 |
 | `MemQuery.AotSmoke` | binário Native AOT que exercita a API (no CI) |
 
@@ -7856,9 +7864,12 @@ de apoio (`Rubrica`, `ItemRemuneracao`, `Folha`, os modelos `EventoS1010`, `Even
 1. Edite o bloco no README.
 2. Atualize as tabelas de resultado:
    `MQ_ATUALIZAR_README=1 dotnet test tests/MemQuery.DocTests --filter Results_AreTheOnesInTheReadme`.
-3. Rode `dotnet test`: `ReadmeTests` falha se um exemplo não compilar, se uma tabela não bater com o resultado ou
+3. Se mudou um exemplo completo (`samples/<Pacote>.Exemplo`) ou o resumo de um tipo público, regenere o código, a
+   saída e a referência da API dos READMEs dos pacotes com `MQ_ATUALIZAR_README=1 dotnet test tests/MemQuery.DocTests
+   --filter "FullyQualifiedName~ExemplosCompletos|FullyQualifiedName~ReferenciaDaApi"` ([ADR 0038](docs/adr/0038-documentacao-de-referencia-dos-pacotes.md)).
+4. Rode `dotnet test`: `ReadmeTests` falha se um exemplo não compilar, se uma tabela não bater com o resultado ou
    se um trecho de apoio não bater com o código.
-4. Rode as verificações do Markdown: `npx markdownlint-cli2 README.md`,
+5. Rode as verificações do Markdown: `npx markdownlint-cli2 README.md`,
    `python3 -I tools/verificar_links.py README.md`, `python3 -I tools/cobertura_api.py .` e
    `node tools/validar_mermaid.mjs README.md` (com `mermaid` e `jsdom` instalados pelo npm).
 

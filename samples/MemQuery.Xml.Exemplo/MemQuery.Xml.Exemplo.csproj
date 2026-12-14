@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Fora do repositório, troque a referência ao projeto por: dotnet add package MemQuery.Xml -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MemQuery.Xml\MemQuery.Xml.csproj" />
+  </ItemGroup>
+</Project>
