@@ -16,5 +16,6 @@
     <ProjectReference Include="..\..\src\MemQuery\MemQuery.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Csv\MemQuery.Csv.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Json\MemQuery.Json.csproj" />
+    <ProjectReference Include="..\..\src\MemQuery.Xml\MemQuery.Xml.csproj" />
   </ItemGroup>
 </Project>

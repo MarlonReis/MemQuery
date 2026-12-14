@@ -6278,7 +6278,7 @@ sempre de lambdas escritas pelo programador. O que vem dos dados é limitado:
 | ReDoS em `Matches` | `MemQueryOptions.RegexTimeout` em toda avaliação | 1 segundo |
 | ReDoS em `SimilarTo` | `RegexOptions.NonBacktracking` (tempo linear) | sempre |
 | ReDoS em `Like`/`ILike` | casamento próprio, sem regex, em tempo linear | sempre |
-| XXE e bomba de entidades no XML | `DtdProcessing.Prohibit`, sem `XmlResolver`, sem expansão de entidades, até 50 milhões de caracteres | sempre |
+| XXE e bomba de entidades no XML | `DtdProcessing.Prohibit`, sem `XmlResolver`, sem expansão de entidades, até 50 milhões de caracteres por elemento ou documento (`XmlSourceOptions`) | sempre |
 | JSON hostil | `MaxBytes`, `MaxDepth`, `MaxItems` | 50 MB, 64, 1.000.000 |
 | CSV hostil | `MaxRecords`, `MaxColumns`, `MaxFieldLength`, `MaxRecordLength` | 10.000.000, 1024, 1 MB, 4 MB |
 | Dado pessoal em log de erro | `CsvOptions.IncludeFieldInErrors` | desligado |

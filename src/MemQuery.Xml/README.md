@@ -6,17 +6,22 @@
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE)
 
 Leitura de documentos XML para o [MemQuery](https://www.nuget.org/packages/MemQuery): `XmlQuery.FromXml(xml)`
-desserializa o documento com segurança e entrega uma `Query<T>` pronta para `WHERE`, `JOIN` e `GROUP BY`.
+desserializa o documento com segurança e entrega uma `Query<T>` pronta para `WHERE`, `JOIN` e `GROUP BY`. Arquivos
+de qualquer tamanho são lidos de um `Stream`, um elemento por vez, com a memória de um elemento.
 
 ## Principais recursos
 
 - **Um documento, uma linha:** `XmlQuery.FromXml(xml).As<T>().FromItem()` devolve uma `Query<T>` com o documento;
   com `SelectMany`, uma lista de documentos vira uma única consulta.
+- **Arquivos grandes em streaming:** `FromXml(Stream)` ou `FromXml(TextReader)` com `Elements<T>("evento")` lê um
+  elemento repetido por vez, sem carregar o arquivo; a memória não cresce com o tamanho do arquivo.
 - **Leitura segura por padrão:** DTD proibida, sem resolvedor de entidades externas (anti-XXE), sem expansão de
-  entidades e limite de 50 milhões de caracteres por documento.
+  entidades e limite de 50 milhões de caracteres por elemento (ou por documento, com `As<T>()`), ajustável em
+  `XmlSourceOptions`.
 - **Desserializador à escolha:** `As<T>()` usa o método estático `T Deserialize(string)` do tipo, quando existe, ou o
   `XmlSerializer`; `As(Func<string, T>)` aceita o seu, compatível com trimming e Native AOT.
-- **Erros claros:** XML malformado, com DTD ou de outro tipo lança `FormatException` com a causa e a dica de correção.
+- **Erros claros:** XML malformado, com DTD ou de outro tipo lança `FormatException` com a causa, a dica de correção
+  e, na leitura por elemento, a linha, a coluna e o número do elemento.
 - **Execução adiada:** nada é desserializado até a consulta ser enumerada.
 
 ## Instalação
@@ -386,15 +391,138 @@ var itens = XmlQuery.FromXml(XML)
 | IRRFFER | 2618.22 |
 | PENS | 1470.00 |
 
+## Arquivos grandes
+
+Use `Elements<T>` quando o arquivo é um lote: uma raiz com muitos elementos repetidos (`<lote>` com milhares de
+`<eSocial>`, `<evento>` ou `<nota>`). `As<T>()` lê o documento inteiro numa `string` e o transforma todo em objetos
+antes da primeira linha sair; `Elements<T>` anda pelo `Stream` e entrega um `T` por elemento, que a consulta usa e
+descarta. Para um documento pequeno, um por arquivo, `As<T>()` continua sendo o caminho mais simples.
+
+Um lote com dois S-1200, gravado num arquivo e lido com `File.OpenRead`, com a soma dos itens acima de R$ 1.000,00:
+
+```sql
+SELECT SUM(vrRubr) AS total FROM itensRemun WHERE vrRubr > 1000;
+```
+
+[//]: # (snippet: pkg-xml-arquivos-grandes)
+
+```csharp
+using System.IO;
+using ESocial.S1200;
+using MemQuery.Xml;
+
+const string LOTE = """
+    <lote>
+      <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+        <evtRemun Id="ID1973164820000002026110109000000001">
+          <ideEvento><perApur>2026-10</perApur></ideEvento>
+          <ideTrabalhador><cpfTrab>91234567016</cpfTrab></ideTrabalhador>
+          <dmDev>
+            <ideDmDev>FOL202610-1001</ideDmDev><codCateg>101</codCateg>
+            <infoPerApur>
+              <ideEstabLot>
+                <tpInsc>1</tpInsc><nrInsc>97316482000125</nrInsc><codLotacao>ADM</codLotacao>
+                <remunPerApur>
+                  <matricula>1001</matricula>
+                  <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>6500.00</vrRubr></itensRemun>
+                  <itensRemun><codRubr>INSS</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>14.00</fatorRubr><vrRubr>828.39</vrRubr></itensRemun>
+                </remunPerApur>
+              </ideEstabLot>
+            </infoPerApur>
+          </dmDev>
+        </evtRemun>
+      </eSocial>
+      <eSocial xmlns="http://www.esocial.gov.br/schema/evt/evtRemun/v_S_01_03_00">
+        <evtRemun Id="ID1973164820000002026110109000000006">
+          <ideEvento><perApur>2026-10</perApur></ideEvento>
+          <ideTrabalhador><cpfTrab>96789012508</cpfTrab></ideTrabalhador>
+          <dmDev>
+            <ideDmDev>FOL202610-2003</ideDmDev><codCateg>101</codCateg>
+            <infoPerApur>
+              <ideEstabLot>
+                <tpInsc>1</tpInsc><nrInsc>97316482000206</nrInsc><codLotacao>LOJA</codLotacao>
+                <remunPerApur>
+                  <matricula>2003</matricula>
+                  <itensRemun><codRubr>SAL</codRubr><ideTabRubr>TAB01</ideTabRubr><qtdRubr>220.00</qtdRubr><vrRubr>2650.00</vrRubr></itensRemun>
+                  <itensRemun><codRubr>VT</codRubr><ideTabRubr>TAB01</ideTabRubr><fatorRubr>6.00</fatorRubr><vrRubr>159.00</vrRubr></itensRemun>
+                </remunPerApur>
+              </ideEstabLot>
+            </infoPerApur>
+          </dmDev>
+        </evtRemun>
+      </eSocial>
+    </lote>
+    """;
+
+var caminho = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+File.WriteAllText(caminho, LOTE);                                     // na vida real, o arquivo já existe
+decimal? total;
+try
+{
+    using var arquivo = File.OpenRead(caminho);                       // quem abre o Stream fecha o Stream
+
+    total = XmlQuery.FromXml(arquivo)
+        .Elements<EventoS1200>("eSocial")                             // um S-1200 por vez
+        .AsQuery()
+        .SelectMany(e =>                                              // uma linha por itensRemun
+            from dm in e.EvtRemun.DmDev
+            from est in dm.InfoPerApur?.IdeEstabLot ?? []
+            from remun in est.RemunPerApur
+            from item in remun.ItensRemun
+            select item)
+        .Where(i => i.VrRubr).GreaterThan(1000m)                      // WHERE vrRubr > 1000
+        .Sum(i => i.VrRubr);                                          // SUM(vrRubr): lê o arquivo uma vez
+}
+finally
+{
+    File.Delete(caminho);
+}
+
+var resultado = new { Total = total };
+```
+
+[//]: # (result: pkg-xml-arquivos-grandes)
+
+| Total |
+| --- |
+| 9150.00 |
+
+O `Stream` é percorrido uma vez: enumerar a mesma consulta de novo lança `InvalidOperationException`. Para usar o
+resultado mais de uma vez, materialize com `ToList()`; o mesmo vale para uma consulta que junta duas visões da mesma
+fonte (`UnionAll`, `Join` consigo mesma), que leria o `Stream` duas vezes. Sem `XmlSerializer`, `Elements("evento", leitor => ...)`
+recebe uma função que lê o elemento de um `XmlReader` posicionado nele (sem reflexão, compatível com Native AOT).
+
+![Leitura em streaming: um elemento por vez, do Stream à consulta](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/xml-streaming.svg)
+
+### Opções (`XmlSourceOptions`)
+
+| Opção | Padrão | O que limita |
+| --- | --- | --- |
+| `MaxCharactersPerElement` | `50_000_000` | Caracteres de cada elemento lido por `Elements` (nomes, atributos e texto; espaço entre elementos e comentários não contam) ou do documento inteiro lido por `As<T>()` e `Xml`. |
+| `MaxElements` | `null` (sem limite) | Elementos entregues por `Elements` numa enumeração. |
+
+As opções entram como segundo argumento: `XmlQuery.FromXml(arquivo, new XmlSourceOptions { MaxElements = 10_000_000 })`.
+DTD, resolvedor de entidades e expansão de entidades não têm opção: ficam sempre desligados. Passar de um limite lança
+`FormatException` com o número do elemento, a linha e a coluna.
+
+### Garantia de memória
+
+`Elements<T>` guarda na memória o elemento atual e o buffer de leitura do `XmlReader`, nunca o arquivo nem os
+elementos anteriores: a memória fica do tamanho do maior elemento, seja o arquivo de 10 MB ou de 1 TB. Um teste lê
+um `Stream` de 2 GB e exige que o heap não cresça mais de 64 MB. A única exceção é um nó de texto enorme dentro de
+um elemento, que o `XmlReader` guarda inteiro antes de o limite o contar.
+
 ## Desempenho, AOT e segurança
 
-- O documento é lido inteiro na memória a cada enumeração. Se a consulta for enumerada mais de uma vez, materialize
-  o resultado (`ToList()`) ou guarde o documento desserializado.
+- Com `As<T>()`, o documento é lido inteiro na memória a cada enumeração. Se a consulta for enumerada mais de uma
+  vez, materialize o resultado (`ToList()`) ou guarde o documento desserializado. Para lotes, use `Elements<T>`
+  (seção "Arquivos grandes").
 - `As<T>()` usa reflexão (`XmlSerializer` ou o método `Deserialize` do tipo) e está marcado com
   `[RequiresUnreferencedCode]` e `[RequiresDynamicCode]`. Com trimming ou Native AOT, o compilador avisa; use
-  `As(Func<string, T>)`, que não tem essas marcas.
-- O leitor usa `DtdProcessing.Prohibit`, `XmlResolver = null`, `MaxCharactersFromEntities = 0` e
-  `MaxCharactersInDocument = 50_000_000`. Um XML com `<!DOCTYPE>` é recusado, o que bloqueia XXE e a expansão
+  `As(Func<string, T>)` ou `Elements(nome, Func<XmlReader, T>)`, que não têm essas marcas. O `XmlSerializer` de cada
+  tipo e elemento é criado uma vez e guardado em cache.
+- O leitor usa `DtdProcessing.Prohibit`, `XmlResolver = null` e `MaxCharactersFromEntities = 0` em toda entrada
+  (`string`, `Stream` e `TextReader`), com o limite de `XmlSourceOptions.MaxCharactersPerElement`. Um XML com `<!DOCTYPE>` é recusado, o que bloqueia XXE e a expansão
   exponencial de entidades.
 - Esse leitor seguro vale para o `XmlSerializer`. Num desserializador próprio, a segurança é do código que você
   passa: `XDocument.Parse` também proíbe DTD por padrão.
@@ -402,8 +530,9 @@ var itens = XmlQuery.FromXml(XML)
 ## Tratamento de erros
 
 `Deserialize()` e a enumeração da consulta lançam `FormatException` quando o XML está malformado, tem DTD ou não
-corresponde ao tipo (raiz ou namespace diferentes). A exceção original fica em `InnerException`. `FromXml(null)` e
-`As(null)` lançam `ArgumentNullException`.
+corresponde ao tipo (raiz ou namespace diferentes). A exceção original fica em `InnerException`. Na leitura por
+elemento, a mensagem traz a linha, a coluna e o número do elemento, e uma falha de leitura do `Stream` no meio vira
+`IOException` com o mesmo contexto. `FromXml(null)` e `As(null)` lançam `ArgumentNullException`.
 
 [//]: # (snippet: pkg-xml-erro)
 

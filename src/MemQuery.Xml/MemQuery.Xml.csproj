@@ -2,10 +2,13 @@
   <PropertyGroup>
     <RootNamespace>MemQuery.Xml</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Description>Leitura segura de documentos XML para o MemQuery: XmlQuery.FromXml(xml).As&lt;T&gt;().FromItem() vira uma Query&lt;T&gt; com WHERE, JOIN e GROUP BY. DTD proibida (anti-XXE), XmlSerializer ou desserializador próprio compatível com Native AOT.</Description>
-    <PackageTags>$(PackageTags);xml;xmlserializer;xxe</PackageTags>
+    <Description>Leitura segura de documentos XML para o MemQuery: XmlQuery.FromXml(xml).As&lt;T&gt;().FromItem() vira uma Query&lt;T&gt; com WHERE, JOIN e GROUP BY; arquivos grandes são lidos em streaming, um elemento por vez (Elements&lt;T&gt;). DTD proibida (anti-XXE), XmlSerializer ou desserializador próprio compatível com Native AOT.</Description>
+    <PackageTags>$(PackageTags);xml;xmlserializer;xxe;streaming</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MemQuery\MemQuery.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MemQuery.Tests" />
   </ItemGroup>
 </Project>

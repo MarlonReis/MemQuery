@@ -28,6 +28,8 @@
       href: estudo/05-dml.md
     - name: Materialização
       href: estudo/06-materializacao.md
+    - name: Linha de base da leitura em massa
+      href: estudo/massa-linha-de-base.md
 - name: Relatório final
   href: relatorio-final.md
 - name: SOLID

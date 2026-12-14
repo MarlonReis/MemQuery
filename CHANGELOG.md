@@ -4,6 +4,68 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### XML em streaming por elemento (entrega 2 de 10)
+
+Decisões no [ADR 0031](docs/adr/0031-xml-em-streaming.md).
+
+#### Adicionado
+
+- `XmlQuery.FromXml(Stream)` e `XmlQuery.FromXml(TextReader)`, cada um com uma sobrecarga que recebe
+  `XmlSourceOptions`, e `FromXml(string, XmlSourceOptions)`. A entrada não é fechada e só pode ser percorrida uma vez:
+  a segunda enumeração lança `InvalidOperationException` com a dica de materializar com `.ToList()`.
+- `XmlSourceOptions`, um `record` imutável validado no `init`: `MaxCharactersPerElement` (padrão `50_000_000`) e
+  `MaxElements` (padrão sem limite). DTD, `XmlResolver` e expansão de entidades continuam sempre desligados, sem
+  opção.
+- `XmlSource.Elements<T>(localName)`, `Elements<T>(localName, xmlNamespace)` e as variantes com
+  `Func<XmlReader, T>` (sem reflexão, compatíveis com Native AOT), que devolvem `XmlElementSource<T>`. Um `T` por
+  elemento repetido, numa leitura só do `Stream`, com memória do tamanho de um elemento. Os erros trazem a linha, a
+  coluna e o número do elemento; uma `IOException` do `Stream` no meio volta como `IOException` com o mesmo contexto.
+- Cache de `XmlSerializer` por tipo, nome e namespace da raiz (`IXmlSerializerCache`, interno), usado por `As<T>()`
+  e por `Elements<T>()`, com suíte de contrato.
+- Testes: `XmlStreamingTests` (namespaces, elementos aninhados com o mesmo nome, elemento vazio, BOM UTF-8 e UTF-16,
+  CDATA, DTD e XXE em toda entrada, segunda enumeração, cancelamento e `IOException` no meio), limites exatos e
+  mensagens em `XmlStreamingEdgeCaseTests`, um `Stream` sintético de 2 GB com pico de heap abaixo de 64 MB
+  (`[Trait("Categoria", "Volume")]`) e paridade com o SQLite lendo de `string` e de `Stream`
+  (`XmlStreamingParityTests`).
+- Diagrama `docs/diagrams/xml-streaming`, seção "Arquivos grandes" no README do pacote e o benchmark
+  `MassaXmlEmStreaming` (`--massa-medir XmlEmLote streaming`), com os números em
+  [massa-linha-de-base.md](docs/estudo/massa-linha-de-base.md).
+
+#### Alterado
+
+- O limite de 50 milhões de caracteres passa a valer por elemento em `Elements` e continua por documento em
+  `As<T>()`; o valor vem de `XmlSourceOptions.MaxCharactersPerElement`.
+- `As<T>()` com `XmlSerializer` reutiliza o serializador do cache em vez de criar um por documento.
+- **Quebra de fonte:** `XmlQuery.FromXml(null)` com `null` literal fica ambíguo entre `string`, `Stream` e
+  `TextReader`; use um cast, como `FromXml((string)null!)`.
+- O Stryker do núcleo e do `MemQuery.Xml` ignora os testes da categoria `Volume` (`test-case-filter`), que
+  reexecutariam a leitura de 2 GB a cada mutante.
+
+### Processamento em massa: arquitetura, regras e benchmark de referência (entrega 1 de 10)
+
+#### Adicionado
+
+- [ADR 0030](docs/adr/0030-processamento-em-massa.md): pipeline em seis estágios para ler cerca de 1200 GB com
+  32 GB de RAM (enumerador de arquivos, fila de caminhos, N leitores com filtro e projeção, fila de linhas limitada,
+  operadores dentro de um orçamento de memória e *spill* em disco temporário), o estado atual com as referências de
+  código que travam o volume, o orçamento de referência para 32 GB e o roteiro das entregas 2 a 10.
+- Diagramas `docs/diagrams/massa-pipeline` (o pipeline, com o que já existe e o que falta) e
+  `docs/diagrams/massa-memoria` (o orçamento de 32 GB), com SVG gerado e conferido pelo `DiagramsTests`.
+- Seção "Processamento em massa" no `CLAUDE.md`: SOLID verificado por teste, 100% de cobertura e de mutação nos
+  pacotes tocados, concorrência determinística, entregáveis de cada entrega e a definição de pronto em 7 comandos.
+- Testes de arquitetura do programa em `SolidRulesTests`: interface pública nova com no máximo 3 membros, nenhum tipo
+  de `MemQuery.Batch` dependendo de `System.Xml`, `System.Text.Json` ou dos pacotes de formato, e tipos públicos de
+  `MemQuery.Batch` `sealed` ou abstratos. Cada regra é provada contra tipos de exemplo que a quebram.
+- Benchmark de linha de base em `benchmarks/MemQuery.Benchmarks/Massa`: gerador determinístico de eventos parecidos
+  com o S-1200 (XML por evento, XML em lote, JSON Lines e CSV, com proporção de arquivos inválidos), os comandos
+  `--massa-gerar` e `--massa-medir` e o `MassaLinhaDeBase` no BenchmarkDotNet. Números em
+  [massa-linha-de-base.md](docs/estudo/massa-linha-de-base.md).
+
+#### Alterado
+
+- [ADR 0029](docs/adr/0029-leitura-em-massa-de-arquivos.md) (`FromFiles`) passa de "proposto" a "aceito", com o
+  código nas entregas 4 e 5 do ADR 0030.
+
 ### Analisadores: correção do MQ0005 no assembly das correções
 
 #### Corrigido

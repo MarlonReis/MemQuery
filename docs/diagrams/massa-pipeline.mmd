@@ -1,0 +1,30 @@
+flowchart LR
+    E["1. Enumerador de arquivos<br/>EnumerateFiles, glob ou regex<br/>manifesto e zone maps"]
+    FC[["2. Fila de caminhos<br/>Channel limitado"]]
+    subgraph L["3. N leitores (MaxDegreeOfParallelism)"]
+        direction TB
+        L1["FileStream sequencial<br/>XmlReader por elemento<br/>Utf8JsonReader, leitor CSV"]
+        L2["Where e Select no leitor<br/>(pushdown)"]
+        L1 --> L2
+    end
+    FL[["4. Fila de linhas limitada<br/>Channel, FullMode.Wait"]]
+    OP["5. Operadores no orçamento<br/>Count, Sum, AggregateBy, Top-N<br/>GroupBy, Distinct, joins, janelas, OrderBy"]
+    SP[("6. Spill em disco temporário<br/>runs ordenados, partições de hash")]
+    R["Resultado<br/>Query#lt;T#gt;, agregados, FileBatch.Fails"]
+    F["FileFailure<br/>caminho, motivo"]
+
+    E -- caminhos --> FC
+    FC -- caminhos --> L
+    L -- linhas filtradas --> FL
+    FL -. "cheia: o leitor espera" .-> L
+    L -- arquivo ruim --> F
+    FL -- linhas filtradas --> OP
+    OP -- "estourou: grava" --> SP
+    SP -- "merge k-vias" --> OP
+    OP --> R
+    F --> R
+
+    classDef existe fill:#d9f2d9,stroke:#2e7d32,color:#1b3d1b
+    classDef falta fill:#fde2c8,stroke:#e65100,color:#4a2300
+    class FL,R existe
+    class E,FC,L1,L2,OP,SP,F falta
