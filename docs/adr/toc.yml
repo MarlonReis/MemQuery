@@ -72,3 +72,5 @@
   href: 0036-grace-hash.md
 - name: "ADR 0037: manifesto com zone maps e checkpoint para retomar"
   href: 0037-manifesto-e-checkpoint.md
+- name: "ADR 0038: documentação de referência dos pacotes no NuGet"
+  href: 0038-documentacao-de-referencia-dos-pacotes.md

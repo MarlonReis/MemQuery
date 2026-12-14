@@ -33,7 +33,8 @@ internal static class DocSources
     /// Blocos <c>csharp</c> e <c>cs</c> dos READMEs (repositório e pacotes) e <c>csharp</c> de <c>docs/</c> (exceto
     /// ADRs; os blocos <c>cs</c> dos guias são trechos do código da biblioteca, não exemplos). Os
     /// blocos que mostram o código de apoio (<see cref="MarkdownDocs.SupportSnippets"/>) ficam de fora: esse código já
-    /// está compilado neste projeto e o teste de sincronia confere que o bloco é igual a ele.
+    /// está compilado neste projeto e o teste de sincronia confere que o bloco é igual a ele. O exemplo completo de cada
+    /// pacote também fica de fora: é um programa inteiro, compilado e executado em <c>samples/</c> (<see cref="ExemplosCompletos"/>).
     /// </summary>
     public static IReadOnlyList<DocExample> MarkdownExamples()
     {
@@ -46,7 +47,7 @@ internal static class DocSources
                 var results = MarkdownDocs.Results(text);
                 var readme = MarkdownDocs.Readmes.Contains(file, StringComparer.Ordinal);
                 return MarkdownDocs.Blocks(file, text)
-                    .Where(b => (b.Language == "csharp" || (readme && b.Language == "cs")) && (b.Id is null || !support.Contains(b.Id)))
+                    .Where(b => (b.Language == "csharp" || (readme && b.Language == "cs")) && (b.Id is null || !(support.Contains(b.Id) || b.Id == ExemplosCompletos.Id)))
                     .Select(b => new DocExample(
                         $"{MarkdownDocs.Relative(file)}:{b.Line}" + (b.Id is null ? "" : $" ({b.Id})"),
                         b.Code,
