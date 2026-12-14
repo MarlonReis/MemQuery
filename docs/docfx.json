@@ -29,7 +29,7 @@
       }
     ],
     "resource": [
-      { "files": [ "diagrams/*.svg", "diagrams/*.mmd" ] }
+      { "files": [ "diagrams/**" ] }
     ],
     "output": "_site",
     "template": [ "default", "modern" ],

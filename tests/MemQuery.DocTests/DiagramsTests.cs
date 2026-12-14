@@ -16,6 +16,16 @@ public partial class DiagramsTests
 {
     private static string Pasta => Path.Combine(DocSources.RepositoryRoot, "docs", "diagrams");
 
+    /// <summary>A configuração do DocFX publica os diagramas para os links relativos dos ADRs.</summary>
+    [Fact]
+    public void Docfx_IncluiDiagramasComoRecursos()
+    {
+        var docfx = File.ReadAllText(Path.Combine(DocSources.RepositoryRoot, "docs", "docfx.json"));
+
+        Assert.Contains("\"resource\"", docfx, StringComparison.Ordinal);
+        Assert.Contains("\"diagrams/**\"", docfx, StringComparison.Ordinal);
+    }
+
     /// <summary>Todo .mmd tem um SVG gerado da versão atual da fonte.</summary>
     [Fact]
     public void Svg_EstaAtualizadoComAFonte()
