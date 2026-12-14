@@ -43,7 +43,7 @@ Fonte: [massa-pipeline.mmd](../diagrams/massa-pipeline.mmd). Em verde o que já 
 
 | # | Estágio | Memória | Já existe? |
 | --- | --- | --- | --- |
-| 1 | **Enumerador de arquivos**: `Directory.EnumerateFiles` com glob ou regex, preguiçoso, sem lista. Com manifesto (entrega 10), pula arquivos já processados ou cujo *zone map* não passa no filtro. | O(1) | Sim: `FileSet` (entrega 4) |
+| 1 | **Enumerador de arquivos**: `Directory.EnumerateFiles` com glob ou regex, preguiçoso, sem lista. Com manifesto (entrega 10), pula arquivos já processados ou cujo *zone map* não passa no filtro. | O(1) | Sim: `FileSet` (entrega 4) e o manifesto (entrega 10) |
 | 2 | **Fila de caminhos**: `Channel` limitado entre o enumerador e os leitores. | capacidade × caminho | Sim: `FileBatch.Read` (entrega 4) |
 | 3 | **N leitores com filtro e projeção**: cada leitor abre um arquivo com `FileStream` sequencial, lê em streaming (`XmlReader` por elemento, `Utf8JsonReader`, leitor CSV), aplica `Where` e `Select` dentro do leitor (*pushdown*) e só entrega a linha que passou, já projetada. Arquivo ruim vira `FileFailure`, não exceção. | N × (buffer + 1 elemento) | Sim: os leitores de XML, JSON e CSV em streaming ligados ao motor (entrega 5) e o *pushdown* (entrega 6) |
 | 4 | **Fila de linhas limitada**: `Channel` com `FullMode.Wait`; cheia, o leitor espera (*backpressure*). | capacidade × linha | Sim: `FileBatchOptions.QueueCapacity` (entrega 4) |
@@ -69,7 +69,7 @@ existir.
 | 7 | Feita ([ADR 0034](0034-agregacao-combinavel.md)): agregação combinável (`Merge` num contrato novo, sem quebrar `IAccumulator`), `AggregateBy` e `Top-N` com heap | 0034 |
 | 8 | Feita ([ADR 0035](0035-ordenacao-externa.md)): orçamento de memória (`IMemoryBudget`), codec de linha binário e ordenação externa (`OrderBy` com *spill* e *merge* k-vias) | 0035 |
 | 9 | Feita ([ADR 0036](0036-grace-hash.md)): Grace hash para `GroupBy`, `Distinct`, joins e janelas (particiona em disco, processa partição a partição) | 0036 |
-| 10 | Manifesto com *zone maps* (mínimo e máximo por coluna e arquivo), *checkpoint* para retomar, documentação NuGet e release 0.2.0 | 0037 |
+| 10 | Feita ([ADR 0037](0037-manifesto-e-checkpoint.md)): manifesto com *zone maps* (mínimo e máximo por coluna e arquivo), *checkpoint* para retomar, documentação NuGet e release 0.2.0 | 0037 |
 
 O ADR 0029 (`FromFiles`) já descrevia a API das entregas 4 e 5 e passa a "aceito" junto com este.
 

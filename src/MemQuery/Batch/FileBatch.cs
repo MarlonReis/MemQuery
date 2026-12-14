@@ -44,12 +44,47 @@ public static class FileBatch
     /// </code>
     /// </example>
     public static FileBatch<T> Read<T>(FileSet files, IFileReader<T> reader, FileBatchOptions? options = null)
+        => Create(files, reader, options, checkpoint: null);
+
+    /// <summary>
+    /// Lê os arquivos como <see cref="Read{T}(FileSet, IFileReader{T}, FileBatchOptions?)"/>, guardando um manifesto
+    /// (ADR 0037): cada arquivo lido por inteiro vira uma entrada com as linhas e os <i>zone maps</i> das colunas. Com o
+    /// manifesto, a leitura retoma de onde parou (<see cref="ManifestOptions{T}.Resume"/>) e pula arquivos pelo
+    /// <i>zone map</i> (<see cref="ManifestOptions{T}.Filter"/>).
+    /// </summary>
+    /// <remarks>
+    /// Um arquivo entra no manifesto quando quem enumera já consumiu todas as linhas dele e pediu a próxima (numa
+    /// agregação, no fim): uma queda no meio faz o arquivo ser lido de novo, nunca perdido. Arquivos com falha não
+    /// entram. Os <i>zone maps</i> são das linhas que o leitor devolve, antes do <c>WHERE</c>.
+    /// </remarks>
+    /// <typeparam name="T">Tipo das linhas.</typeparam>
+    /// <param name="files">Quais arquivos ler.</param>
+    /// <param name="reader">Como transformar um arquivo em linhas.</param>
+    /// <param name="manifest">O manifesto: onde guardar, as colunas com <i>zone map</i>, retomar e filtrar.</param>
+    /// <param name="options">Opções; padrão: <see cref="FileBatchOptions.Default"/>.</param>
+    /// <returns>O lote: as linhas, as contagens (com os pulados) e as falhas.</returns>
+    /// <exception cref="ArgumentNullException">Quando <paramref name="files"/>, <paramref name="reader"/> ou <paramref name="manifest"/> é nulo.</exception>
+    /// <example>
+    /// <code>
+    /// // SQL: SELECT COUNT(*) FROM 'logs/**/*.txt' WHERE linha = 'ERRO', retomando de onde parou
+    /// var manifesto = new ManifestOptions&lt;string&gt;(new FileManifestStore(Path.Combine(Path.GetTempPath(), "logs.manifest"))) { Resume = true };
+    /// var lido = FileBatch.ReadWithManifest(FileSet.Glob("logs/**/*.txt"), new Linhas(), manifesto, new FileBatchOptions { FileSystem = new ArquivosEmMemoria() });
+    /// var erros = lido.Data.Where(l =&gt; l).EqualTo("ERRO").Count();
+    /// </code>
+    /// </example>
+    public static FileBatch<T> ReadWithManifest<T>(FileSet files, IFileReader<T> reader, ManifestOptions<T> manifest, FileBatchOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return Create(files, reader, options, new Checkpoint<T>(manifest));
+    }
+
+    private static FileBatch<T> Create<T>(FileSet files, IFileReader<T> reader, FileBatchOptions? options, Checkpoint<T>? checkpoint)
     {
         ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(reader);
         var opcoes = options ?? FileBatchOptions.Default;
         var state = new FileBatchState(opcoes.MaxRecordedFailures, opcoes.TimeProvider);
-        var data = new Query<T>(new FileBatchPipeline<T, T>(files, reader, RowTransforms.Identity<T>(), opcoes, state), opcoes.QueryOptions, files.ToString());
-        return new FileBatch<T>(data, state);
+        var pipeline = new FileBatchPipeline<T, T>(files, reader, RowTransforms.Identity<T>(), opcoes, state, checkpoint);
+        return new FileBatch<T>(new Query<T>(pipeline, opcoes.QueryOptions, files.ToString()), state);
     }
 }

@@ -4,6 +4,19 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Manifesto com *zone maps* e *checkpoint* para retomar (entrega 10 de 10)
+
+Decisões no [ADR 0037](docs/adr/0037-manifesto-e-checkpoint.md).
+
+#### Adicionado
+
+- `FileBatch.ReadWithManifest` com `ManifestOptions<T>`: grava um manifesto com o caminho, as linhas e o *zone map*
+  (`ZoneMap`: mínimo, máximo e nulos) das colunas escolhidas (`ZoneColumn<T>`) de cada arquivo processado por inteiro.
+  `Resume` pula os arquivos já feitos e `Filter` pula, sem abrir, os arquivos cujo *zone map* não passa.
+- `IManifestStore` e `FileManifestStore` (texto, uma linha por arquivo, só acrescentando, tolerante a linha cortada).
+- `FileBatch<T>.SkippedCount`: arquivos que o manifesto deixou de fora.
+- Diagrama `docs/diagrams/manifesto` e a seção "Retomar e pular arquivos" no README do `MemQuery`.
+
 ### Grace hash para GROUP BY, DISTINCT, joins e janelas (entrega 9 de 10)
 
 Decisões no [ADR 0036](docs/adr/0036-grace-hash.md).

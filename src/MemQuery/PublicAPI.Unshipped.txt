@@ -810,3 +810,37 @@ static MemQuery.Batch.SpillOptions.Default.get -> MemQuery.Batch.SpillOptions!
 static MemQuery.Batch.SpillOptions.operator !=(MemQuery.Batch.SpillOptions? left, MemQuery.Batch.SpillOptions? right) -> bool
 static MemQuery.Batch.SpillOptions.operator ==(MemQuery.Batch.SpillOptions? left, MemQuery.Batch.SpillOptions? right) -> bool
 static MemQuery.Batch.TempFileStorage.Default.get -> MemQuery.Batch.TempFileStorage!
+MemQuery.Batch.FileBatch<T>.SkippedCount.get -> long
+MemQuery.Batch.FileManifestStore
+MemQuery.Batch.FileManifestStore.Append(MemQuery.Batch.ManifestEntry! entry) -> void
+MemQuery.Batch.FileManifestStore.FileManifestStore(string! path) -> void
+MemQuery.Batch.FileManifestStore.Load() -> System.Collections.Generic.IReadOnlyList<MemQuery.Batch.ManifestEntry!>!
+MemQuery.Batch.FileManifestStore.Path.get -> string!
+MemQuery.Batch.IManifestStore
+MemQuery.Batch.IManifestStore.Append(MemQuery.Batch.ManifestEntry! entry) -> void
+MemQuery.Batch.IManifestStore.Load() -> System.Collections.Generic.IReadOnlyList<MemQuery.Batch.ManifestEntry!>!
+MemQuery.Batch.ManifestEntry
+MemQuery.Batch.ManifestEntry.ManifestEntry(string! path, long rows, System.Collections.Generic.IReadOnlyDictionary<string!, MemQuery.Batch.ZoneMap!>! zones) -> void
+MemQuery.Batch.ManifestEntry.Path.get -> string!
+MemQuery.Batch.ManifestEntry.Rows.get -> long
+MemQuery.Batch.ManifestEntry.Zones.get -> System.Collections.Generic.IReadOnlyDictionary<string!, MemQuery.Batch.ZoneMap!>!
+MemQuery.Batch.ManifestOptions<T>
+MemQuery.Batch.ManifestOptions<T>.Columns.get -> System.Collections.Generic.IReadOnlyList<MemQuery.Batch.ZoneColumn<T>!>!
+MemQuery.Batch.ManifestOptions<T>.Columns.init -> void
+MemQuery.Batch.ManifestOptions<T>.Filter.get -> System.Func<MemQuery.Batch.ManifestEntry!, bool>?
+MemQuery.Batch.ManifestOptions<T>.Filter.init -> void
+MemQuery.Batch.ManifestOptions<T>.ManifestOptions(MemQuery.Batch.IManifestStore! store) -> void
+MemQuery.Batch.ManifestOptions<T>.Resume.get -> bool
+MemQuery.Batch.ManifestOptions<T>.Resume.init -> void
+MemQuery.Batch.ManifestOptions<T>.Store.get -> MemQuery.Batch.IManifestStore!
+MemQuery.Batch.ZoneColumn<T>
+MemQuery.Batch.ZoneColumn<T>.Name.get -> string!
+MemQuery.Batch.ZoneColumn<T>.Value.get -> System.Func<T, long?>!
+MemQuery.Batch.ZoneColumn<T>.ZoneColumn(string! name, System.Func<T, long?>! value) -> void
+MemQuery.Batch.ZoneMap
+MemQuery.Batch.ZoneMap.Max.get -> long?
+MemQuery.Batch.ZoneMap.Min.get -> long?
+MemQuery.Batch.ZoneMap.NullCount.get -> long
+MemQuery.Batch.ZoneMap.Overlaps(long min, long max) -> bool
+MemQuery.Batch.ZoneMap.ZoneMap(long? min, long? max, long nullCount) -> void
+static MemQuery.Batch.FileBatch.ReadWithManifest<T>(MemQuery.Batch.FileSet! files, MemQuery.Batch.IFileReader<T>! reader, MemQuery.Batch.ManifestOptions<T>! manifest, MemQuery.Batch.FileBatchOptions? options = null) -> MemQuery.Batch.FileBatch<T>!

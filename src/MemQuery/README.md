@@ -1713,6 +1713,74 @@ var resultado = lote.Data
 Uma partição grande demais é dividida de novo, até quatro níveis; uma chave sozinha maior que o orçamento passa dele
 em vez de falhar.
 
+### Retomar e pular arquivos (manifesto)
+
+`FileBatch.ReadWithManifest` lê como `FileBatch.Read` e guarda um **manifesto**: cada arquivo processado por inteiro
+vira uma linha com o caminho, quantas linhas tinha e o *zone map* (mínimo, máximo e nulos) das colunas escolhidas.
+Na execução seguinte, `Resume = true` pula os arquivos já feitos (uma leitura que caiu retoma de onde parou) e
+`Filter` pula, sem abrir, os arquivos cujo *zone map* não tem nenhuma linha no filtro. Um arquivo só entra no
+manifesto depois que todas as linhas dele foram processadas, então uma queda faz, no pior caso, um arquivo ser lido de
+novo, nunca perdido.
+
+A primeira leitura grava o tamanho das linhas de cada arquivo de log; a segunda procura as linhas `ERRO` e pula o
+arquivo que só tem linhas de 2 caracteres:
+
+```sql
+SELECT COUNT(*) FROM 'logs/**/*.txt' WHERE linha = 'ERRO';   -- pulando arquivos sem linha de 4 caracteres ou mais
+```
+
+[//]: # (snippet: pkg-manifesto)
+
+```csharp
+using System.IO;
+using MemQuery.Batch;
+
+var caminho = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+var opcoes = new FileBatchOptions { FileSystem = new ArquivosEmMemoria() };
+ZoneColumn<string>[] colunas = [new("tamanho", l => l.Length)];      // o zone map: menor e maior tamanho de linha
+int linhas, erros;
+FileBatch<string> segunda;
+try
+{
+    var primeira = FileBatch.ReadWithManifest(FileSet.Glob("logs/**/*.txt"), new Linhas(),
+        new ManifestOptions<string>(new FileManifestStore(caminho)) { Columns = colunas }, opcoes);
+    linhas = primeira.Data.Count();                                    // lê tudo e grava o manifesto
+
+    segunda = FileBatch.ReadWithManifest(FileSet.Glob("logs/**/*.txt"), new Linhas(),
+        new ManifestOptions<string>(new FileManifestStore(caminho))
+        {
+            Columns = colunas,
+            Filter = e => e.Zones["tamanho"].Overlaps(4, long.MaxValue),   // tamanho >= 4: "ok" sozinho fica de fora
+        },
+        opcoes);
+    erros = segunda.Data.Where(l => l).EqualTo("ERRO").Count();
+}
+finally
+{
+    File.Delete(caminho);
+}
+
+var resultado = new { Linhas = linhas, Erros = erros, Lidos = segunda.SucceededCount, Pulados = segunda.SkippedCount };
+```
+
+[//]: # (result: pkg-manifesto)
+
+| Linhas | Erros | Lidos | Pulados |
+| --- | --- | --- | --- |
+| 5 | 2 | 2 | 1 |
+
+![Manifesto: pular arquivos já feitos ou fora do filtro, e gravar cada arquivo depois de processado](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/manifesto.svg)
+
+| Opção (`ManifestOptions<T>`) | Padrão | O que controla |
+| --- | --- | --- |
+| `Store` | obrigatório | Onde o manifesto fica (`IManifestStore`; `FileManifestStore` grava em texto, uma linha por arquivo). |
+| `Columns` | nenhuma | Colunas com *zone map*, como `long?` (datas: `Ticks` ou `DayNumber`). Calculadas antes do `WHERE`. |
+| `Resume` | `false` | Pula os arquivos que o manifesto já tem: retomar depois de uma queda. |
+| `Filter` | nulo | Pula os arquivos conhecidos em que o filtro dá falso; `ZoneMap.Overlaps(min, max)` é o `BETWEEN`. |
+
+Arquivos com falha não entram no manifesto e são lidos de novo. Numa agregação (`Count`, `Sum`, `AggregateBy`), as
+entradas são gravadas no fim.
+
 ## Desempenho, AOT e segurança
 
 O MemQuery troca um pouco de velocidade pela semântica de SQL. Com 10 mil linhas (BenchmarkDotNet, .NET 8), a razão
