@@ -12,6 +12,7 @@ porquê de cada decisão. Aqui o foco é o **como**.
 | [04-frames-de-janela.md](04-frames-de-janela.md) | `ROWS`, `RANGE`, `GROUPS`, pares e `EXCLUDE` | `Internal/Windows/FrameResolver.cs` |
 | [05-dml.md](05-dml.md) | DML funcional, índice de chaves, `MERGE` e o pacote `InPlace` | `Internal/Dml/`, `MemQuery.InPlace` |
 | [06-materializacao.md](06-materializacao.md) | `To(...)`, mapas com regras de chave, nulos, `ToChannel` | `Query.Materialize.cs`, `Internal/Materialization/` |
+| [massa-linha-de-base.md](massa-linha-de-base.md) | Benchmark de referência do processamento em massa (ADR 0030): MB/s, alocação e pico de hoje | `benchmarks/MemQuery.Benchmarks/Massa/` |
 
 Convenção dos blocos de código: blocos `csharp` usam a API pública e são compilados e executados pelos doc-tests;
 blocos `cs` são trechos simplificados do código interno, só para leitura.

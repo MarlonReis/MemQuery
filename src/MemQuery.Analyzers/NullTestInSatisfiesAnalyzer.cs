@@ -73,13 +73,13 @@ public sealed class NullTestInSatisfiesAnalyzer : DiagnosticAnalyzer
         // Satisfies recebe um Func (não uma árvore de expressão): o corpo pode ser um bloco; só o "return" único conta.
         if (target is not IAnonymousFunctionOperation lambda
             || lambda.Body.Operations.Length != 1
-            || lambda.Body.Operations[0] is not IReturnOperation { ReturnedValue: { } returned })
+            || lambda.Body.Operations[0] is not IReturnOperation returnOperation)
         {
             return null;
         }
 
         var negated = false;
-        var body = Unwrap(returned);
+        var body = Unwrap(returnOperation.ReturnedValue!);   // o Func devolve bool: todo "return" do lambda tem valor
         if (body is IUnaryOperation not)   // num teste bool, o único operador unário é o "!"
         {
             negated = true;

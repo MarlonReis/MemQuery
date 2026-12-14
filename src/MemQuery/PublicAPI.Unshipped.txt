@@ -677,3 +677,17 @@ static MemQuery.WindowFunctions.Rank<T>() -> MemQuery.IWindowFunction<T, int>!
 static MemQuery.WindowFunctions.RowNumber<T>() -> MemQuery.IWindowFunction<T, int>!
 static MemQuery.WindowFunctions.RunningTotal<T, TNumber>(System.Func<T, TNumber>! value) -> MemQuery.IWindowFunction<T, TNumber>!
 virtual MemQuery.MemQueryException.SqlState.get -> string?
+MemQuery.MaterializationContext.Deconstruct(out int? CountHint, out System.StringComparer! Collation) -> void
+MemQuery.MaterializationContext.Equals(MemQuery.MaterializationContext other) -> bool
+MemQuery.RowChange<T>.Deconstruct(out T Old, out T New) -> void
+MemQuery.RowChange<T>.Equals(MemQuery.RowChange<T> other) -> bool
+override MemQuery.MaterializationContext.GetHashCode() -> int
+override MemQuery.RowChange<T>.GetHashCode() -> int
+static MemQuery.MaterializationContext.operator !=(MemQuery.MaterializationContext left, MemQuery.MaterializationContext right) -> bool
+static MemQuery.MaterializationContext.operator ==(MemQuery.MaterializationContext left, MemQuery.MaterializationContext right) -> bool
+static MemQuery.RowChange<T>.operator !=(MemQuery.RowChange<T> left, MemQuery.RowChange<T> right) -> bool
+static MemQuery.RowChange<T>.operator ==(MemQuery.RowChange<T> left, MemQuery.RowChange<T> right) -> bool
+~override MemQuery.MaterializationContext.Equals(object obj) -> bool
+~override MemQuery.MaterializationContext.ToString() -> string
+~override MemQuery.RowChange<T>.Equals(object obj) -> bool
+~override MemQuery.RowChange<T>.ToString() -> string

@@ -14,8 +14,10 @@
     <AdditionalFiles Include="PublicAPI/net9.0/PublicAPI.Unshipped.txt" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Os analisadores MQ0001-MQ0003 vão no próprio pacote: quem instala o MemQuery já recebe os avisos. -->
+    <!-- Os analisadores MQ0001-MQ0005 e as correções vão no próprio pacote: quem instala o MemQuery já recebe os avisos. -->
     <ProjectReference Include="..\MemQuery.Analyzers\MemQuery.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <ProjectReference Include="..\MemQuery.Analyzers.CodeFixes\MemQuery.Analyzers.CodeFixes.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
     <None Include="..\MemQuery.Analyzers\bin\$(Configuration)\netstandard2.0\MemQuery.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="..\MemQuery.Analyzers.CodeFixes\bin\$(Configuration)\netstandard2.0\MemQuery.Analyzers.CodeFixes.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 </Project>

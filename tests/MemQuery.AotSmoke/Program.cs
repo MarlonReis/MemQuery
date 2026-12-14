@@ -67,6 +67,11 @@ Confere("DELETE IN PLACE", copia.DeleteInPlace(w => w.Where(p => p.Salario).IsNu
 // XML com desserializador próprio (o automático usa reflexão).
 var nota = XmlQuery.FromXml("<nota valor=\"10.5\"/>").As(xml => decimal.Parse(xml.Split('"')[1], CultureInfo.InvariantCulture));
 Confere("XML", nota.Deserialize(), 10.5m);
+using (var lote = new MemoryStream(Encoding.UTF8.GetBytes("<lote><nota valor=\"1.5\"/><nota valor=\"2\"/></lote>")))
+{
+    var soma = XmlQuery.FromXml(lote).Elements("nota", r => decimal.Parse(r.GetAttribute("valor")!, CultureInfo.InvariantCulture)).AsQuery().Sum();
+    Confere("XML em streaming com Func", soma, 3.5m);
+}
 
 // JSON pelos três caminhos compatíveis com AOT: contexto gerado, IJsonDeserializable e delegate.
 const string lojasJson = """{"dados":{"itens":[{"nome":"A","faturamento":10.5},{"nome":"B","faturamento":20}]}}""";

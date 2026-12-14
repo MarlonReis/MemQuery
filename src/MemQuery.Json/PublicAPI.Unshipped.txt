@@ -49,3 +49,4 @@ static MemQuery.Json.JsonQuery.FromJsonLines(string! jsonLines, MemQuery.Json.Js
 static MemQuery.Json.JsonQuery.FromJsonLines(System.IO.Stream! utf8JsonLines) -> MemQuery.Json.JsonLinesSource!
 static MemQuery.Json.JsonQuery.FromJsonLines(System.IO.Stream! utf8JsonLines, MemQuery.Json.JsonSourceOptions! options) -> MemQuery.Json.JsonLinesSource!
 static MemQuery.Json.JsonSourceOptions.Default.get -> MemQuery.Json.JsonSourceOptions!
+virtual MemQuery.Json.JsonItemParser<T>.Invoke(System.ReadOnlySpan<byte> utf8Json) -> T
