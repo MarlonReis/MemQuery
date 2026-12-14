@@ -4903,9 +4903,9 @@ var resultado = tipados.Select(l => new { l.Cpf, l.VrLiq, Total = porDelegate.Su
 
 | Opção | Padrão | O que limita |
 | --- | --- | --- |
-| `MaxBytes` | 50 MB | tamanho do documento (ou de cada linha no NDJSON) |
+| `MaxBytesPerItem` | 50 MB | bytes de cada item de `FromArray`, de cada linha de NDJSON ou do valor inteiro de `FromItem`; o documento não tem limite de tamanho |
 | `MaxDepth` | 64 | profundidade de objetos e arrays |
-| `MaxItems` | 1.000.000 | itens de `FromArray` ou linhas de NDJSON |
+| `MaxItems` | `null` (sem limite) | itens de `FromArray` ou linhas de NDJSON, quando definido |
 | `SerializerOptions` | `null` | opções do `As<T>()` por reflexão; sem elas, nomes sem diferenciar maiúsculas, números estritos, sem comentários e sem vírgula sobrando |
 
 <!-- snippet: json-limites -->
@@ -4974,7 +4974,7 @@ const string JSON = """
     ]
     """;
 
-var limites = new JsonSourceOptions { MaxItems = 3, MaxDepth = 32, MaxBytes = 1_000_000 };
+var limites = new JsonSourceOptions { MaxItems = 3, MaxDepth = 32, MaxBytesPerItem = 1_000_000 };
 string mensagem;
 try
 {
@@ -5210,8 +5210,8 @@ Todas as opções de `CsvOptions` (é uma classe com `init`; crie uma nova inst�
 | `EscapeFormulas` | `true` | na escrita, prefixa `'` em campos que começam com `=`, `+`, `-`, `@`, tab ou CR |
 | `NewLine` | `"\r\n"` | quebra de linha na escrita |
 | `MaxFieldLength` | 1.048.576 | caracteres por campo |
-| `MaxRecordLength` | 4.194.304 | caracteres por registro |
-| `MaxRecords` | 10.000.000 | registros, sem o cabeçalho |
+| `MaxRecordLength` | 4.194.304 | caracteres por registro (o limite que protege a memória) |
+| `MaxRecords` | `null` (sem limite) | registros do documento, sem o cabeçalho, quando definido |
 | `MaxColumns` | 1024 | colunas por registro |
 
 <!-- snippet: csv-opcoes -->
@@ -6279,8 +6279,8 @@ sempre de lambdas escritas pelo programador. O que vem dos dados é limitado:
 | ReDoS em `SimilarTo` | `RegexOptions.NonBacktracking` (tempo linear) | sempre |
 | ReDoS em `Like`/`ILike` | casamento próprio, sem regex, em tempo linear | sempre |
 | XXE e bomba de entidades no XML | `DtdProcessing.Prohibit`, sem `XmlResolver`, sem expansão de entidades, até 50 milhões de caracteres por elemento ou documento (`XmlSourceOptions`) | sempre |
-| JSON hostil | `MaxBytes`, `MaxDepth`, `MaxItems` | 50 MB, 64, 1.000.000 |
-| CSV hostil | `MaxRecords`, `MaxColumns`, `MaxFieldLength`, `MaxRecordLength` | 10.000.000, 1024, 1 MB, 4 MB |
+| JSON hostil | `MaxBytesPerItem`, `MaxDepth`, `MaxItems` | 50 MB por item, 64, sem limite |
+| CSV hostil | `MaxRecords`, `MaxColumns`, `MaxFieldLength`, `MaxRecordLength` | sem limite, 1024, 1 MB, 4 MB |
 | Dado pessoal em log de erro | `CsvOptions.IncludeFieldInErrors` | desligado |
 | Injeção de fórmula ao gravar CSV | `CsvOptions.EscapeFormulas` | ligado |
 | Recursão infinita | `maxRecursion` em `WithRecursive` | 1000 |

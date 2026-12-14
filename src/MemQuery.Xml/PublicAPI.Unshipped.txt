@@ -33,3 +33,8 @@ static MemQuery.Xml.XmlQuery.FromXml(string! xml, MemQuery.Xml.XmlSourceOptions!
 static MemQuery.Xml.XmlSourceOptions.Default.get -> MemQuery.Xml.XmlSourceOptions!
 static MemQuery.Xml.XmlSourceOptions.operator !=(MemQuery.Xml.XmlSourceOptions? left, MemQuery.Xml.XmlSourceOptions? right) -> bool
 static MemQuery.Xml.XmlSourceOptions.operator ==(MemQuery.Xml.XmlSourceOptions? left, MemQuery.Xml.XmlSourceOptions? right) -> bool
+static MemQuery.Xml.XmlQuery.FromFiles<T>(MemQuery.Batch.FileSet! files, MemQuery.Batch.FileBatchOptions? options = null, MemQuery.Xml.XmlSourceOptions? xmlOptions = null) -> MemQuery.Batch.FileBatch<T>!
+static MemQuery.Xml.XmlQuery.FromElementFiles<T>(MemQuery.Batch.FileSet! files, string! element) -> MemQuery.Batch.FileBatch<T>!
+static MemQuery.Xml.XmlQuery.FromElementFiles<T>(MemQuery.Batch.FileSet! files, string! element, MemQuery.Batch.FileBatchOptions? options, MemQuery.Xml.XmlSourceOptions? xmlOptions) -> MemQuery.Batch.FileBatch<T>!
+static MemQuery.Xml.XmlQuery.FromElementFiles<T>(MemQuery.Batch.FileSet! files, string! element, System.Func<System.Xml.XmlReader!, T>! read) -> MemQuery.Batch.FileBatch<T>!
+static MemQuery.Xml.XmlQuery.FromElementFiles<T>(MemQuery.Batch.FileSet! files, string! element, System.Func<System.Xml.XmlReader!, T>! read, MemQuery.Batch.FileBatchOptions? options, MemQuery.Xml.XmlSourceOptions? xmlOptions) -> MemQuery.Batch.FileBatch<T>!

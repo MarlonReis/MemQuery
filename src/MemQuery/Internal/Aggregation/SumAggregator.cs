@@ -12,11 +12,19 @@ internal sealed class SumAggregator<TNumber> : IAggregator<TNumber, TNumber?>
 
     public IAccumulator<TNumber, TNumber?> CreateAccumulator() => new Accumulator();
 
-    private sealed class Accumulator : IAccumulator<TNumber, TNumber?>
+    private sealed class Accumulator : IMergeableAccumulator<TNumber, TNumber?>
     {
         public TNumber? Result { get; private set; }
 
         // checked: estouro lança OverflowException (como o SQL), em vez de dar a volta em silêncio.
         public void Add(TNumber value) => Result = checked(Result.GetValueOrDefault() + value);
+
+        public void Merge(IMergeableAccumulator<TNumber, TNumber?> other)
+        {
+            if (Mergeable.Same(this, other).Result is { } parte)
+            {
+                Add(parte);
+            }
+        }
     }
 }

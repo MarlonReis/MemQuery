@@ -14,4 +14,9 @@
     <ProjectReference Include="..\..\src\MemQuery\MemQuery.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Json\MemQuery.Json.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- A suíte de contrato de IFileReader<T> e o sistema de arquivos em memória são os mesmos do motor (ADR 0029). -->
+    <Compile Include="..\MemQuery.Tests\Batch\FileReaderContract.cs" Link="Batch\FileReaderContract.cs" />
+    <Compile Include="..\MemQuery.Tests\Batch\ArquivosEmMemoria.cs" Link="Batch\ArquivosEmMemoria.cs" />
+  </ItemGroup>
 </Project>

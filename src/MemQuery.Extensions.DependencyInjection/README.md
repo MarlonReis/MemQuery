@@ -15,6 +15,8 @@ aplicação usam as mesmas opções (relógio, collation, timeout de regex e com
   `IQueryFactory` como singletons.
 - **Três formas de passar as opções:** sem nada (`MemQueryOptions.Default`), uma instância pronta ou uma função que
   monta as opções com outros serviços do contêiner, como um `TimeProvider`.
+- **Leitura em massa pronta:** registra também `IFileSystem` (o disco, por padrão) e um `FileBatchOptions` com o
+  relógio e as opções do MemQuery, para `FileBatch.Read` e o `FromFiles` dos pacotes de formato.
 - **Não substitui registros:** usa `TryAdd`, então chamar `AddMemQuery` de novo, ou registrar antes a sua própria
   implementação, não troca o que já existe.
 - **Testável:** o serviço recebe `IQueryFactory` pelo construtor, e o teste passa uma fábrica com um relógio fixo.
@@ -249,6 +251,50 @@ var resultado = new
 | Registros | Hoje | CollationIgnoraCaixa |
 | --- | --- | --- |
 | 1 | 2026-11-03 | false |
+
+### Leitura em massa de arquivos
+
+`AddMemQuery` registra um `FileBatchOptions` com o `IFileSystem` do contêiner, o `TimeProvider` e as
+`MemQueryOptions`, para que `FileBatch.Read`, `XmlQuery.FromFiles`, `JsonQuery.FromFiles` e `CsvQuery.FromFiles`
+usem o mesmo relógio e as mesmas opções do resto da aplicação. Registre antes o seu `IFileSystem` (um armazenamento
+de objetos, uma pasta de teste) e o lote lê dele. Ajuste o resto com `with`, porque `FileBatchOptions` é imutável.
+
+Três arquivos de log, lidos de um sistema de arquivos em memória registrado no contêiner, contando as linhas `ERRO`:
+
+```sql
+SELECT COUNT(*) AS erros FROM 'logs/**/*.txt' WHERE linha = 'ERRO';
+```
+
+[//]: # (snippet: pkg-di-lote)
+
+```csharp
+using MemQuery.Batch;
+using Microsoft.Extensions.DependencyInjection;
+
+using var servicos = new ServiceCollection()
+    .AddSingleton<IFileSystem>(new ArquivosEmMemoria())               // registrado antes: o lote lê dele
+    .AddMemQuery()
+    .BuildServiceProvider();
+
+var opcoes = servicos.GetRequiredService<FileBatchOptions>();         // singleton, com o relógio do MemQuery
+var lote = FileBatch.Read(FileSet.Glob("logs/**/*.txt"), new Linhas(), opcoes with { MaxDegreeOfParallelism = 2 });
+var erros = lote.Data.Where(l => l).EqualTo("ERRO").Count();          // WHERE linha = 'ERRO'
+
+var resultado = new { Erros = erros, Lidos = lote.SucceededCount, ComFalha = lote.FailedCount };
+```
+
+[//]: # (result: pkg-di-lote)
+
+| Erros | Lidos | ComFalha |
+| --- | --- | --- |
+| 2 | 3 | 0 |
+
+![Os pacotes de formato e o motor de lote: cada FromFiles traz o seu IFileReader](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/fromfiles-formatos.svg)
+
+| Serviço registrado | Padrão | De onde vem |
+| --- | --- | --- |
+| `IFileSystem` | `PhysicalFileSystem.Instance` | O registro feito antes de `AddMemQuery`, se houver. |
+| `FileBatchOptions` | demais opções no padrão | `FileSystem` do contêiner, `TimeProvider` e `QueryOptions` de `MemQueryOptions`. |
 
 ### Sem contêiner
 

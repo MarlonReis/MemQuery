@@ -45,7 +45,7 @@ MemQuery.Csv.CsvOptions.MaxFieldLength.get -> int
 MemQuery.Csv.CsvOptions.MaxFieldLength.init -> void
 MemQuery.Csv.CsvOptions.MaxRecordLength.get -> int
 MemQuery.Csv.CsvOptions.MaxRecordLength.init -> void
-MemQuery.Csv.CsvOptions.MaxRecords.get -> long
+MemQuery.Csv.CsvOptions.MaxRecords.get -> long?
 MemQuery.Csv.CsvOptions.MaxRecords.init -> void
 MemQuery.Csv.CsvOptions.NewLine.get -> string!
 MemQuery.Csv.CsvOptions.NewLine.init -> void
@@ -109,3 +109,4 @@ static MemQuery.Csv.CsvWriting.ToCsv<T>(this System.Collections.Generic.IEnumera
 static MemQuery.Csv.CsvWriting.ToCsv<T>(this System.Collections.Generic.IEnumerable<T>! source, MemQuery.Csv.CsvMap<T>! map, MemQuery.Csv.CsvOptions! options) -> string!
 static MemQuery.Csv.CsvWriting.ToCsv<T>(this System.Collections.Generic.IEnumerable<T>! source, System.IO.TextWriter! writer, MemQuery.Csv.CsvMap<T>! map) -> void
 static MemQuery.Csv.CsvWriting.ToCsv<T>(this System.Collections.Generic.IEnumerable<T>! source, System.IO.TextWriter! writer, MemQuery.Csv.CsvMap<T>! map, MemQuery.Csv.CsvOptions! options) -> void
+static MemQuery.Csv.CsvQuery.FromFiles<T>(MemQuery.Batch.FileSet! files, MemQuery.Csv.CsvMap<T>! map, MemQuery.Batch.FileBatchOptions? options = null, MemQuery.Csv.CsvOptions? csvOptions = null) -> MemQuery.Batch.FileBatch<T>!

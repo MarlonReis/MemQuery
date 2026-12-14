@@ -12,8 +12,11 @@ internal interface IOrderingSpecification<T>
 
     IOrderedEnumerable<T> OrderNext(IOrderedEnumerable<T> rows);
 
-    /// <summary>Indica se as duas linhas empatam neste critério (para <c>WITH TIES</c>).</summary>
-    bool Ties(T a, T b);
+    /// <summary>
+    /// Compara as duas linhas neste critério, com a direção e a posição dos nulos já aplicadas: zero é empate (para
+    /// <c>WITH TIES</c>), e a ordem é a de <see cref="OrderFirst"/> (para o Top-N com heap).
+    /// </summary>
+    int Compare(T a, T b);
 
     string Describe();
 }

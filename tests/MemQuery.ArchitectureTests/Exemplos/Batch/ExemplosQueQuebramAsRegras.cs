@@ -64,5 +64,5 @@ public sealed class LeitorComPacoteDeFormato
     private readonly CsvOptions _opcoes = CsvOptions.Default;
 
     /// <summary>Número máximo de registros das opções guardadas.</summary>
-    public long MaxRecords => _opcoes.MaxRecords;
+    public long? MaxRecords => _opcoes.MaxRecords;
 }

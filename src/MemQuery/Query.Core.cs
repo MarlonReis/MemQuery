@@ -312,7 +312,7 @@ public sealed partial class Query<T> : IEnumerable<T>, IHasOptions
     public Query<TResult> Select<TResult>(Func<T, TResult> projection)
     {
         ArgumentNullException.ThrowIfNull(projection);
-        return Derive(AsEnumerable().Select(projection), "SELECT");
+        return Derive(_state.PushSelect(projection) ?? AsEnumerable().Select(projection), "SELECT");
     }
 
     /// <summary>Expande uma coleção de cada linha (CROSS JOIN LATERAL / UNNEST).</summary>
