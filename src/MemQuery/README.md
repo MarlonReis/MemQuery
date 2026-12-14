@@ -1598,6 +1598,121 @@ var resultado = lote.Data
 Para tornar um agregado seu combinável, implemente `Merge` somando o estado do outro acumulador ao seu. Valores
 nulos da coluna são ignorados, como no SQL, mas o grupo aparece com o resultado de um conjunto vazio.
 
+### Ordenar mais que a memória (WithSpill)
+
+`WithSpill(codec, opções)` deixa a consulta gravar linhas em disco temporário quando passam de um **orçamento de
+memória** (`IMemoryBudget`). O `ORDER BY` vira uma ordenação externa: ordena o que cabe, grava um *run*, e no fim
+junta os *runs* num *merge* k-vias. O resultado é o mesmo do `OrderBy` na memória, estável, e os arquivos de trabalho
+somem ao fechar, mesmo se a enumeração parar no meio. O codec (`IRowCodec<T>`) diz como gravar, ler e estimar o
+tamanho de uma linha; `RowCodec` traz os dos tipos simples e `RowCodec.Create` monta o seu, sem reflexão.
+
+As linhas dos três arquivos de log, ordenadas com um orçamento de 60 bytes (cerca de duas linhas na memória):
+
+```sql
+SELECT linha FROM 'logs/**/*.txt' ORDER BY linha;
+```
+
+[//]: # (snippet: pkg-spill)
+
+```csharp
+using MemQuery.Batch;
+
+var lote = FileBatch.Read(
+    FileSet.Glob("logs/**/*.txt"),
+    new Linhas(),
+    new FileBatchOptions { FileSystem = new ArquivosEmMemoria(), MaxDegreeOfParallelism = 1 });
+
+var opcoes = new SpillOptions { Budget = new MemoryBudget(60), MergeWidth = 2 };   // "ok" estima 28 bytes
+
+var resultado = lote.Data
+    .Select(l => (string?)l)                                          // o codec Text aceita nulos
+    .WithSpill(RowCodec.Text, opcoes)
+    .OrderBy(l => l)                                                  // runs em disco, merge k-vias
+    .Select(l => new { Linha = l })
+    .ToList();
+```
+
+[//]: # (result: pkg-spill)
+
+| Linha |
+| --- |
+| ERRO |
+| ERRO |
+| ok |
+| ok |
+| ok |
+
+![Ordenação externa: buffer no orçamento, runs em disco e merge k-vias](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/ordenacao-externa.svg)
+
+| Opção (`SpillOptions`) | Padrão | Efeito |
+| --- | --- | --- |
+| `Budget` | `MemoryBudget` de 1 GB por instância | Quanto os operadores guardam na memória; passe o mesmo a várias consultas para dividir o limite. |
+| `TempStorage` | `TempFileStorage.Default` (pasta temporária) | Onde ficam os *runs*; use um disco rápido e com espaço para a entrada. |
+| `MergeWidth` | 64 | *Runs* lidos de uma vez no *merge*; acima disso, junta em rodadas. |
+
+| Codec pronto (`RowCodec`) | Tipo | Tamanho estimado |
+| --- | --- | --- |
+| `Text` | `string?` | 24 + 2 por caractere (nulo: 0) |
+| `Int4`, `Bigint` | `int`, `long` | 4, 8 |
+| `Float8`, `Numeric` | `double`, `decimal` | 8, 16 |
+| `Timestamp` | `DateTime` (com `Kind`) | 8 |
+
+Com `Take`, o `ORDER BY` usa o heap do Top-N e não grava nada.
+
+### Agrupar e juntar mais que a memória (Grace hash)
+
+Com `WithSpill`, `GroupBy`, `Distinct`, as junções (`InnerJoin`, `LeftJoin`, `RightJoin`, `FullJoin`) e as janelas com
+`partitionBy` também respeitam o orçamento. Se a entrada não couber, o operador grava as linhas em partições no disco
+temporário pelo **hash da chave** e calcula uma partição por vez: linhas com a mesma chave ficam sempre juntas. Numa
+junção, os dois lados precisam de `WithSpill` (cada um com o seu codec). Quando grava partições, as linhas saem na
+ordem das partições; use `OrderBy` para fixar a ordem, como no SQL.
+
+As linhas dos três arquivos de log, contadas por valor com um orçamento de duas linhas:
+
+```sql
+SELECT linha, COUNT(*) AS total FROM 'logs/**/*.txt' GROUP BY linha ORDER BY linha;
+```
+
+[//]: # (snippet: pkg-grace)
+
+```csharp
+using MemQuery.Batch;
+
+var lote = FileBatch.Read(
+    FileSet.Glob("logs/**/*.txt"),
+    new Linhas(),
+    new FileBatchOptions { FileSystem = new ArquivosEmMemoria(), MaxDegreeOfParallelism = 1 });
+
+var opcoes = new SpillOptions { Budget = new MemoryBudget(60), MergeWidth = 2 };
+
+var resultado = lote.Data
+    .Select(l => (string?)l)
+    .WithSpill(RowCodec.Text, opcoes)
+    .GroupBy(l => l)                                                  // partições em disco pelo hash da linha
+    .Select(g => new { Linha = g.Key, Total = g.Count() })
+    .OrderBy(g => g.Linha)
+    .ToList();
+```
+
+[//]: # (result: pkg-grace)
+
+| Linha | Total |
+| --- | --- |
+| ERRO | 2 |
+| ok | 3 |
+
+![Grace hash: partições em disco pelo hash da chave, uma por vez](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/grace-hash.svg)
+
+| Operador | Chave das partições | Observação |
+| --- | --- | --- |
+| `GroupBy(chave)` | a chave do grupo | Ordenar os grupos (`OrderBy` no `GroupedQuery`) ainda guarda os grupos; projete e ordene a projeção. |
+| `Distinct()`, `Distinct(comparador)` | a linha, pelo `GetHashCode` da igualdade | Guarda a primeira ocorrência; o resultado continua com `WithSpill`. |
+| `InnerJoin`, `LeftJoin`, `RightJoin`, `FullJoin` | a chave da junção, nos dois lados | Só com `WithSpill` nos dois lados; cabendo o lado de construção, lê o outro em streaming. |
+| `WithWindow(..., partitionBy)` | o `PARTITION BY` | Sem `partitionBy`, a janela é uma partição só e fica na memória. |
+
+Uma partição grande demais é dividida de novo, até quatro níveis; uma chave sozinha maior que o orçamento passa dele
+em vez de falhar.
+
 ## Desempenho, AOT e segurança
 
 O MemQuery troca um pouco de velocidade pela semântica de SQL. Com 10 mil linhas (BenchmarkDotNet, .NET 8), a razão

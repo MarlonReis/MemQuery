@@ -4,6 +4,35 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Grace hash para GROUP BY, DISTINCT, joins e janelas (entrega 9 de 10)
+
+Decisões no [ADR 0036](docs/adr/0036-grace-hash.md).
+
+#### Adicionado
+
+- Com `WithSpill`, `GroupBy`, `Distinct`, `InnerJoin`, `LeftJoin`, `RightJoin`, `FullJoin` (com `WithSpill` nos dois
+  lados) e `WithWindow` com `partitionBy` gravam partições em disco pelo hash da chave quando passam do orçamento e
+  calculam uma partição por vez (Grace hash), com as mesmas linhas.
+- Diagrama `docs/diagrams/grace-hash` e a seção "Agrupar e juntar mais que a memória" no README do `MemQuery`.
+
+#### Alterado
+
+- O `Distinct` de uma consulta com `WithSpill` continua com `WithSpill`.
+
+### Orçamento de memória e ordenação externa (entrega 8 de 10)
+
+Decisões no [ADR 0035](docs/adr/0035-ordenacao-externa.md).
+
+#### Adicionado
+
+- `IMemoryBudget` e `MemoryBudget`: orçamento de memória em bytes, seguro para threads, dividido pelos operadores.
+- `IRowCodec<T>` e `RowCodec` (`Text`, `Int4`, `Bigint`, `Float8`, `Numeric`, `Timestamp` e `Create`): codec de linha
+  binário para o *spill*, sem reflexão.
+- `ITempStorage` e `TempFileStorage`: arquivos de trabalho apagados ao fechar.
+- `SpillOptions` (`Budget`, `TempStorage`, `MergeWidth`) e `Query<T>.WithSpill(codec[, opções])`: o `ORDER BY` sem
+  `Take` passa a ser uma ordenação externa (*runs* em disco e *merge* k-vias), com o mesmo resultado estável.
+- Diagrama `docs/diagrams/ordenacao-externa` e a seção "Ordenar mais que a memória" no README do `MemQuery`.
+
 ### Agregação combinável, `AggregateBy` e Top-N com heap (entrega 7 de 10)
 
 Decisões no [ADR 0034](docs/adr/0034-agregacao-combinavel.md).

@@ -763,3 +763,50 @@ MemQuery.IMergeableAccumulator<TValue, TResult>
 MemQuery.IMergeableAccumulator<TValue, TResult>.Merge(MemQuery.IMergeableAccumulator<TValue, TResult>! other) -> void
 MemQuery.Query<T>.AggregateBy<TKey, TProp, TResult>(System.Func<T, TKey>! keySelector, System.Linq.Expressions.Expression<System.Func<T, TProp>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator) -> MemQuery.Query<System.Collections.Generic.KeyValuePair<TKey, TResult>>!
 MemQuery.Query<T>.AggregateBy<TKey, TProp, TResult>(System.Func<T, TKey>! keySelector, System.Linq.Expressions.Expression<System.Func<T, TProp?>!>! column, MemQuery.IAggregator<TProp, TResult>! aggregator) -> MemQuery.Query<System.Collections.Generic.KeyValuePair<TKey, TResult>>!
+MemQuery.Batch.IMemoryBudget
+MemQuery.Batch.IMemoryBudget.Release(long bytes) -> void
+MemQuery.Batch.IMemoryBudget.Reserved.get -> long
+MemQuery.Batch.IMemoryBudget.TryReserve(long bytes) -> bool
+MemQuery.Batch.IRowCodec<T>
+MemQuery.Batch.IRowCodec<T>.Read(System.IO.BinaryReader! reader) -> T
+MemQuery.Batch.IRowCodec<T>.SizeOf(T row) -> long
+MemQuery.Batch.IRowCodec<T>.Write(System.IO.BinaryWriter! writer, T row) -> void
+MemQuery.Batch.ITempStorage
+MemQuery.Batch.ITempStorage.Create() -> System.IO.Stream!
+MemQuery.Batch.MemoryBudget
+MemQuery.Batch.MemoryBudget.Limit.get -> long
+MemQuery.Batch.MemoryBudget.MemoryBudget(long limit) -> void
+MemQuery.Batch.MemoryBudget.Release(long bytes) -> void
+MemQuery.Batch.MemoryBudget.Reserved.get -> long
+MemQuery.Batch.MemoryBudget.TryReserve(long bytes) -> bool
+MemQuery.Batch.RowCodec
+MemQuery.Batch.SpillOptions
+MemQuery.Batch.SpillOptions.<Clone>$() -> MemQuery.Batch.SpillOptions!
+MemQuery.Batch.SpillOptions.Budget.get -> MemQuery.Batch.IMemoryBudget!
+MemQuery.Batch.SpillOptions.Budget.init -> void
+MemQuery.Batch.SpillOptions.Equals(MemQuery.Batch.SpillOptions? other) -> bool
+MemQuery.Batch.SpillOptions.MergeWidth.get -> int
+MemQuery.Batch.SpillOptions.MergeWidth.init -> void
+MemQuery.Batch.SpillOptions.SpillOptions() -> void
+MemQuery.Batch.SpillOptions.TempStorage.get -> MemQuery.Batch.ITempStorage!
+MemQuery.Batch.SpillOptions.TempStorage.init -> void
+MemQuery.Batch.TempFileStorage
+MemQuery.Batch.TempFileStorage.Create() -> System.IO.Stream!
+MemQuery.Batch.TempFileStorage.Directory.get -> string!
+MemQuery.Batch.TempFileStorage.TempFileStorage(string! directory) -> void
+MemQuery.Query<T>.WithSpill(MemQuery.Batch.IRowCodec<T>! codec) -> MemQuery.Query<T>!
+MemQuery.Query<T>.WithSpill(MemQuery.Batch.IRowCodec<T>! codec, MemQuery.Batch.SpillOptions! options) -> MemQuery.Query<T>!
+override MemQuery.Batch.SpillOptions.Equals(object? obj) -> bool
+override MemQuery.Batch.SpillOptions.GetHashCode() -> int
+override MemQuery.Batch.SpillOptions.ToString() -> string!
+static MemQuery.Batch.RowCodec.Bigint.get -> MemQuery.Batch.IRowCodec<long>!
+static MemQuery.Batch.RowCodec.Create<T>(System.Action<System.IO.BinaryWriter!, T>! write, System.Func<System.IO.BinaryReader!, T>! read, System.Func<T, long>! sizeOf) -> MemQuery.Batch.IRowCodec<T>!
+static MemQuery.Batch.RowCodec.Float8.get -> MemQuery.Batch.IRowCodec<double>!
+static MemQuery.Batch.RowCodec.Int4.get -> MemQuery.Batch.IRowCodec<int>!
+static MemQuery.Batch.RowCodec.Numeric.get -> MemQuery.Batch.IRowCodec<decimal>!
+static MemQuery.Batch.RowCodec.Text.get -> MemQuery.Batch.IRowCodec<string?>!
+static MemQuery.Batch.RowCodec.Timestamp.get -> MemQuery.Batch.IRowCodec<System.DateTime>!
+static MemQuery.Batch.SpillOptions.Default.get -> MemQuery.Batch.SpillOptions!
+static MemQuery.Batch.SpillOptions.operator !=(MemQuery.Batch.SpillOptions? left, MemQuery.Batch.SpillOptions? right) -> bool
+static MemQuery.Batch.SpillOptions.operator ==(MemQuery.Batch.SpillOptions? left, MemQuery.Batch.SpillOptions? right) -> bool
+static MemQuery.Batch.TempFileStorage.Default.get -> MemQuery.Batch.TempFileStorage!

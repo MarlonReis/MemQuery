@@ -357,7 +357,7 @@ public sealed partial class Query<T> : IEnumerable<T>, IHasOptions
     /// </code>
     /// </example>
     [Pure]
-    public Query<T> Distinct() => Derive(AsEnumerable().Distinct(Comparers<T>.Equality), "SELECT DISTINCT");
+    public Query<T> Distinct() => DistinctRows(Comparers<T>.Equality);
 
     /// <summary>SELECT DISTINCT com comparador de igualdade.</summary>
     /// <param name="comparer">Comparador.</param>
@@ -372,7 +372,7 @@ public sealed partial class Query<T> : IEnumerable<T>, IHasOptions
     public Query<T> Distinct(IEqualityComparer<T> comparer)
     {
         ArgumentNullException.ThrowIfNull(comparer);
-        return Derive(AsEnumerable().Distinct(comparer), "SELECT DISTINCT");
+        return DistinctRows(comparer);
     }
 
     // ----------------------------- EXECUÇÃO -------------------------------

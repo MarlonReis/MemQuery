@@ -1,0 +1,11 @@
+flowchart LR
+    E["Linhas da consulta<br/>(já filtradas)"] --> B{"IMemoryBudget<br/>TryReserve(SizeOf)"}
+    B -- "cabe" --> M["Buffer na memória<br/>linha + posição de chegada"]
+    B -- "não cabe" --> O["Ordena o buffer<br/>grava um run (IRowCodec)<br/>Release"]
+    O --> D[("ITempStorage<br/>runs ordenados<br/>apagados ao fechar")]
+    O --> M
+    D -- "mais runs que vias" --> R["Rodadas de merge<br/>MergeWidth runs por vez"]
+    R --> D
+    D --> K{{"Merge k-vias<br/>ordem pedida, depois a chegada"}}
+    M --> K
+    K --> S["Resultado<br/>igual ao OrderBy na memória"]

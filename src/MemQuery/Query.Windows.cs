@@ -1,8 +1,10 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Contracts;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Numerics;
+using MemQuery.Internal.Spill;
 using MemQuery.Internal.Windows;
 
 namespace MemQuery;
@@ -37,7 +39,12 @@ public sealed partial class Query<T>
     {
         ArgumentNullException.ThrowIfNull(function);
         var order = Column(orderBy);
-        return Derive(WindowEngine.Run(AsEnumerable(), function, order, partitionBy, descending, nulls), "OVER (ORDER BY " + order.Name + ")");
+        // Com spill e PARTITION BY, as partições da janela vão para o disco pelo Grace hash e são calculadas uma a uma (ADR 0036).
+        var rows = partitionBy is not null && _state.Spill is { } plan
+            ? GraceHash.Batches(AsEnumerable(), row => GraceHash.Hash(partitionBy(row)), plan)
+                .SelectMany(batch => WindowEngine.Run(batch, function, order, partitionBy, descending, nulls))
+            : WindowEngine.Run(AsEnumerable(), function, order, partitionBy, descending, nulls);
+        return Derive(rows, "OVER (ORDER BY " + order.Name + ")");
     }
 
     /// <summary>Aplica uma função de janela sobre uma janela nomeada (<see cref="WindowSpec{T, TOrder}"/>).</summary>
