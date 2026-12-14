@@ -126,7 +126,7 @@ public static class Aggregators
     /// </example>
     // Stryker disable once Checked : estourar o int exigiria 2³¹ linhas numa só agregação, inviável num teste.
     [Pure]
-    public static IAggregator<T, int> CountRows<T>() => new FoldAggregator<T, int, int>(static () => 0, static (n, _) => checked(n + 1), static n => n);
+    public static IAggregator<T, int> CountRows<T>() => new FoldAggregator<T, int, int>(static () => 0, static (n, _) => checked(n + 1), static (a, b) => checked(a + b), static n => n);
 
     /// <summary>
     /// <c>STRING_AGG(valor, separador [ORDER BY valor])</c>: junta os textos não nulos; <see langword="null"/> para conjunto vazio.
@@ -169,7 +169,7 @@ public static class Aggregators
     /// </code>
     /// </example>
     [Pure]
-    public static IAggregator<bool, bool?> BoolAnd() => new FoldAggregator<bool, bool?, bool?>(static () => null, static (acc, v) => (acc ?? true) && v, static acc => acc);
+    public static IAggregator<bool, bool?> BoolAnd() => new FoldAggregator<bool, bool?, bool?>(static () => null, static (acc, v) => (acc ?? true) && v, static (a, b) => b is { } v ? (a ?? true) && v : a, static acc => acc);
 
     /// <summary><c>BOOL_OR(valor)</c>: verdadeiro se algum é verdadeiro; <see langword="null"/> para conjunto vazio.</summary>
     /// <returns>O agregador.</returns>
@@ -179,7 +179,7 @@ public static class Aggregators
     /// </code>
     /// </example>
     [Pure]
-    public static IAggregator<bool, bool?> BoolOr() => new FoldAggregator<bool, bool?, bool?>(static () => null, static (acc, v) => (acc ?? false) || v, static acc => acc);
+    public static IAggregator<bool, bool?> BoolOr() => new FoldAggregator<bool, bool?, bool?>(static () => null, static (acc, v) => (acc ?? false) || v, static (a, b) => b is { } v ? (a ?? false) || v : a, static acc => acc);
 
     /// <summary><c>VAR_SAMP(valor)</c>: variância amostral (divide por n − 1); <see langword="null"/> com menos de 2 valores.</summary>
     /// <typeparam name="TNumber">Tipo numérico.</typeparam>
@@ -300,7 +300,7 @@ public static class Aggregators
     /// </example>
     [Pure]
     public static IAggregator<TValue, Maybe<TValue>> AnyValue<TValue>()
-        => new FoldAggregator<TValue, Maybe<TValue>, Maybe<TValue>>(static () => Maybe<TValue>.None, static (acc, v) => acc.HasValue ? acc : Maybe<TValue>.Some(v), static acc => acc);
+        => new FoldAggregator<TValue, Maybe<TValue>, Maybe<TValue>>(static () => Maybe<TValue>.None, static (acc, v) => acc.HasValue ? acc : Maybe<TValue>.Some(v), static (a, b) => a.HasValue ? a : b, static acc => acc);
 
     /// <summary><c>BIT_AND(valor)</c>; <see langword="null"/> para conjunto vazio.</summary>
     /// <typeparam name="TNumber">Tipo inteiro.</typeparam>
@@ -312,7 +312,7 @@ public static class Aggregators
     /// </example>
     [Pure]
     public static IAggregator<TNumber, TNumber?> BitAnd<TNumber>() where TNumber : struct, IBinaryInteger<TNumber>
-        => new FoldAggregator<TNumber, TNumber?, TNumber?>(static () => null, static (acc, v) => acc is { } a ? a & v : v, static acc => acc);
+        => new FoldAggregator<TNumber, TNumber?, TNumber?>(static () => null, static (acc, v) => acc is { } a ? a & v : v, static (a, b) => b is { } y ? (a is { } x ? x & y : y) : a, static acc => acc);
 
     /// <summary><c>BIT_OR(valor)</c>; <see langword="null"/> para conjunto vazio.</summary>
     /// <typeparam name="TNumber">Tipo inteiro.</typeparam>
@@ -324,7 +324,7 @@ public static class Aggregators
     /// </example>
     [Pure]
     public static IAggregator<TNumber, TNumber?> BitOr<TNumber>() where TNumber : struct, IBinaryInteger<TNumber>
-        => new FoldAggregator<TNumber, TNumber?, TNumber?>(static () => null, static (acc, v) => acc is { } a ? a | v : v, static acc => acc);
+        => new FoldAggregator<TNumber, TNumber?, TNumber?>(static () => null, static (acc, v) => acc is { } a ? a | v : v, static (a, b) => b is { } y ? (a is { } x ? x | y : y) : a, static acc => acc);
 
     /// <summary><c>BIT_XOR(valor)</c>; <see langword="null"/> para conjunto vazio.</summary>
     /// <typeparam name="TNumber">Tipo inteiro.</typeparam>
@@ -336,11 +336,11 @@ public static class Aggregators
     /// </example>
     [Pure]
     public static IAggregator<TNumber, TNumber?> BitXor<TNumber>() where TNumber : struct, IBinaryInteger<TNumber>
-        => new FoldAggregator<TNumber, TNumber?, TNumber?>(static () => null, static (acc, v) => acc is { } a ? a ^ v : v, static acc => acc);
+        => new FoldAggregator<TNumber, TNumber?, TNumber?>(static () => null, static (acc, v) => acc is { } a ? a ^ v : v, static (a, b) => b is { } y ? (a is { } x ? x ^ y : y) : a, static acc => acc);
 
     private static FoldAggregator<TNumber, Statistics.Moments, double?> Moments<TNumber>(Func<Statistics.Moments, double?> result)
         where TNumber : INumber<TNumber>
-        => new(static () => default, static (m, v) => m.Add(double.CreateChecked(v)), result);
+        => new(static () => default, static (m, v) => m.Add(double.CreateChecked(v)), static (a, b) => a.Merge(b), result);
 
     private static void CheckFraction(double fraction)
     {

@@ -4,10 +4,13 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using MemQuery;
+using MemQuery.Batch;
 using MemQuery.Json;
 
 public sealed record Pessoa(string? Nome = null)
@@ -96,8 +99,45 @@ public sealed class RelogioFixo : TimeProvider
     public override DateTimeOffset GetUtcNow() => new(2025, 6, 15, 12, 0, 0, TimeSpan.Zero);
 }
 
+/// <summary>Leitor dos exemplos de lote: uma linha de texto por linha.</summary>
+public sealed class Linhas : IFileReader<string>
+{
+    public IEnumerable<string> Read(Stream stream, string path)
+    {
+        using var texto = new StreamReader(stream, leaveOpen: true);
+        while (texto.ReadLine() is { } linha)
+        {
+            yield return linha;
+        }
+    }
+}
+
+/// <summary>Arquivos em memória dos exemplos de lote: <c>logs/a.txt</c>, <c>logs/b.txt</c> e <c>logs/2026/c.txt</c>.</summary>
+public sealed class ArquivosEmMemoria : IFileSystem
+{
+    private static readonly Dictionary<string, string> Arquivos = new(StringComparer.Ordinal)
+    {
+        ["logs/a.txt"] = "ok\nERRO\nok",
+        ["logs/b.txt"] = "ok",
+        ["logs/2026/c.txt"] = "ERRO",
+    };
+
+    public IEnumerable<string> EnumerateFiles(string directory, bool recursive)
+    {
+        var prefixo = directory.TrimEnd('/') + "/";
+        return Arquivos.Keys.Where(c => c.StartsWith(prefixo, StringComparison.Ordinal) && (recursive || !c[prefixo.Length..].Contains('/'))).ToList();
+    }
+
+    public Stream OpenRead(string path, int bufferSize)
+        => Arquivos.TryGetValue(path, out var texto) ? new MemoryStream(Encoding.UTF8.GetBytes(texto)) : throw new FileNotFoundException(path);
+}
+
 public abstract class Vocabulario
 {
+    protected readonly FileBatch<string> lote = FileBatch.Read(FileSet.Glob("logs/**/*.txt"), new Linhas(), new FileBatchOptions { FileSystem = new ArquivosEmMemoria() });
+
+    protected readonly System.Threading.CancellationToken cancelamento = System.Threading.CancellationToken.None;
+
     protected static readonly Departamento Ti = new(1, "TI", new Pessoa("Ana"));
     protected static readonly Departamento Rh = new(2, "RH");
 

@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Extensions.DependencyInjection;
+using MemQuery.Batch;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace MemQuery;
@@ -67,6 +68,12 @@ public static class MemQueryServiceCollectionExtensions
     }
 
     /// <summary>Registra o MemQuery com opções criadas a partir do contêiner (por exemplo, com um <see cref="TimeProvider"/> registrado).</summary>
+    /// <remarks>
+    /// Registra também, para o motor de lote (ADR 0029), o <see cref="IFileSystem"/> (padrão:
+    /// <see cref="PhysicalFileSystem.Instance"/>) e um <see cref="FileBatchOptions"/> com esse sistema de arquivos e o
+    /// relógio e as opções do MemQuery, para <c>XmlQuery.FromFiles</c>, <c>JsonQuery.FromFiles</c> e
+    /// <c>CsvQuery.FromFiles</c>. Tudo com <c>TryAdd</c>: um registro feito antes prevalece.
+    /// </remarks>
     /// <param name="services">Coleção de serviços.</param>
     /// <param name="optionsFactory">Cria as opções (chamado uma vez).</param>
     /// <returns>A própria coleção, para encadear.</returns>
@@ -90,6 +97,13 @@ public static class MemQueryServiceCollectionExtensions
         services.TryAddSingleton(optionsFactory);
         services.TryAddSingleton(sp => sp.GetRequiredService<MemQueryOptions>().ExpressionCompiler);
         services.TryAddSingleton<IQueryFactory>(sp => new QueryFactory(sp.GetRequiredService<MemQueryOptions>()));
+        services.TryAddSingleton<IFileSystem>(PhysicalFileSystem.Instance);
+        services.TryAddSingleton(sp => new FileBatchOptions
+        {
+            FileSystem = sp.GetRequiredService<IFileSystem>(),
+            TimeProvider = sp.GetRequiredService<MemQueryOptions>().TimeProvider,
+            QueryOptions = sp.GetRequiredService<MemQueryOptions>(),
+        });
         return services;
     }
 }

@@ -51,22 +51,23 @@ public class JsonSecurityTests
     }
 
     [Fact]
-    public void Size_AboveMaxBytes_IsRejected_ForTextBytesAndStream()
+    public void Item_AboveMaxBytesPerItem_IsRejected_ForTextBytesAndStream()
     {
-        var limite = new JsonSourceOptions { MaxBytes = 10 };
-        const string json = "[1,2,3,4,5,6]";
+        var limite = new JsonSourceOptions { MaxBytesPerItem = 10 };
+        const string json = "[\"curto\",\"longo demais\"]";
         using var stream = new TrickleStream(json, 3);
 
-        var texto = Fails(() => JsonQuery.FromJson(json, limite).As(TestJsonContext.Default.Int32).FromArray().ToList());
-        Fails(() => JsonQuery.FromJson(Encoding.UTF8.GetBytes(json).AsMemory(), limite).As(TestJsonContext.Default.Int32).FromArray().ToList());
-        Fails(() => JsonQuery.FromJson(stream, limite).As(TestJsonContext.Default.Int32).FromArray().ToList());
-        Assert.Contains("MaxBytes", texto.Message, StringComparison.Ordinal);
+        var texto = Fails(() => JsonQuery.FromJson(json, limite).As(TestJsonContext.Default.String).FromArray().ToList());
+        Fails(() => JsonQuery.FromJson(Encoding.UTF8.GetBytes(json).AsMemory(), limite).As(TestJsonContext.Default.String).FromArray().ToList());
+        Fails(() => JsonQuery.FromJson(stream, limite).As(TestJsonContext.Default.String).FromArray().ToList());
+        Assert.Contains("MaxBytesPerItem", texto.Message, StringComparison.Ordinal);
+        Assert.Equal("$[1]", texto.Path);
     }
 
     [Fact]
-    public void Stream_AboveMaxBytes_StopsReading_EvenWithoutCompleteItems()
+    public void Stream_AboveMaxBytesPerItem_StopsReading_EvenWithoutCompleteItems()
     {
-        var limite = new JsonSourceOptions { MaxBytes = 1000 };
+        var limite = new JsonSourceOptions { MaxBytesPerItem = 1000 };
         using var infinito = new TrickleStream("[\"" + new string('a', 1_000_000), 512);
 
         Fails(() => JsonQuery.FromJson(infinito, limite).As(TestJsonContext.Default.String).FromArray().ToList());

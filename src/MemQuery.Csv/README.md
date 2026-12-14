@@ -19,7 +19,7 @@ com proteção contra injeção de fórmulas em planilhas.
 - **Linhas inválidas sob controle:** `CsvFormatException` (SQLSTATE `22P04`) com linha, registro e coluna, ou o modo
   que pula a linha e registra o erro num `CsvReport`.
 - **Escrita segura:** `ToCsv` prefixa com `'` os textos que começam com `=`, `+`, `-`, `@`, tabulação ou CR.
-- **Limites e privacidade:** tamanho de campo e de registro, número de registros e de colunas; o valor lido só
+- **Limites e privacidade:** tamanho de campo e de registro, número de colunas e, quando definido, de registros; o valor lido só
   aparece na mensagem de erro se você pedir.
 
 ## Instalação
@@ -419,14 +419,161 @@ var resultado = csv.TrimEnd().Split('\n').Select(l => l.TrimEnd('\r'));
 | IRRFFER;IRRF sobre férias;9203 |
 | X;'=SOMA(A1:A9);9999 |
 
+## Arquivos grandes
+
+`FromCsv(Stream)` e `FromCsv(TextReader)` leem um registro por vez, que a consulta usa e descarta. Os limites padrão
+valem **por registro** (`MaxRecordLength`, `MaxFieldLength`, `MaxColumns`); o número de registros só tem limite com
+`MaxRecords`. Um arquivo de 10 MB ou de 1 TB lê com as mesmas opções, e a memória fica no tamanho do maior registro.
+
+Os itens do S-1200 num arquivo, lido com `File.OpenRead`, com a soma dos itens acima de R$ 1.000,00:
+
+```sql
+SELECT SUM(vrRubr) AS total FROM itens WHERE vrRubr > 1000;
+```
+
+[//]: # (snippet: pkg-csv-arquivos-grandes)
+
+```csharp
+using System.IO;
+using MemQuery.Csv;
+
+const string ITENS = """
+    cpfTrab,perApur,ideDmDev,perRef,nrInscEstab,codLotacao,matricula,codRubr,ideTabRubr,qtdRubr,fatorRubr,vrRubr
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,SAL,TAB01,220.00,,6500.00
+    91234567016,2026-10,FOL202610-1001,2026-10,97316482000125,ADM,1001,INSS,TAB01,,14.00,828.39
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,SAL,TAB01,220.00,,2800.00
+    94567890396,2026-10,FOL202610-2002,2026-10,97316482000206,LOJA,2002,VT,TAB01,,6.00,168.00
+    """;
+
+var caminho = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+File.WriteAllText(caminho, ITENS);                                    // na vida real, o arquivo já existe
+decimal? total;
+try
+{
+    using var arquivo = File.OpenRead(caminho);                       // quem abre o Stream fecha o Stream
+
+    total = CsvQuery.FromCsv(arquivo)                                 // padrão: 4 MB por registro, sem limite de registros
+        .As(Mapas.Item)                                               // um item por registro
+        .Where(i => i.VrRubr).GreaterThan(1000m)                      // WHERE vrRubr > 1000
+        .Sum(i => i.VrRubr);                                          // SUM(vrRubr): lê o arquivo uma vez
+}
+finally
+{
+    File.Delete(caminho);
+}
+
+var resultado = new { Total = total };
+```
+
+[//]: # (result: pkg-csv-arquivos-grandes)
+
+| Total |
+| --- |
+| 9300.00 |
+
+O `Stream` é percorrido uma vez: para usar o resultado mais de uma vez, materialize com `ToList()`.
+
+![Limites por item: a janela do JSON e o registro do CSV](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/limites-por-item.svg)
+
+### Opções de volume (`CsvOptions`)
+
+| Opção | Padrão | O que limita |
+| --- | --- | --- |
+| `MaxRecordLength` | 4.194.304 | Caracteres de cada registro (a soma dos campos): o limite que protege a memória. |
+| `MaxFieldLength` | 1.048.576 | Caracteres de cada campo. |
+| `MaxColumns` | 1024 | Colunas de cada registro. |
+| `MaxRecords` | `null` (sem limite) | Registros do documento, sem o cabeçalho; use para recusar um upload maior que o esperado. |
+
+### Garantia de memória
+
+O leitor guarda o registro atual e o buffer de leitura, nunca o arquivo nem os registros anteriores. Um teste lê mais
+de 10 milhões de registros (o antigo limite por documento) com as opções padrão e exige que o heap não cresça mais
+de 64 MB.
+
+## Muitos arquivos: FromFiles
+
+`CsvQuery.FromFiles` lê um item por registro de muitos arquivos CSV ao mesmo tempo, em streaming, com o motor
+`FileBatch` do núcleo e um `CsvMap<T>` (sem reflexão). Um arquivo que falha vira uma `FileFailure` em `Fails` e o lote
+segue; os registros lidos antes do erro ficam entregues. Formato e limites vêm de `CsvOptions`, para cada arquivo.
+
+Três arquivos de vendas no formato do Excel brasileiro, um com um valor inválido, com a soma das vendas acima de
+R$ 1.000,00:
+
+```sql
+SELECT SUM(valor) AS total FROM 'vendas-*.csv' WHERE valor > 1000;
+```
+
+[//]: # (snippet: pkg-csv-fromfiles)
+
+```csharp
+using System.IO;
+using MemQuery.Batch;
+using MemQuery.Csv;
+
+var pasta = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+Directory.CreateDirectory(pasta);                                     // na vida real, os arquivos já existem
+File.WriteAllText(Path.Combine(pasta, "vendas-1.csv"), "loja;valor\nCentro;1500,00\nNorte;200,00\n");
+File.WriteAllText(Path.Combine(pasta, "vendas-2.csv"), "loja;valor\nSul;2300,00\n");
+File.WriteAllText(Path.Combine(pasta, "vendas-3.csv"), "loja;valor\nLeste;1100,00\nOeste;mil\n");   // "mil" não é número
+
+var mapa = CsvMap.For<Venda>(m => m
+    .Column("loja", v => v.Loja)
+    .Column("valor", v => v.Valor)
+    .Reads(r => new Venda(r["loja"]!, 2025, 6, default, r.Get<decimal>("valor"))));
+
+decimal? total;
+FileBatch<Venda> lote;
+try
+{
+    lote = CsvQuery.FromFiles(
+        FileSet.Glob(Path.Combine(pasta, "vendas-*.csv")),            // glob: *, ? e ** (subpastas)
+        mapa,                                                         // colunas e leitura, sem reflexão
+        new FileBatchOptions { MaxDegreeOfParallelism = 2 },          // 2 arquivos ao mesmo tempo
+        CsvOptions.PtBr);                                             // ponto e vírgula e vírgula decimal
+
+    total = lote.Data
+        .Where(v => v.Valor).GreaterThan(1000m)                       // WHERE valor > 1000
+        .Sum(v => v.Valor);                                           // SUM(valor)
+}
+finally
+{
+    Directory.Delete(pasta, recursive: true);
+}
+
+var resultado = new { Total = total, Lidos = lote.SucceededCount, ComFalha = lote.FailedCount, RegistrosAntesDoErro = lote.Fails[0].ItemsRead };
+```
+
+[//]: # (result: pkg-csv-fromfiles)
+
+| Total | Lidos | ComFalha | RegistrosAntesDoErro |
+| --- | --- | --- | --- |
+| 4900.00 | 2 | 1 | 1 |
+
+A venda Leste, lida antes do valor inválido, entra no total. `Data` é percorrido uma vez; as contagens só ficam
+finais com `IsCompleted`.
+
+![Os pacotes de formato e o motor de lote: cada FromFiles traz o seu IFileReader](https://raw.githubusercontent.com/MarlonReis/MemQuery/main/docs/diagrams/fromfiles-formatos.svg)
+
+| Opção (`FileBatchOptions`) | Padrão | O que controla |
+| --- | --- | --- |
+| `MaxDegreeOfParallelism` | número de processadores | Arquivos lidos ao mesmo tempo (1 mantém a ordem dos arquivos). |
+| `QueueCapacity` | 1024 | Itens lidos e ainda não consumidos; cheia, os leitores esperam. |
+| `BufferSize` | 128 KB | Buffer de leitura de cada arquivo. |
+| `MaxRecordedFailures` | 10.000 | Falhas guardadas com detalhe em `Fails`; `FailedCount` é sempre exato. |
+| `CancellationToken` | `None` | Cancela: a enumeração lança `OperationCanceledException`. |
+
+O sistema de arquivos, o relógio e as opções da consulta também vêm de `FileBatchOptions`; com
+`MemQuery.Extensions.DependencyInjection`, `AddMemQuery` registra um `FileBatchOptions` pronto.
+
 ## Desempenho, AOT e segurança
 
 - O parser lê um registro por vez de `string`, `Stream` ou `TextReader`, sem carregar o arquivo inteiro.
 - O pacote é marcado com `IsAotCompatible` e `IsTrimmable`. `As<T>()` usa reflexão, mas preserva os construtores e
   as propriedades públicas de `T` com `[DynamicallyAccessedMembers]`, então não gera aviso de trimming. `CsvMap<T>`,
   `ICsvRecord<T>`, um delegate e `AsRows()` dispensam reflexão.
-- Limites padrão: campo de até 1 MB, registro de até 4 MB, 10 milhões de registros e 1.024 colunas. Passar de um
-  limite lança `CsvFormatException`:
+- Limites padrão: campo de até 1 MB, registro de até 4 MB e 1.024 colunas; o número de registros só tem limite com
+  `MaxRecords`. A memória fica no tamanho de um registro, então um arquivo de qualquer tamanho lê com o padrão. Passar
+  de um limite lança `CsvFormatException`:
 
 [//]: # (snippet: seguranca-csv)
 

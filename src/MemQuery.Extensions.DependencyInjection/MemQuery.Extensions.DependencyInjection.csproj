@@ -2,7 +2,7 @@
   <PropertyGroup>
     <RootNamespace>MemQuery</RootNamespace>
     <IsPackable>true</IsPackable>
-    <Description>Registro do MemQuery na injeção de dependência do .NET: services.AddMemQuery(opções) registra IQueryFactory, MemQueryOptions e IExpressionCompiler como singletons (TryAdd), para que todas as consultas da aplicação usem o mesmo relógio, collation e timeout de regex.</Description>
+    <Description>Registro do MemQuery na injeção de dependência do .NET: services.AddMemQuery(opções) registra IQueryFactory, MemQueryOptions, IExpressionCompiler, IFileSystem e FileBatchOptions como singletons (TryAdd), para que todas as consultas da aplicação usem o mesmo relógio, collation e timeout de regex.</Description>
     <PackageTags>$(PackageTags);dependency-injection;di;microsoft-extensions</PackageTags>
   </PropertyGroup>
   <ItemGroup>

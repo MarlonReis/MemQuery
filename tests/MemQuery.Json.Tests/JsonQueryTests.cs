@@ -254,11 +254,11 @@ public class JsonQueryTests
     public void Options_RejectNonPositiveLimits()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new JsonSourceOptions { MaxDepth = 0 });
-        Assert.Throws<ArgumentOutOfRangeException>(() => new JsonSourceOptions { MaxBytes = -1 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new JsonSourceOptions { MaxBytesPerItem = -1 });
         Assert.Throws<ArgumentOutOfRangeException>(() => new JsonSourceOptions { MaxItems = 0 });
         Assert.Equal(64, JsonSourceOptions.Default.MaxDepth);
-        Assert.Equal(50L * 1024 * 1024, JsonSourceOptions.Default.MaxBytes);
-        Assert.Equal(1_000_000, JsonSourceOptions.Default.MaxItems);
+        Assert.Equal(50L * 1024 * 1024, JsonSourceOptions.Default.MaxBytesPerItem);
+        Assert.Null(JsonSourceOptions.Default.MaxItems);
         Assert.Null(JsonSourceOptions.Default.SerializerOptions);
     }
 

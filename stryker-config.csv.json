@@ -8,6 +8,7 @@
     "target-framework": "net8.0",
     "reporters": [ "html", "json", "progress", "cleartext" ],
     "coverage-analysis": "perTest",
+    "test-case-filter": "Categoria!=Volume",
     "concurrency": 4,
     "thresholds": { "high": 100, "low": 98, "break": 98 },
     "mutate": [ "**/*.cs" ],

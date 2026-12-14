@@ -20,6 +20,19 @@ internal sealed class XmlElementLimitReader(XmlReader inner, long maxCharacters)
     /// <summary>O elemento passou do limite (mesmo que quem leu tenha capturado a exceção).</summary>
     public bool Exceeded => _characters > maxCharacters;
 
+    /// <summary>
+    /// Lê o que a conversão deixou do elemento, sem contar no limite (como faria o fechamento da subárvore), mas
+    /// deixando escapar o <see cref="XmlException"/> de um arquivo que termina no meio dele: o fechamento da subárvore
+    /// engole esse erro e o leitor do fluxo só para, como se o documento tivesse acabado. Depois disso o leitor do fluxo
+    /// está no fim do elemento e fechar a subárvore não faria mais nada.
+    /// </summary>
+    public void Finish()
+    {
+        while (inner.Read())
+        {
+        }
+    }
+
     public override int AttributeCount => inner.AttributeCount;
 
     public override string BaseURI => inner.BaseURI;

@@ -19,6 +19,21 @@ internal static class Statistics
             return new(count, mean, M2 + (delta * (x - mean)));
         }
 
+        /// <summary>Junta duas partes (Chan, Golub e LeVeque): média e soma dos quadrados dos desvios do conjunto todo.</summary>
+        public Moments Merge(Moments other)
+        {
+            // Parte vazia deste lado: a outra, sem conta (evita 0/0 e o arredondamento de Mean * n / n). Vazia do
+            // outro lado, a fórmula devolve esta parte exata.
+            if (Count == 0)
+            {
+                return other;
+            }
+
+            var count = Count + other.Count;
+            var delta = other.Mean - Mean;
+            return new(count, Mean + (delta * other.Count / count), M2 + other.M2 + (delta * delta * Count * other.Count / count));
+        }
+
         public double? Variance(bool sample)
             => sample ? (Count > 1 ? M2 / (Count - 1) : null) : (Count > 0 ? M2 / Count : null);
     }

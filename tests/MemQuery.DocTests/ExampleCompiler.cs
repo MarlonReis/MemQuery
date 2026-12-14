@@ -18,7 +18,8 @@ internal static partial class ExampleCompiler
 {
     private static readonly string[] Usings =
     [
-        "System", "System.Collections.Generic", "System.Linq", "MemQuery", "MemQuery.Functions",
+        "System", "System.Collections.Generic", "System.Linq", "MemQuery", "MemQuery.Functions", "MemQuery.Batch",
+        "System.IO", "System.Threading",
     ];
 
     /// <summary>Avisos aceitos em exemplos: variáveis de ilustração que o exemplo não chega a usar.</summary>
@@ -41,7 +42,7 @@ internal static partial class ExampleCompiler
     private static readonly string[] TypeUsings =
     [
         "System", "System.Collections.Generic", "System.Linq", "System.Text.Json", "MemQuery", "MemQuery.Functions",
-        "MemQuery.Csv", "MemQuery.Json", "ESocial",
+        "MemQuery.Csv", "MemQuery.Json", "ESocial", "System.IO", "MemQuery.Batch",
     ];
 
     public sealed record Result(IReadOnlyList<string> Errors, Assembly? Assembly, IReadOnlyDictionary<string, DocExample> Methods);
@@ -124,7 +125,8 @@ internal static partial class ExampleCompiler
             text.Append("using ").Append(u).Append(";\n");
         }
 
-        text.AppendJoin('\n', usings.Where(u => u.Trim().Length > 0)).Append('\n')
+        // As diretivas que o exemplo repete das padrões ficam de fora: repetidas, não compilariam (CS0105).
+        text.AppendJoin('\n', usings.Where(u => u.Trim().Length > 0 && !Usings.Contains(UsingDirective().Match(u).Groups["ns"].Value, StringComparer.Ordinal))).Append('\n')
             .Append("public sealed partial class Exemplos : Vocabulario\n{\n")
             .Append("    public object? ").Append(name).Append("()\n    {\n")
             .Append("#line 1\n")
@@ -158,7 +160,7 @@ internal static partial class ExampleCompiler
         return locals.Contains("resultado", StringComparer.Ordinal) ? "resultado" : locals.LastOrDefault();
     }
 
-    [GeneratedRegex(@"^using (static )?[A-Za-z0-9_.]+( = [A-Za-z0-9_.<>, ]+)?;\s*$")]
+    [GeneratedRegex(@"^using (static )?(?<ns>[A-Za-z0-9_.]+)( = [A-Za-z0-9_.<>, ]+)?;\s*$")]
     private static partial Regex UsingDirective();
 
     [GeneratedRegex(@"^(public|internal) (sealed |static |abstract |readonly )*(partial )?(class|record|struct|interface) ")]

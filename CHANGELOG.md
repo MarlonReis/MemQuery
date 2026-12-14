@@ -4,6 +4,131 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versioname
 
 ## [Não lançado]
 
+### Agregação combinável, `AggregateBy` e Top-N com heap (entrega 7 de 10)
+
+Decisões no [ADR 0034](docs/adr/0034-agregacao-combinavel.md).
+
+#### Adicionado
+
+- `IMergeableAccumulator<TValue, TResult>`: contrato que herda de `IAccumulator` e acrescenta `Merge`, para combinar
+  acumuladores parciais. Todos os agregados de `Aggregators` o implementam; `Filter`, `Distinct` e a coluna anulável
+  o implementam quando o agregado de dentro implementa.
+- `Query<T>.AggregateBy(chave, coluna, agregado)`, também para coluna anulável: `GROUP BY` com uma agregação que
+  guarda um acumulador por grupo, não as linhas.
+- Num lote de arquivos, `Aggregate`, `Sum`, `Count` e demais agregados com acumulador combinável, e o
+  `AggregateBy`, rodam dentro de cada leitor e as partes são combinadas no fim (sem `OrderBy` nem paginação).
+- Diagrama `docs/diagrams/agregacao-combinavel` e a seção "Agregar sem guardar as linhas" no README do `MemQuery`.
+
+#### Alterado
+
+- `OrderBy(...).Skip(s).Take(n)` guarda só as `s + n` primeiras linhas num heap, em vez de ordenar a entrada
+  inteira; o resultado, com empates na ordem de chegada, é o mesmo.
+- `Distinct()` sobre um agregado guarda os valores numa lista, além do conjunto, para poder combinar.
+
+### *Pushdown* de WHERE e SELECT para dentro dos leitores (entrega 6 de 10)
+
+Decisões no [ADR 0033](docs/adr/0033-pushdown-nos-leitores.md).
+
+#### Adicionado
+
+- O `WHERE` (condições, grupos e `Filter`) e o `SELECT` de `FileBatch<T>.Data` que vêm antes de `OrderBy` ou da
+  paginação rodam dentro de cada leitor do motor de lote, em paralelo, antes da fila de linhas. Sem API nova e com o
+  mesmo resultado: só as linhas que passaram, já projetadas, ocupam a fila.
+- Diagrama `docs/diagrams/pushdown` e a seção "Filtro dentro dos leitores (pushdown)" no README do `MemQuery`.
+
+#### Alterado
+
+- Um erro no filtro ou na projeção de um lote chega como a exceção original e não vira `FileFailure`; os outros
+  leitores param e os arquivos abertos são fechados.
+- O filtro e a projeção de um lote podem rodar em várias threads ao mesmo tempo quando `MaxDegreeOfParallelism`
+  passa de 1.
+
+#### Corrigido
+
+- O motor de lote travava quando um leitor parava com um erro que não é do arquivo (falta de memória, por exemplo)
+  e havia mais arquivos que leitores: o enumerador esperava para sempre por espaço na fila de caminhos. Agora o erro
+  cancela os outros leitores e o enumerador.
+
+### `FromFiles` nos pacotes de formato (entrega 5 de 10)
+
+Decisões no [ADR 0029](docs/adr/0029-leitura-em-massa-de-arquivos.md), seção "Pacotes de formato".
+
+#### Adicionado
+
+- `XmlQuery.FromFiles<T>` (um documento por arquivo) e `XmlQuery.FromElementFiles` (um item por elemento repetido,
+  com `XmlSerializer` ou com um `Func<XmlReader, T>` compatível com Native AOT).
+- `JsonQuery.FromFiles` (os itens de um array, no caminho dado) e `JsonQuery.FromJsonLinesFiles` (uma linha por
+  item), com `JsonTypeInfo<T>`.
+- `CsvQuery.FromFiles`, com `CsvMap<T>` e `CsvOptions`.
+- Todos leem muitos arquivos em paralelo com `FileBatch.Read` e aplicam os limites do formato a cada arquivo; um
+  arquivo ruim vira `FileFailure`, com os itens anteriores ao erro entregues.
+- `AddMemQuery` registra também `IFileSystem` (padrão: `PhysicalFileSystem.Instance`) e um `FileBatchOptions` com o
+  relógio e as opções do MemQuery, com `TryAdd`.
+- Diagrama `docs/diagrams/fromfiles-formatos` e a seção "Muitos arquivos: FromFiles" nos READMEs do `MemQuery.Xml`,
+  do `MemQuery.Json` e do `MemQuery.Csv`, mais "Leitura em massa de arquivos" no README da injeção de dependência.
+
+#### Corrigido
+
+- `XmlQuery.FromXml(...).Elements(nome, leitor)`: com um leitor que não lê o elemento inteiro, um arquivo truncado
+  no meio do elemento terminava sem erro, porque fechar a subárvore do `XmlReader` engole o `XmlException`. Agora o
+  resto do elemento é lido antes (sem contar no limite) e o erro vira o `FormatException` "XML inválido". O ADR 0026
+  aceita mais um mutante equivalente: o `Dispose` dessa subárvore já lida até o fim.
+
+### Motor de leitura em massa no núcleo (entrega 4 de 10)
+
+Decisões no [ADR 0029](docs/adr/0029-leitura-em-massa-de-arquivos.md), seção "Implementação do motor".
+
+#### Adicionado
+
+- Namespace `MemQuery.Batch` no núcleo, só com a BCL: `FileBatch.Read<T>(FileSet, IFileReader<T>, FileBatchOptions?)`
+  lê muitos arquivos com N leitores e duas filas limitadas (`Channel` com `FullMode.Wait`) e entrega as linhas de
+  todos numa `Query<T>`, percorrida uma vez.
+- `FileSet.Glob` (`*`, `?` e `**`, com `/` ou `\`), `FileSet.Match` (regex sobre o nome do arquivo) e `FileSet.List`,
+  todos preguiçosos. `FileSet` é abstrata para outros critérios.
+- `IFileReader<T>` (o ponto de extensão dos formatos, 1 membro) e `IFileSystem` (2 membros), com
+  `PhysicalFileSystem.Instance` como padrão.
+- `FileBatch<T>`: `Data`, `SucceededCount`, `FailedCount`, `Fails`, `IsCompleted` e `Elapsed` (medido pelo
+  `TimeProvider` das opções). `FileFailure`: `Path`, `Reason`, `Exception` e `ItemsRead`.
+- `FileBatchOptions`: `MaxDegreeOfParallelism`, `BufferSize`, `QueueCapacity`, `MaxRecordedFailures`, `FileSystem`,
+  `TimeProvider`, `QueryOptions` e `CancellationToken`, validados no `init`.
+- Toda exceção ao abrir ou ler um arquivo vira `FileFailure`, menos a falta de memória e o cancelamento do lote, que
+  chegam a quem enumera depois que os arquivos abertos são fechados. Parar cedo (`Take`, `First`) também fecha tudo.
+- Testes: suítes de contrato `FileSystemContract` (disco e memória) e `FileReaderContract<T>`, glob e regex,
+  e concorrência determinística (N arquivos abertos ao mesmo tempo, nunca mais que N, fila de linhas limitada,
+  cancelamento e parada antecipada sem arquivo aberto).
+- Diagrama `docs/diagrams/fromfiles-motor` e a seção "Muitos arquivos: FileBatch" no README do `MemQuery`.
+- Os doc-tests compilam os exemplos com `MemQuery.Batch`, `System.IO` e `System.Threading` e ignoram as diretivas
+  `using` que o exemplo repete. O ADR 0026 aceita mais um mutante equivalente: o padrão `"*"` de
+  `Directory.EnumerateFiles`.
+
+### Limites por registro no CSV e no JSON (entrega 3 de 10)
+
+Decisões no [ADR 0032](docs/adr/0032-limites-por-registro.md).
+
+#### Alterado
+
+- `JsonSourceOptions.MaxBytes` virou `MaxBytesPerItem` (padrão 50 MB) e passa a valer por item: cada elemento de
+  `FromArray` (com a vírgula e os espaços antes dele), cada linha de JSON Lines e o valor inteiro de `FromItem` e
+  `Deserialize`. O documento não tem mais limite de tamanho; num `Stream`, a leitura nunca guarda mais que o limite
+  + 1 byte pendentes, então a memória fica no tamanho de um item.
+- `JsonSourceOptions.MaxItems` e `CsvOptions.MaxRecords` passam a `long?`, com padrão `null` (sem limite). Definidos,
+  continuam limitando o documento, para quem quer recusar um upload maior que o esperado.
+- Mensagens novas para o limite por item: `O valor em '$[1]' passou do limite de N bytes por item...` (com `Path`) e
+  `A linha 2 passou do limite...` (com `LineNumber`) no JSON Lines.
+- **Quebra de fonte:** `MaxBytes` não existe mais; `MaxItems` e `MaxRecords` são `long?`.
+- **Mudança de comportamento:** documentos JSON acima de 50 MB ou com mais de 1.000.000 de itens, e CSV com mais de
+  10.000.000 de registros, passam a ler com as opções padrão.
+
+#### Adicionado
+
+- Testes de limite exato por item em todo tamanho de pedaço do `Stream` (`JsonPerItemLimitsTests`,
+  `CsvPerRecordLimitsTests`) e de volume (`[Trait("Categoria", "Volume")]`): 200 MB de JSON Lines e de array JSON com
+  mais de 2 milhões de itens cada e mais de 10 milhões de registros de CSV, com as opções padrão e o heap crescendo
+  menos de 64 MB. Os configs do Stryker do JSON e do CSV ganharam o `test-case-filter` que deixa o volume de fora.
+- Diagrama `docs/diagrams/limites-por-item`, seção "Arquivos grandes" nos READMEs do `MemQuery.Json` e do
+  `MemQuery.Csv` e a variante `--massa-medir JsonLines padrao` do benchmark: com as opções padrão, o JSON Lines da
+  linha de base lê os 16 arquivos e só os 2 com defeito de formato falham (antes, 15).
+
 ### XML em streaming por elemento (entrega 2 de 10)
 
 Decisões no [ADR 0031](docs/adr/0031-xml-em-streaming.md).

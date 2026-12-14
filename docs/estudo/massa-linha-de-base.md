@@ -110,3 +110,22 @@ Para medir de novo: `dotnet run -c Release -f net10.0 -- --massa-medir XmlEmLote
 
 O `budget.json` dos benchmarks guarda só razões MemQuery ÷ linha de base por categoria (sem limites de alocação);
 estes cenários não têm par, então não entram nele.
+
+## Entrega 3: limites por registro
+
+[ADR 0032](../adr/0032-limites-por-registro.md). O mesmo `jsonl/` (16 arquivos, 1.095,2 MB), lido com
+`JsonQuery.FromJsonLines(stream).As(JsonTypeInfo)` e as **opções padrão** (`Massa/LeitoresEmStreaming.cs`,
+`--massa-medir JsonLines padrao`), contra a linha de base, que precisava subir os limites ao máximo. Uma leitura de
+cada, mesma máquina, processos separados:
+
+| Cenário | Tempo | MB/s | Alocado | Pico de memória | Arquivos com falha | Rubricas |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Linha de base (limites no máximo) | 11,44 s | 95,8 | 2.915,9 MB | 725,2 MB¹ | 2 | 7.748.475 |
+| Opções padrão (limite por linha) | 12,25 s | 89,4 | 2.915,9 MB | 75,1 MB | 2 | 7.748.475 |
+
+¹ O primeiro processo também gerou os arquivos; o pico inclui a geração.
+
+- Com o padrão de antes (50 MB e 1.000.000 de linhas por documento), 15 dos 16 arquivos falhavam. Agora os 2 que
+  falham são os que têm defeito de formato, e as linhas anteriores ao defeito já foram entregues.
+- A vazão e a alocação não mudam: o limite por linha é uma comparação por leitura do `Stream`.
+

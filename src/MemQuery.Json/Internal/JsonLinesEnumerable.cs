@@ -28,13 +28,18 @@ internal sealed class JsonLinesEnumerable<T>(JsonInput input, JsonItemRead<T> re
             while (TakeLine(out var length, out var consumed))
             {
                 _line++;
+                if (length > window.MaxBytesPerItem)
+                {
+                    throw JsonErrors.TooLarge("$", window.MaxBytesPerItem, _line);
+                }
+
                 var line = window.Data[..length];
                 var trimmed = line.Trim(Whitespace);
                 if (!trimmed.IsEmpty)
                 {
                     if (++_count > options.MaxItems)
                     {
-                        throw JsonErrors.TooManyItems("$", options.MaxItems);
+                        throw JsonErrors.TooManyItems("$", options.MaxItems.GetValueOrDefault());   // só passa do limite quando ele existe
                     }
 
                     Current = Parse(trimmed, line.Length - line.TrimStart(Whitespace).Length);
@@ -57,7 +62,7 @@ internal sealed class JsonLinesEnumerable<T>(JsonInput input, JsonItemRead<T> re
                 var data = window.Data;
                 _searched = Math.Min(_searched, data.Length);
                 var newline = data[_searched..].IndexOf((byte)'\n');
-                if (newline >= 0 || !window.Fill())
+                if (newline >= 0 || !window.Fill("$", _line + 1))
                 {
                     length = newline < 0 ? data.Length : _searched + newline;
                     consumed = newline < 0 ? length : length + 1;

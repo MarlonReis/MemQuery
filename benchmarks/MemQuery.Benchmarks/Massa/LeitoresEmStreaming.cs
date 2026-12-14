@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using MemQuery.Json;
 using MemQuery.Xml;
 
 namespace MemQuery.Benchmarks.Massa;
@@ -36,6 +37,37 @@ public static class LeitoresEmStreaming
                 }
             }
             catch (FormatException)
+            {
+                falhas++;
+            }
+        }
+
+        return new ResultadoDaLeitura(arquivos, falhas, rubricas, acimaDeMil, bytes);
+    }
+
+    /// <summary>
+    /// JSON Lines com <see cref="JsonSourceOptions.Default"/> (entrega 3, ADR 0032): os limites valem por linha, então
+    /// os arquivos de 64 MB em média leem sem subir nenhum limite, e só os arquivos com defeito de formato falham.
+    /// </summary>
+    /// <param name="pasta">Subpasta <c>jsonl</c>.</param>
+    /// <returns>As contagens.</returns>
+    public static ResultadoDaLeitura JsonLinesComOpcoesPadrao(string pasta)
+    {
+        long arquivos = 0, falhas = 0, rubricas = 0, acimaDeMil = 0, bytes = 0;
+        foreach (var arquivo in Directory.EnumerateFiles(pasta, "*.jsonl", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            arquivos++;
+            bytes += new FileInfo(arquivo).Length;
+            using var stream = new FileStream(arquivo, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 128 * 1024, FileOptions.SequentialScan);
+            try
+            {
+                foreach (var rubrica in JsonQuery.FromJsonLines(stream).As(MassaJson.Default.RubricaS1200))
+                {
+                    rubricas++;
+                    acimaDeMil += rubrica.VrRubr > Mil ? 1 : 0;
+                }
+            }
+            catch (JsonDeserializationException)
             {
                 falhas++;
             }

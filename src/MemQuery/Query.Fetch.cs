@@ -73,7 +73,7 @@ public sealed partial class Query<T>
         T last = default!;
         foreach (var row in ordered)
         {
-            if (taken >= count && !orderings.All(o => o.Ties(last, row)))
+            if (taken >= count && !orderings.All(o => o.Compare(last, row) == 0))
             {
                 yield break;
             }

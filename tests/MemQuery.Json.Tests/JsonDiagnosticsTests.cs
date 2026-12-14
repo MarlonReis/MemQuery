@@ -81,11 +81,11 @@ public class JsonDiagnosticsTests
     }
 
     [Fact]
-    public void MaxBytes_IsInclusive_ForMemoryAndStream()
+    public void MaxBytesPerItem_IsInclusive_ForMemoryAndStream()
     {
-        const string json = "[1,2,3]";
-        var exato = new JsonSourceOptions { MaxBytes = json.Length };
-        var menor = new JsonSourceOptions { MaxBytes = json.Length - 1 };
+        const string json = "[1,2,3]";   // o maior item é ",2" (ou ",3"): 2 bytes
+        var exato = new JsonSourceOptions { MaxBytesPerItem = 2 };
+        var menor = new JsonSourceOptions { MaxBytesPerItem = 1 };
 
         Assert.Equal([1, 2, 3], JsonQuery.FromJson(json, exato).As(TestJsonContext.Default.Int32).FromArray().ToList());
         Fails(() => JsonQuery.FromJson(json, menor).As(TestJsonContext.Default.Int32).FromArray().ToList());
