@@ -12,6 +12,7 @@ internal sealed class FileBatchState(int maxRecordedFailures, TimeProvider clock
     private readonly object _gate = new();
     private long _succeeded;
     private long _failed;
+    private long _skipped;
     private long? _start;
     private long? _end;
     private volatile bool _completed;
@@ -38,6 +39,11 @@ internal sealed class FileBatchState(int maxRecordedFailures, TimeProvider clock
 
     /// <summary>Marca o início da única enumeração dos dados.</summary>
     /// <returns><see langword="false"/> quando os dados já foram percorridos (por esta ou por outra origem derivada).</returns>
+    /// <summary>Arquivos que o manifesto deixou de fora.</summary>
+    public long Skipped => Interlocked.Read(ref _skipped);
+
+    public void Skip() => Interlocked.Increment(ref _skipped);
+
     public bool TryBegin() => Interlocked.Exchange(ref _begun, 1) == 0;
 
     public void Succeed() => Interlocked.Increment(ref _succeeded);

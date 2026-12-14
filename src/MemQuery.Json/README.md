@@ -32,7 +32,7 @@ dotnet add package MemQuery.Json
 ```
 
 ```xml
-<PackageReference Include="MemQuery.Json" Version="0.1.0" />
+<PackageReference Include="MemQuery.Json" Version="0.2.0" />
 ```
 
 | Framework | Suporte |

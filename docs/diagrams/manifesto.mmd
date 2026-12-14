@@ -1,0 +1,10 @@
+flowchart LR
+    FS["FileSet<br/>caminhos"] --> K{"Manifesto<br/>conhece o arquivo?"}
+    K -- "não" --> L["Leitor<br/>linhas + zone maps<br/>(antes do WHERE)"]
+    K -- "sim, Resume" --> P["Pula<br/>SkippedCount"]
+    K -- "sim, Filter falso<br/>no zone map" --> P
+    K -- "sim, Filter verdadeiro" --> L
+    L --> Q["Fila de linhas"]
+    Q --> C["Quem enumera<br/>processa a linha"]
+    C -- "todas as linhas do arquivo<br/>processadas" --> A[("IManifestStore<br/>Append: caminho,<br/>linhas, min/máx/nulos")]
+    A -. "próxima execução: Load" .-> K

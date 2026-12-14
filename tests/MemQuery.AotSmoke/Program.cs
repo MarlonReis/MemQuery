@@ -131,6 +131,14 @@ try
     var pares = Query.From(new[] { 1, 2 }).WithSpill(RowCodec.Int4, spillAot)
         .InnerJoin(Query.From(new[] { 2, 2, 3 }).WithSpill(RowCodec.Int4, spillAot), n => n, m => m, (n, m) => n * m).Sum();
     Confere("Join por Grace hash", pares, 8);
+    var manifestoAot = new ManifestOptions<string>(new FileManifestStore(Path.Combine(pastaLote, "lote.manifest")))
+    {
+        Columns = [new ZoneColumn<string>("tamanho", l => l.Length)],
+        Filter = e => e.Zones["tamanho"].Overlaps(6, 9),   // linhas de 3 a 5 caracteres: o arquivo fica de fora
+    };
+    var lojasLidas = FileBatch.ReadWithManifest(FileSet.Glob(Path.Combine(pastaLote, "*.csv")), new LinhasAot(), manifestoAot).Data.Count();
+    var lojasPodadas = FileBatch.ReadWithManifest(FileSet.Glob(Path.Combine(pastaLote, "*.csv")), new LinhasAot(), manifestoAot);
+    Confere("Manifesto com zone map", (lojasLidas, lojasPodadas.Data.Count(), lojasPodadas.SkippedCount), (3, 0, 1L));   // ADR 0037
     Confere("Top-N com heap", string.Join(",", Query.From([5, 1, 4, 2]).OrderBy(n => n).Skip(1).Take(2).ToList()), "2,4");
 }
 finally
@@ -224,4 +232,17 @@ internal enum Canal
 {
     Loja,
     Site,
+}
+
+/// <summary>Uma linha de texto por linha, para o manifesto do lote (ADR 0037).</summary>
+internal sealed class LinhasAot : IFileReader<string>
+{
+    public IEnumerable<string> Read(Stream stream, string path)
+    {
+        using var texto = new StreamReader(stream, leaveOpen: true);
+        while (texto.ReadLine() is { } linha)
+        {
+            yield return linha;
+        }
+    }
 }

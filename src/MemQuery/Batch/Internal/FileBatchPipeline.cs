@@ -28,13 +28,14 @@ internal sealed class FileBatchPipeline<TSource, T>(
     IFileReader<TSource> reader,
     RowTransform<TSource, T> transform,
     FileBatchOptions options,
-    FileBatchState state) : IPushdownSource<T>
+    FileBatchState state,
+    Checkpoint<TSource>? checkpoint = null) : IPushdownSource<T>
 {
     public IPushdownSource<T> Where(Func<T, bool> predicate)
-        => new FileBatchPipeline<TSource, T>(files, reader, RowTransforms.Where(transform, predicate), options, state);
+        => new FileBatchPipeline<TSource, T>(files, reader, RowTransforms.Where(transform, predicate), options, state, checkpoint);
 
     public IPushdownSource<TResult> Select<TResult>(Func<T, TResult> projection)
-        => new FileBatchPipeline<TSource, TResult>(files, reader, RowTransforms.Select(transform, projection), options, state);
+        => new FileBatchPipeline<TSource, TResult>(files, reader, RowTransforms.Select(transform, projection), options, state, checkpoint);
 
     public IEnumerator<T> GetEnumerator()
     {
@@ -75,6 +76,7 @@ internal sealed class FileBatchPipeline<TSource, T>(
             merge(total, part);
         }
 
+        checkpoint?.CommitAll();   // as partes já foram combinadas: todas as linhas contam
         state.Complete();
         return total;
     }
@@ -118,22 +120,20 @@ internal sealed class FileBatchPipeline<TSource, T>(
                 "Os dados de um FileBatch só podem ser percorridos uma vez: os arquivos são lidos em streaming. "
                 + "Materialize o resultado antes de reutilizá-lo, por exemplo com .ToList().");
         }
+
+        checkpoint?.Load();   // na thread de quem chamou: um manifesto ilegível chega como lançou
     }
 
     [SuppressMessage("Reliability", "CA2025:Do not pass IDisposable instances into unawaited tasks", Justification = "O finally espera a tarefa (work.GetAwaiter().GetResult()) antes do using descartar \"stop\".")]
     private IEnumerable<T> Run()
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(options.CancellationToken);
-        // Stryker disable once Initializer,Boolean : Wait já é o padrão do canal limitado e SingleReader é só uma dica de desempenho.
-        var rows = Channel.CreateBounded<T>(new BoundedChannelOptions(options.QueueCapacity)
-        {
-            FullMode = BoundedChannelFullMode.Wait,
-            SingleReader = true,
-        });
+        var rows = RowQueue();
         state.Start();
         // Um leitor que para com erro de quem consulta (filtro, projeção, falta de memória) cancela "stop", e com ele os
         // outros leitores e o enumerador; sem isso, o enumerador esperaria para sempre numa fila de caminhos sem leitor.
         var work = Task.Run(() => ProduceAsync(rows.Writer, stop), CancellationToken.None);
+        long consumed = 0;
         try
         {
             while (rows.Reader.WaitToReadAsync(options.CancellationToken).AsTask().GetAwaiter().GetResult())
@@ -141,9 +141,11 @@ internal sealed class FileBatchPipeline<TSource, T>(
                 while (rows.Reader.TryRead(out var row))
                 {
                     yield return row;
+                    checkpoint?.Commit(++consumed);   // quem enumera voltou: a linha foi processada
                 }
             }
 
+            checkpoint?.CommitAll();
             state.Complete();
         }
         finally
@@ -154,6 +156,15 @@ internal sealed class FileBatchPipeline<TSource, T>(
         }
     }
 
+    /// <summary>A fila de linhas: limitada, e quem escreve espera quando ela enche.</summary>
+    private Channel<T> RowQueue()
+        // Stryker disable once Initializer,Boolean : Wait já é o padrão do canal limitado e SingleReader é só uma dica de desempenho.
+        => Channel.CreateBounded<T>(new BoundedChannelOptions(options.QueueCapacity)
+        {
+            FullMode = BoundedChannelFullMode.Wait,
+            SingleReader = true,
+        });
+
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "O erro não é engolido: completa o canal de linhas, e quem enumera o relança.")]
     private async Task ProduceAsync(ChannelWriter<T> rows, CancellationTokenSource fault)
     {
@@ -161,7 +172,7 @@ internal sealed class FileBatchPipeline<TSource, T>(
         try
         {
             // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
-            await ReadAllAsync(() => rows.WriteAsync, fault).ConfigureAwait(false);
+            await ReadAllAsync(() => Sink(rows), fault).ConfigureAwait(false);
         }
         catch (Exception e)
         {
@@ -169,6 +180,22 @@ internal sealed class FileBatchPipeline<TSource, T>(
         }
 
         rows.TryComplete(error is PushdownException pushdown ? pushdown.InnerException : error);   // o filtro chega como lançou
+    }
+
+    /// <summary>O destino de um leitor na fila de linhas; com manifesto, conta cada linha posta na fila.</summary>
+    private RowSink<T> Sink(ChannelWriter<T> rows)
+    {
+        if (checkpoint is not { } counted)
+        {
+            return rows.WriteAsync;
+        }
+
+        return async (row, stop) =>
+        {
+            // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
+            await rows.WriteAsync(row, stop).ConfigureAwait(false);
+            counted.Written();
+        };
     }
 
     /// <summary>Lista os arquivos e os lê com N leitores, cada um com o seu destino; lança o primeiro erro que não é de arquivo.</summary>
@@ -198,6 +225,12 @@ internal sealed class FileBatchPipeline<TSource, T>(
         {
             foreach (var path in files.Enumerate(options.FileSystem))
             {
+                if (checkpoint?.Skips(path) == true)
+                {
+                    state.Skip();
+                    continue;
+                }
+
                 // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
                 await paths.WriteAsync(path, stop).ConfigureAwait(false);
             }
@@ -236,11 +269,13 @@ internal sealed class FileBatchPipeline<TSource, T>(
     private async Task ReadFileAsync(string path, RowSink<T> sink, CancellationToken stop)
     {
         long items = 0;
+        var zones = checkpoint?.Visit();
         try
         {
             using var stream = options.FileSystem.OpenRead(path, options.BufferSize);
             foreach (var item in reader.Read(stream, path))
             {
+                zones?.Add(item);   // antes do WHERE: o zone map é do arquivo, não da consulta
                 if (Apply(item, out var row))
                 {
                     // Stryker disable once Boolean : roda em Task.Run, sem SynchronizationContext; ConfigureAwait(true) ou (false) continuam no pool.
@@ -251,6 +286,7 @@ internal sealed class FileBatchPipeline<TSource, T>(
             }
 
             state.Succeed();
+            checkpoint?.Finished(path, zones!);
         }
         catch (Exception e) when (IsFileError(e, stop))
         {

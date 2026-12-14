@@ -70,3 +70,5 @@
   href: 0035-ordenacao-externa.md
 - name: "ADR 0036: Grace hash para GROUP BY, DISTINCT, joins e janelas"
   href: 0036-grace-hash.md
+- name: "ADR 0037: manifesto com zone maps e checkpoint para retomar"
+  href: 0037-manifesto-e-checkpoint.md

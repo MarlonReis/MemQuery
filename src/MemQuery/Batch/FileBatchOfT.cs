@@ -62,6 +62,17 @@ public sealed class FileBatch<T>
     public long FailedCount => _state.Failed;
 
     /// <summary>
+    /// Arquivos que o manifesto deixou de fora sem abrir (ADR 0037): já lidos, ao retomar do <i>checkpoint</i>, ou com
+    /// um <i>zone map</i> que o filtro recusa. Zero sem manifesto.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// var pulados = lote.SkippedCount;   // SELECT COUNT(*) FROM arquivos WHERE status = 'pulado'
+    /// </code>
+    /// </example>
+    public long SkippedCount => _state.Skipped;
+
+    /// <summary>
     /// As falhas com detalhe (caminho, motivo, exceção e linhas lidas), até
     /// <see cref="FileBatchOptions.MaxRecordedFailures"/>. Cada leitura devolve uma cópia.
     /// </summary>

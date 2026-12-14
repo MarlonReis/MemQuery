@@ -30,7 +30,7 @@ dotnet add package MemQuery.Extensions.DependencyInjection
 ```
 
 ```xml
-<PackageReference Include="MemQuery.Extensions.DependencyInjection" Version="0.1.0" />
+<PackageReference Include="MemQuery.Extensions.DependencyInjection" Version="0.2.0" />
 ```
 
 | Framework | Suporte |
