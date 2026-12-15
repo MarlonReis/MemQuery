@@ -6313,7 +6313,7 @@ var rubricas = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>().AsQuery
 var resultado = new
 {
     Timeout = rubricas.Options.RegexTimeout.TotalMilliseconds,
-    Encontradas = rubricas.Where(r => r.DscRubr).Matches(@"^(\w+\s?)+$").Count(),          // padrão perigoso, com limite
+    Encontradas = rubricas.Where(r => r.DscRubr).Matches(@"^[\w ]+$").Count(),             // padrão simples, com limite
 };
 ```
 
