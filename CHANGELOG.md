@@ -16,6 +16,11 @@ Decisões no [ADR 0038](docs/adr/0038-documentacao-de-referencia-dos-pacotes.md)
 - Seção "Referência da API" no README de cada pacote: os tipos públicos por namespace, com a categoria e a primeira
   frase da documentação XML, gerada e conferida por teste (`MQ_ATUALIZAR_README=1` regenera).
 
+### Alterado
+
+- A implementação interna de `ORDER BY` com `Take` usa um heap direto no Top-N, reduzindo a sobrecarga da consulta e
+  mantendo a estabilidade e a ordem de chegada em empates.
+
 ## [0.2.0] - 2026-12-14
 
 Processamento em massa (entregas 1 a 10 do [ADR 0030](docs/adr/0030-processamento-em-massa.md)): ler cerca de

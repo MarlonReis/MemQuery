@@ -9,9 +9,14 @@ internal sealed class OrderingComparer<T>(IReadOnlyList<IOrderingSpecification<T
 {
     public int Compare(T? x, T? y)
     {
-        foreach (var ordering in orderings)
+        if (orderings.Count == 1)
         {
-            var order = ordering.Compare(x!, y!);
+            return orderings[0].Compare(x!, y!);
+        }
+
+        for (var i = 0; i < orderings.Count; i++)
+        {
+            var order = orderings[i].Compare(x!, y!);
             if (order != 0)
             {
                 return order;

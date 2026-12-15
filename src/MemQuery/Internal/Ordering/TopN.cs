@@ -35,30 +35,73 @@ internal static class TopN
     private static (T Row, long Index)[] Smallest<T>(IEnumerable<T> rows, int count, IComparer<T> order)
     {
         var arrival = new ArrivalComparer<T>(order);
-        var largestFirst = Comparer<(T Row, long Index)>.Create((a, b) => arrival.Compare(b, a));
-        var heap = new PriorityQueue<(T Row, long Index), (T Row, long Index)>(largestFirst);
+        var heap = new (T Row, long Index)[count];
+        var heapCount = 0;
         long index = 0;
         foreach (var row in rows)
         {
             var entry = (row, index++);
-            if (heap.Count < count)
+            if (heapCount < count)
             {
-                heap.Enqueue(entry, entry);
+                heap[heapCount] = entry;
+                SiftUp(heap, heapCount++, arrival);
             }
-            else if (order.Compare(row, heap.Peek().Row) < 0)   // no empate, fica quem chegou antes
+            else if (arrival.Compare(entry, heap[0]) < 0)
             {
-                heap.DequeueEnqueue(entry, entry);   // sai a maior das guardadas
+                heap[0] = entry;
+                SiftDown(heap, 0, heapCount, arrival);
             }
         }
 
-        var kept = new (T Row, long Index)[heap.Count];
-        var n = 0;
-        foreach (var (element, _) in heap.UnorderedItems)
+        if (heapCount < heap.Length)
         {
-            kept[n++] = element;
+            Array.Resize(ref heap, heapCount);
         }
 
-        Array.Sort(kept, arrival);
-        return kept;
+        Array.Sort(heap, arrival);
+        return heap;
+    }
+
+    private static void SiftUp<T>((T Row, long Index)[] heap, int position, ArrivalComparer<T> comparer)
+    {
+        while (position > 0)
+        {
+            var parent = (position - 1) / 2;
+            if (comparer.Compare(heap[parent], heap[position]) >= 0)
+            {
+                return;
+            }
+
+            (heap[parent], heap[position]) = (heap[position], heap[parent]);
+            position = parent;
+        }
+    }
+
+    private static void SiftDown<T>((T Row, long Index)[] heap, int position, int count, ArrivalComparer<T> comparer)
+    {
+        while (true)
+        {
+            var worst = position;
+            var left = (position * 2) + 1;
+            var right = left + 1;
+
+            if (left < count && comparer.Compare(heap[left], heap[worst]) > 0)
+            {
+                worst = left;
+            }
+
+            if (right < count && comparer.Compare(heap[right], heap[worst]) > 0)
+            {
+                worst = right;
+            }
+
+            if (worst == position)
+            {
+                return;
+            }
+
+            (heap[position], heap[worst]) = (heap[worst], heap[position]);
+            position = worst;
+        }
     }
 }

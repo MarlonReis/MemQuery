@@ -36,6 +36,14 @@ public class TopNTests
     }
 
     [Fact]
+    public void EmpateComEntradaGrande_MantemOsPrimeiros()
+    {
+        var linhas = Enumerable.Range(0, 1000).Select(id => new Linha(1, id)).ToArray();
+
+        Assert.Equal(Enumerable.Range(0, 100), Query.From(linhas).OrderByDescending(l => l.Nota).Take(100).Select(l => l.Id).ToList());
+    }
+
+    [Fact]
     public void TakeZero_NaoPercorreAEntrada()
     {
         var lidas = 0;
