@@ -82,7 +82,7 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
 
             if (++_count > options.MaxItems)
             {
-                throw JsonErrors.TooManyItems(path.Text, options.MaxItems);
+                throw JsonErrors.TooManyItems(path.Text, options.MaxItems.GetValueOrDefault());   // só passa do limite quando ele existe
             }
 
             return true;
@@ -176,7 +176,10 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
             }
         }
 
-        /// <summary>Pula o próximo valor inteiro; devolve <see langword="false"/> quando encontra o fim do array ou do objeto.</summary>
+        /// <summary>
+        /// Pula o próximo valor inteiro; devolve <see langword="false"/> quando encontra o fim do array. Num objeto, quem
+        /// chama já leu o nome da propriedade, então o próximo token é sempre um valor, nunca o fim do objeto.
+        /// </summary>
         private bool SkipNext(string at)
         {
             while (true)
@@ -184,13 +187,14 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
                 var reader = window.Reader();
                 if (TryRead(ref reader, at))
                 {
-                    if (reader.TokenType is JsonTokenType.EndArray or JsonTokenType.EndObject)
+                    if (reader.TokenType == JsonTokenType.EndArray)
                     {
                         return false;   // não consome o fim: quem chama trata como "não encontrado" e para
                     }
 
                     if (TrySkip(ref reader, at))
                     {
+                        CheckSize(reader, at);
                         window.Commit(reader);
                         return true;
                     }
@@ -219,6 +223,7 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
                     var item = reader;
                     if (TrySkip(ref reader, at))
                     {
+                        CheckSize(reader, at);
                         var start = (int)item.TokenStartIndex;
                         var bytes = window.Data[start..(int)reader.BytesConsumed];
                         var value = Convert(ref item, bytes, at, start);
@@ -277,7 +282,20 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
 
                 window.Commit(reader);
             }
-            while (window.Fill());
+            while (window.Fill(path.Text));
+        }
+
+        /// <summary>
+        /// O valor que o leitor acabou de pular, com o que vem antes dele desde o último valor confirmado, cabe em
+        /// <see cref="JsonSourceOptions.MaxBytesPerItem"/>. Num <see cref="System.IO.Stream"/>, a janela já pararia antes;
+        /// aqui o limite fica exato também para o documento na memória.
+        /// </summary>
+        private void CheckSize(in Utf8JsonReader reader, string at)
+        {
+            if (reader.BytesConsumed > window.MaxBytesPerItem)
+            {
+                throw JsonErrors.TooLarge(at, window.MaxBytesPerItem, null);
+            }
         }
 
         private bool TryRead(ref Utf8JsonReader reader, string at)
@@ -311,7 +329,7 @@ internal sealed class JsonValueEnumerable<T>(JsonInput input, JsonPath path, boo
         [ExcludeFromCodeCoverage(Justification = "Defesa: o leitor com o bloco final lança antes de pedir mais dados.")]
         private void More(string at)
         {
-            if (!window.Fill())
+            if (!window.Fill(at))
             {
                 // Stryker disable once Statement : inalcançável, ver o comentário do método.
                 throw JsonErrors.Truncated(at);

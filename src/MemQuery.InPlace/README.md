@@ -28,7 +28,7 @@ dotnet add package MemQuery.InPlace
 ```
 
 ```xml
-<PackageReference Include="MemQuery.InPlace" Version="0.1.0" />
+<PackageReference Include="MemQuery.InPlace" Version="0.2.0" />
 ```
 
 | Framework | Suporte |
@@ -46,10 +46,19 @@ A tabela de rubricas (S-1010) em memória recebe a correção da incidência de 
 [//]: # (snippet: pkg-inplace-inicio)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 using MemQuery.InPlace;
 
-List<Rubrica> tabela = Eventos.S1010().Rubricas().ToList();              // tabela em memória (S-1010)
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    IRRFFER;TAB01;2026-01;IRRF sobre férias;9203;2;00;9;00
+    """;
+
+List<Rubrica> tabela = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>().ToList();   // tabela em memória (S-1010)
 
 int alteradas = tabela.UpdateInPlace(
     r => r with { CodIncIRRF = 31 },                                      // SET codIncIRRF = 31
@@ -74,6 +83,104 @@ UPDATE rubricas SET codIncIRRF = 31
 WHERE natRubr = 9203 AND codIncIRRF <> 31;
 ```
 
+## Exemplo completo
+
+Aplica INSERT, UPDATE, DELETE, UPSERT e MERGE numa lista e mostra que uma chave repetida não altera nada. É um aplicativo de console inteiro: crie o projeto, instale o pacote e troque o `Program.cs` por este.
+
+```bash
+dotnet new console -n Exemplo
+cd Exemplo
+dotnet add package MemQuery.InPlace
+```
+
+[//]: # (snippet: exemplo-completo)
+
+```csharp
+// Exemplo completo do MemQuery.InPlace: INSERT, UPDATE, DELETE, UPSERT e MERGE que alteram a própria lista.
+// Para rodar: dotnet new console -n Exemplo && cd Exemplo && dotnet add package MemQuery.InPlace,
+// troque o Program.cs por este arquivo e rode dotnet run.
+using System.Globalization;
+using MemQuery;
+using MemQuery.InPlace;
+
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("pt-BR");
+
+// A lista é a tabela: os comandos mudam esta instância e devolvem quantas linhas afetaram.
+List<Produto> estoque =
+[
+    new("CAF", "Café 500 g", Quantidade: 40, Preco: 18.90m),
+    new("ACU", "Açúcar 1 kg", Quantidade: 0, Preco: 5.49m),
+    new("LEI", "Leite 1 L", Quantidade: 120, Preco: null),        // preço ainda não cadastrado (NULL)
+];
+
+// INSERT INTO estoque VALUES ('PAO', 'Pão de forma', 15, 9.90)
+var inseridos = estoque.InsertInPlace([new Produto("PAO", "Pão de forma", 15, 9.90m)]);
+
+// UPDATE estoque SET preco = preco * 1.05 WHERE preco IS NOT NULL
+// O WHERE é o mesmo do núcleo: o "Leite", com preço NULL, não muda.
+var reajustados = estoque.UpdateInPlace(
+    p => p with { Preco = Math.Round(p.Preco!.Value * 1.05m, 2) },
+    w => w.Where(p => p.Preco).IsNotNull());
+
+// DELETE FROM estoque WHERE quantidade = 0
+var removidos = estoque.DeleteInPlace(w => w.Where(p => p.Quantidade).EqualTo(0));
+
+// INSERT ... ON CONFLICT (codigo) DO UPDATE: o café é atualizado e o arroz entra no fim.
+var (novos, atualizados) = estoque.UpsertInPlace(
+    [new Produto("CAF", "Café 500 g", 55, 19.90m), new Produto("ARR", "Arroz 5 kg", 30, 27.50m)],
+    p => p.Codigo);
+
+Console.WriteLine($"INSERT {inseridos}, UPDATE {reajustados}, DELETE {removidos}, UPSERT {novos} novo(s) e {atualizados} atualizado(s)");
+
+// MERGE com a contagem do inventário: soma o que bate, cadastra o que falta e zera o que não foi contado.
+List<Contagem> inventario = [new("CAF", 3), new("LEI", -10), new("MAN", 8)];
+var afetadas = estoque.MergeInPlace(inventario, p => p.Codigo, c => c.Codigo, m => m
+    .WhenMatchedUpdate((p, c) => p with { Quantidade = p.Quantidade + c.Diferenca })     // WHEN MATCHED THEN UPDATE
+    .WhenNotMatchedInsert(c => new Produto(c.Codigo, "(cadastrar)", c.Diferenca, null))  // WHEN NOT MATCHED THEN INSERT
+    .WhenNotMatchedBySourceUpdate(p => p with { Quantidade = 0 }));                      // WHEN NOT MATCHED BY SOURCE
+Console.WriteLine($"MERGE: {afetadas} linha(s) afetada(s)");
+
+foreach (var p in estoque)
+{
+    Console.WriteLine($"{p.Codigo} {p.Descricao,-14} {p.Quantidade,4} {(p.Preco is { } preco ? preco.ToString("C", CultureInfo.CurrentCulture) : "sem preço")}");
+}
+
+// Uma chave repetida na entrada é erro de cardinalidade (SQLSTATE 21000) e nada muda na lista.
+try
+{
+    estoque.UpsertInPlace([new Produto("ARR", "Arroz", 1, 1m), new Produto("ARR", "Arroz", 2, 2m)], p => p.Codigo);
+}
+catch (CardinalityViolationException e)
+{
+    Console.WriteLine($"SQLSTATE {e.SqlState}: {estoque.Count} linhas, nenhuma alterada");
+}
+
+/// <summary>Um produto do estoque; o preço pode faltar (NULL).</summary>
+internal sealed record Produto(string Codigo, string Descricao, int Quantidade, decimal? Preco);
+
+/// <summary>A diferença encontrada no inventário de um produto.</summary>
+internal sealed record Contagem(string Codigo, int Diferenca);
+```
+
+Saída de `dotnet run`:
+
+[//]: # (saida: exemplo-completo)
+
+```text
+INSERT 1, UPDATE 3, DELETE 1, UPSERT 1 novo(s) e 1 atualizado(s)
+MERGE: 5 linha(s) afetada(s)
+CAF Café 500 g       58 R$ 19,90
+LEI Leite 1 L       110 sem preço
+PAO Pão de forma      0 R$ 10,40
+ARR Arroz 5 kg        0 R$ 27,50
+MAN (cadastrar)       8 sem preço
+SQLSTATE 21000: 5 linhas, nenhuma alterada
+```
+
+O mesmo programa está em
+[samples/MemQuery.InPlace.Exemplo](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.InPlace.Exemplo); um teste compila, executa e
+confere este código e esta saída.
+
 ## Como o pacote se encaixa
 
 O núcleo já tem DML funcional (`Update`, `Delete`, `Upsert`, `Merge`): devolve uma lista nova e não toca na
@@ -96,16 +203,11 @@ Os três eventos do eSocial usados nos exemplos e como eles se ligam:
 
 ### Os dados dos exemplos
 
-Os exemplos usam uma massa fictícia do eSocial, leiaute S-1.3, na competência 2026-10:
-
-- 15 eventos **S-1010** (tabela de rubricas do empregador);
-- 6 eventos **S-1200** (remuneração de 6 trabalhadores, um deles com férias e diferenças de período anterior);
-- 5 eventos **S-1210** (pagamentos; um trabalhador ficou sem pagamento de propósito).
-
-`Eventos.S1010()`, `Eventos.S1200()` e `Eventos.S1210()` leem os XML com o MemQuery.Xml, e `Rubricas()`, `Itens()`
-e `Pagamentos()` achatam os eventos nos records abaixo. Os modelos completos dos três eventos foram gerados dos XSDs
-oficiais. O código das visões está em
-[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/samples/MemQuery.Docs.Samples/ESocial/Visoes.cs).
+Os exemplos usam dados fictícios do eSocial, leiaute S-1.3, na competência 2026-10: a tabela de rubricas (S-1010),
+a remuneração de 6 trabalhadores (S-1200) e os pagamentos (S-1210). Cada exemplo começa com a entrada serializada
+(XML, JSON ou CSV) e a lê com o pacote do formato. `Rubricas()`, `Itens()` e `Pagamentos()` achatam os eventos nos
+records abaixo; os modelos completos dos três eventos foram gerados dos XSDs oficiais. O código das visões está em
+[ESocial/Visoes.cs](https://github.com/MarlonReis/MemQuery/blob/main/tests/MemQuery.DocTests/ESocial/Visoes.cs).
 
 ### Os seis comandos
 
@@ -114,10 +216,21 @@ Cada comando sobre a mesma tabela de rubricas, com o retorno e o tamanho da list
 [//]: # (snippet: dml-inplace)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 using MemQuery.InPlace;
 
-List<Rubrica> tabela = Eventos.S1010().Rubricas().ToList();
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    D13;TAB01;2026-01;13º salário;5001;1;12;12;12
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    """;
+
+var transmitidas = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>();
+List<Rubrica> tabela = transmitidas.ToList();
 var premio = new Rubrica("PREMIO", "TAB01", "2026-10", "Prêmio por desempenho", 1099, 1, "11", 11, "11");
 var passos = new List<object>();
 void Registrar(string operacao, object retorno) => passos.Add(new { Operacao = operacao, Retorno = retorno.ToString(), Linhas = tabela.Count });
@@ -126,7 +239,7 @@ Registrar("InsertInPlace", tabela.InsertInPlace([premio]));
 Registrar("UpdateInPlace", tabela.UpdateInPlace(r => r with { CodIncFGTS = "00" }, w => w.Where(r => r.TpRubr).EqualTo(2)));
 Registrar("DeleteInPlace", tabela.DeleteInPlace(w => w.Where(r => r.CodRubr).EqualTo("D13")));
 Registrar("UpsertInPlace", tabela.UpsertInPlace([premio with { DscRubr = "Prêmio anual" }], r => r.CodRubr));
-Registrar("MergeInPlace", tabela.MergeInPlace(Eventos.S1010().Rubricas(), r => r.CodRubr, t => t.CodRubr,
+Registrar("MergeInPlace", tabela.MergeInPlace(transmitidas, r => r.CodRubr, t => t.CodRubr,
     m => m.WhenMatchedUpdate((s, t) => s != t, (s, t) => t).WhenNotMatchedInsert(t => t).WhenNotMatchedBySourceDelete()));
 Registrar("DeleteInPlace()", tabela.DeleteInPlace());
 tabela.InsertInPlace([premio]);
@@ -140,12 +253,12 @@ var resultado = passos;
 
 | Operacao | Retorno | Linhas |
 | --- | --- | --- |
-| InsertInPlace | 1 | 15 |
-| UpdateInPlace | 7 | 15 |
-| DeleteInPlace | 1 | 14 |
-| UpsertInPlace | UpsertCounts { Inserted = 0, Updated = 1 } | 14 |
-| MergeInPlace | 2 | 14 |
-| DeleteInPlace() | 14 | 0 |
+| InsertInPlace | 1 | 6 |
+| UpdateInPlace | 3 | 6 |
+| DeleteInPlace | 1 | 5 |
+| UpsertInPlace | UpsertCounts { Inserted = 0, Updated = 1 } | 5 |
+| MergeInPlace | 2 | 5 |
+| DeleteInPlace() | 5 | 0 |
 | TruncateInPlace | void | 0 |
 
 - `InsertInPlace(linhas)` acrescenta no fim e devolve quantas entraram.
@@ -164,10 +277,20 @@ pagamento de `FOL202610-2003`, que faltava, entra no fim:
 [//]: # (snippet: pkg-inplace-pagamentos)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 using MemQuery.InPlace;
 
-List<Pagamento> pagos = Eventos.S1210().Pagamentos().ToList();            // 5 pagamentos do S-1210
+const string PAGAMENTOS = """
+    cpfBenef;perApur;dtPgto;tpPgto;perRef;ideDmDev;vrLiq
+    91234567016;2026-10;2026-11-05;1;2026-10;FOL202610-1001;4980,96
+    92345678119;2026-10;2026-11-05;1;2026-10;FOL202610-1002;3225,19
+    93456789211;2026-10;2026-11-05;1;2026-10;FOL202610-2001;2945,99
+    94567890396;2026-10;2026-11-05;1;2026-10;FOL202610-2002;2737,48
+    95678901451;2026-10;2026-11-05;1;2026-10;FOL202610-1003;16094,14
+    """;
+
+List<Pagamento> pagos = CsvQuery.FromCsv(PAGAMENTOS, CsvOptions.PtBr).As<Pagamento>().ToList();   // 5 pagamentos do S-1210
 
 var acertos = new[]
 {
@@ -204,9 +327,28 @@ O mesmo `UPDATE` com o DML do núcleo devolve as linhas antes e depois, e a orig
 [//]: # (snippet: dml-update)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 
-var tabela = Eventos.S1010().Rubricas();
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    HE50;TAB01;2026-01;Horas extras 50%;1003;1;11;11;11
+    DSR;TAB01;2026-01;Descanso semanal remunerado;1002;1;11;11;11
+    ADNOT;TAB01;2026-01;Adicional noturno;1205;1;11;11;11
+    INSAL;TAB01;2026-01;Adicional de insalubridade;1202;1;11;11;11
+    FER;TAB01;2026-01;Férias;1016;1;11;13;11
+    D13;TAB01;2026-01;13º salário;5001;1;12;12;12
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    IRRFFER;TAB01;2026-01;IRRF sobre férias;9203;2;00;9;00
+    VT;TAB01;2026-01;Desconto de vale-transporte;9216;2;00;9;00
+    PLSAU;TAB01;2026-01;Plano de saúde;9219;2;00;67;00
+    PENS;TAB01;2026-01;Pensão alimentícia;9213;2;00;51;00
+    ALIM;TAB01;2026-01;Desconto de alimentação;9220;2;00;9;00
+    """;
+
+var tabela = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>();
 
 var r = tabela.Update(
     x => x with { CodIncIRRF = 33 },                                         // SET codIncIRRF = 33
@@ -239,10 +381,18 @@ de uma linha de origem, lançam `CardinalityViolationException` (SQLSTATE `21000
 [//]: # (snippet: pkg-inplace-cardinalidade)
 
 ```csharp
-using MemQuery.Docs.Samples;
+using ESocial;
+using MemQuery.Csv;
 using MemQuery.InPlace;
 
-List<Rubrica> tabela = Eventos.S1010().Rubricas().ToList();
+const string RUBRICAS = """
+    codRubr;ideTabRubr;iniValid;dscRubr;natRubr;tpRubr;codIncCP;codIncIRRF;codIncFGTS
+    SAL;TAB01;2026-01;Salário base;1000;1;11;11;11
+    INSS;TAB01;2026-01;INSS do empregado;9201;2;31;41;00
+    IRRF;TAB01;2026-01;IRRF mensal;9203;2;00;31;00
+    """;
+
+List<Rubrica> tabela = CsvQuery.FromCsv(RUBRICAS, CsvOptions.PtBr).As<Rubrica>().ToList();
 var antes = tabela.Count;
 var premio = new Rubrica("PREMIO", "TAB01", "2026-10", "Prêmio", 1099, 1, "11", 11, "11");
 object resultado;
@@ -261,9 +411,25 @@ catch (CardinalityViolationException e)
 
 | Excecao | SqlState | Antes | Depois |
 | --- | --- | --- | --- |
-| CardinalityViolationException | 21000 | 14 | 14 |
+| CardinalityViolationException | 21000 | 3 | 3 |
 
 Argumento nulo lança `ArgumentNullException`, e um `where` que usa algo além de condições lança `ArgumentException`.
+
+## Referência da API
+
+Os tipos públicos do pacote, com a primeira frase da documentação XML. Cada membro tem a documentação completa, com
+exemplo e SQL equivalente, no IntelliSense e no [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
+
+[//]: # (api: inicio)
+
+### `MemQuery.InPlace`
+
+| Tipo | Categoria | Descrição |
+| --- | --- | --- |
+| `InPlaceExtensions` | classe estática | DML que altera a própria lista (`IList`), com a mesma semântica SQL dos comandos funcionais do núcleo (`Query.Update`, `Query.Delete`...). |
+| `UpsertCounts` | struct | Contagens de um `UpsertInPlace`. |
+
+[//]: # (api: fim)
 
 ## Pacotes relacionados e links
 
@@ -277,6 +443,6 @@ Argumento nulo lança `ArgumentNullException`, e um `where` que usa algo além d
 - Documentação completa, com todos os recursos: [README do repositório](https://github.com/MarlonReis/MemQuery#readme).
 - Mudanças de cada versão: [CHANGELOG](https://github.com/MarlonReis/MemQuery/blob/main/CHANGELOG.md).
 - Código e testes dos exemplos deste README:
-  [samples/MemQuery.Docs.Samples](https://github.com/MarlonReis/MemQuery/tree/main/samples/MemQuery.Docs.Samples).
+  [tests/MemQuery.DocTests](https://github.com/MarlonReis/MemQuery/tree/main/tests/MemQuery.DocTests).
 
 Dúvidas, erros e sugestões: [issues no GitHub](https://github.com/MarlonReis/MemQuery/issues). Licença [MIT](https://github.com/MarlonReis/MemQuery/blob/main/LICENSE).

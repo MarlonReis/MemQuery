@@ -5,7 +5,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// O texto SQL de cada operação (ToString), que os testes de comportamento não conferem (ADR 0025).
+// O texto SQL de cada operação (ToString), que os testes de comportamento não conferem (ADR 0026).
 public class DescriptionTests
 {
     internal sealed record Lado(int Id, string Nome);

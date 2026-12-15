@@ -30,8 +30,11 @@ internal static class RangeKey<TOrder>
             return v => ((TimeSpan)(object)v!).TotalDays;
         }
 
-        return Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.Decimal
-            ? v => Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture)
-            : null;
+        if (Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.Decimal)
+        {
+            return v => Convert.ToDouble(v, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return null;
     }
 }

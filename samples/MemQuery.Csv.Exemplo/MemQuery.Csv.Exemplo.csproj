@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Fora do repositório, troque a referência ao projeto por: dotnet add package MemQuery.Csv -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MemQuery.Csv\MemQuery.Csv.csproj" />
+  </ItemGroup>
+</Project>

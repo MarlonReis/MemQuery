@@ -174,7 +174,7 @@ public class CsvRowTests
         Assert.Equal(CsvInvalidRowHandling.Throw, CsvOptions.Default.OnInvalidRow);
         Assert.Equal(1024 * 1024, CsvOptions.Default.MaxFieldLength);
         Assert.Equal(4 * 1024 * 1024, CsvOptions.Default.MaxRecordLength);
-        Assert.Equal(10_000_000, CsvOptions.Default.MaxRecords);
+        Assert.Null(CsvOptions.Default.MaxRecords);
         Assert.Equal(1024, CsvOptions.Default.MaxColumns);
         Assert.Equal(';', CsvOptions.PtBr.Delimiter);
         Assert.Equal("pt-BR", CsvOptions.PtBr.Culture.Name);

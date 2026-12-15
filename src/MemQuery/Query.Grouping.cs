@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.Contracts;
 using System.Linq;
+using MemQuery.Internal.Spill;
 
 namespace MemQuery;
 
@@ -22,6 +23,9 @@ public sealed partial class Query<T>
     public GroupedQuery<TKey, T> GroupBy<TKey>(Func<T, TKey> keySelector)
     {
         ArgumentNullException.ThrowIfNull(keySelector);
-        return new GroupedQuery<TKey, T>(AsEnumerable().GroupBy(keySelector), Options);
+        var groups = _state.Spill is { } plan
+            ? GraceHash.Batches(AsEnumerable(), row => GraceHash.Hash(keySelector(row)), plan).SelectMany(batch => batch.GroupBy(keySelector))
+            : AsEnumerable().GroupBy(keySelector);
+        return new GroupedQuery<TKey, T>(groups, Options);
     }
 }

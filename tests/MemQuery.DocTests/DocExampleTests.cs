@@ -11,25 +11,19 @@ namespace MemQuery.DocTests;
 /// </summary>
 public class DocExampleTests
 {
-    private static readonly Lazy<ExampleCompiler.Result> Compiled = new(
-        () => ExampleCompiler.Compile([.. DocSources.XmlExamples(), .. DocSources.MarkdownExamples()]));
-
     [Fact]
     public void AllExamplesCompile()
     {
-        var errors = Compiled.Value.Errors;
-        Assert.True(errors.Count == 0, $"{errors.Count} problema(s) nos exemplos:\n" + string.Join('\n', errors));
+        var errors = CompiledExamples.All.Value.SelectMany(c => c.Errors).ToArray();
+        Assert.True(errors.Length == 0, $"{errors.Length} problema(s) nos exemplos:\n" + string.Join('\n', errors));
     }
 
     [Fact]
     public void AllExamplesRun()
     {
-        var assembly = Compiled.Value.Assembly;
-        Assert.NotNull(assembly);
-        var type = assembly.GetType("Exemplos")!;
-        var instance = Activator.CreateInstance(type)!;
-        var failures = Compiled.Value.Methods
-            .Select(m => (m.Value, Error: Run(type, instance, m.Key)))
+        Assert.All(CompiledExamples.All.Value, c => Assert.NotNull(c.Assembly));
+        var failures = CompiledExamples.All.Value
+            .SelectMany(c => c.Methods.Select(m => (m.Value, Error: Run(c.Assembly!.GetType("Exemplos")!, m.Key))))
             .Where(r => r.Error is not null)
             .Select(r => $"{r.Value.Origin}: {r.Error}")
             .ToArray();
@@ -38,14 +32,13 @@ public class DocExampleTests
     }
 
     [Fact]
-    public void ThereAreExamplesToTest() => Assert.True(Compiled.Value.Methods.Count > 0);
+    public void ThereAreExamplesToTest() => Assert.All(CompiledExamples.All.Value, c => Assert.NotEmpty(c.Methods));
 
-    private static string? Run(Type type, object instance, string method)
+    private static string? Run(Type type, string method)
     {
         try
         {
             // Cada exemplo roda numa instância nova: um exemplo não pode alterar os dados de outro.
-            _ = instance;
             type.GetMethod(method)!.Invoke(Activator.CreateInstance(type), null);
             return null;
         }

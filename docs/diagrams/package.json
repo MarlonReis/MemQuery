@@ -1,7 +1,7 @@
 {
   "name": "memquery-diagrams",
   "private": true,
-  "description": "Gera os SVG de docs/diagrams com samples/tools/gerar_diagramas.py.",
+  "description": "Gera os SVG de docs/diagrams com tools/gerar_diagramas.py.",
   "devDependencies": {
     "@mermaid-js/mermaid-cli": "12.2.0"
   }

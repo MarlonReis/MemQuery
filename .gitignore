@@ -1,58 +1,82 @@
-# Tudo o que não é necessário para build e testes fica fora do repositório.
+# Tudo o que não é necessário para build, testes e documentação fica fora do repositório.
 
 # Saídas de build do .NET
-bin/
-obj/
+[Bb]in/
+[Oo]bj/
 artifacts/
-*.nupkg
-*.snupkg
 publish/
 aot/
+*.nupkg
+*.snupkg
+*.binlog
 
-# Testes e cobertura
+# Testes, cobertura, mutação e benchmarks
 TestResults/
 coverage/
+coverage-report/
 *.coverage
 *.coveragexml
 coverage*.json
 coverage*.xml
 coverage*.info
+*.opencover.xml
 StrykerOutput/
 BenchmarkDotNet.Artifacts/
 
-# DocFX
-docs/
-CLAUDE.md
-*.bundle
-*.patch
+# DocFX: só a saída gerada (os .md, toc.yml, diagramas e api/index.md são fonte e ficam no repositório)
+docs/_site/
+docs/obj/
+docs/api/*.yml
+docs/api/.manifest
 
-# IDEs e editores
+# Rider
 .idea/
+*.DotSettings.user
+
+# Visual Studio
 .vs/
-.vscode/
 *.user
 *.suo
-*.userprefs
-*.DotSettings.user
+*.rsuser
+*.userosscache
+*.sln.docstates
+
+# VS Code e editores
+.vscode/
 *.swp
-legacy-original/
 *~
 
-# Sistema operacional
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
 ._*
+.Spotlight-V100
+.Trashes
+
+# Windows
 Thumbs.db
+ehthumbs.db
 Desktop.ini
+$RECYCLE.BIN/
 
-# Python (scripts de samples/tools)
+# Segredos e configuração local (nunca versionar)
+.env
+.env.*
+*.pfx
+*.p12
+
+# Python (scripts de tools/)
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
+.pytest_cache/
 
-# Node (ferramentas de lint e validação do Mermaid)
+# Node (lint de Markdown, mermaid-cli e validação de diagramas)
 node_modules/
 
-# Material de trabalho local: código legado, arquivos de entrega e backups
+# Material de trabalho local: código legado, entregas, backups e instruções locais do assistente
+CLAUDE.md
 legacy-original/
 *.bundle
 *.patch

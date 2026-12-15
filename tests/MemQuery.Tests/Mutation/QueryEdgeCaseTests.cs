@@ -4,7 +4,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// Bordas de condições e operações do núcleo (ADR 0025).
+// Bordas de condições e operações do núcleo (ADR 0026).
 public class QueryEdgeCaseTests
 {
     private static Query<Funcionario> F => Dados.Funcionarios.AsQuery();

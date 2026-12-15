@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Analisadores e correções de código do MemQuery. Vão dentro do pacote MemQuery (analyzers/dotnet/cs). -->
+  <!-- Analisadores do MemQuery (MQ0001-MQ0005). Vão dentro do pacote MemQuery (analyzers/dotnet/cs).
+       Só referenciam o compilador (Microsoft.CodeAnalysis.CSharp): Workspaces não existe no csc da linha de comando (RS1038).
+       As correções de código ficam em MemQuery.Analyzers.CodeFixes. -->
   <PropertyGroup>
     <TargetFrameworks></TargetFrameworks>
     <TargetFramework>netstandard2.0</TargetFramework>
@@ -9,7 +11,7 @@
     <IsRoslynComponent>true</IsRoslynComponent>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>

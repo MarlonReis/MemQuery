@@ -1,0 +1,11 @@
+flowchart LR
+    E["Linhas da consulta"] --> B{"Cabe no<br/>IMemoryBudget?"}
+    B -- "sim" --> M["Operador na memória<br/>GROUP BY, DISTINCT,<br/>join, janela"]
+    B -- "não" --> P["Particiona pelo hash da chave<br/>MergeWidth arquivos<br/>(join: os dois lados)"]
+    P --> D[("ITempStorage<br/>partições em disco")]
+    D --> L{"Uma partição<br/>por vez"}
+    L -- "cabe" --> M
+    L -- "não cabe: divide de novo<br/>outro nível, outra mistura" --> P
+    L -- "nível 4: uma chave só" --> X["Passa do orçamento<br/>(a linha não se divide)"]
+    X --> M
+    M --> R["Resultado<br/>mesmas linhas,<br/>ordem por partição"]

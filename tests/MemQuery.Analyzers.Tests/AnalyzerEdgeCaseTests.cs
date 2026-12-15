@@ -88,9 +88,12 @@ public class AnalyzerEdgeCaseTests
 
     [Theory]
     [InlineData("q.Where(p => p.Idade > 18);")]
-    [InlineData("var r = q.ToHashSet();")]
+    [InlineData("var r = new HashSet<Pessoa>(q);")]
     public async Task GeneratedCode_IsNotAnalyzed(string body)
-        => Assert.Empty(await IdsAsync(body, generated: true).ConfigureAwait(true));
+    {
+        Assert.NotEmpty(await IdsAsync(body).ConfigureAwait(true));   // fora de código gerado, cada exemplo é reportado
+        Assert.Empty(await IdsAsync(body, generated: true).ConfigureAwait(true));
+    }
 
     [Theory]
     [InlineData("var r = new Outra().Where(p => p.Idade > 18).EqualTo(null);")]

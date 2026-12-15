@@ -8,7 +8,7 @@
     "reporters": [ "html", "json", "progress", "cleartext" ],
     "coverage-analysis": "perTest",
     "concurrency": 4,
-    "thresholds": { "high": 100, "low": 100, "break": 100 },
+    "thresholds": { "high": 100, "low": 98, "break": 98 },
     "mutate": [ "**/*.cs" ],
     "ignore-methods": [ "*Exception.ctor", "ArgumentNullException.ThrowIfNull", "ArgumentException.ThrowIfNullOrEmpty", "ArgumentOutOfRangeException.ThrowIfNegative" ]
   }

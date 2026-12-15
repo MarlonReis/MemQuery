@@ -4,6 +4,7 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="coverlet.collector" />
@@ -18,8 +19,15 @@
     <ProjectReference Include="..\..\src\MemQuery.Json\MemQuery.Json.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Csv\MemQuery.Csv.csproj" />
     <ProjectReference Include="..\..\src\MemQuery.Extensions.DependencyInjection\MemQuery.Extensions.DependencyInjection.csproj" />
-    <!-- Os exemplos do README usam os modelos e a massa eSocial dos samples (ADR 0021). -->
-    <ProjectReference Include="..\..\samples\MemQuery.Docs.Samples\MemQuery.Docs.Samples.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Os exemplos completos dos READMEs dos pacotes: o teste confere o código e executa cada um (ADR 0038). -->
+    <ProjectReference Include="..\..\samples\MemQuery.Exemplo\MemQuery.Exemplo.csproj" />
+    <ProjectReference Include="..\..\samples\MemQuery.Xml.Exemplo\MemQuery.Xml.Exemplo.csproj" />
+    <ProjectReference Include="..\..\samples\MemQuery.Json.Exemplo\MemQuery.Json.Exemplo.csproj" />
+    <ProjectReference Include="..\..\samples\MemQuery.Csv.Exemplo\MemQuery.Csv.Exemplo.csproj" />
+    <ProjectReference Include="..\..\samples\MemQuery.InPlace.Exemplo\MemQuery.InPlace.Exemplo.csproj" />
+    <ProjectReference Include="..\..\samples\MemQuery.Extensions.DependencyInjection.Exemplo\MemQuery.Extensions.DependencyInjection.Exemplo.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- O vocabulário dos exemplos é compilado junto com cada exemplo (não faz parte deste assembly). -->

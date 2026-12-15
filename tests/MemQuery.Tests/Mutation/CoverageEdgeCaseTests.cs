@@ -8,7 +8,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// Caminhos que só a cobertura de ramos mostrou sem teste (ADR 0025).
+// Caminhos que só a cobertura de ramos mostrou sem teste (ADR 0026).
 public class CoverageEdgeCaseTests
 {
     private sealed record Item(string? Sku, int Qtd);
@@ -182,5 +182,50 @@ public class CoverageEdgeCaseTests
     {
         Assert.True(SqlBool.True == SqlBool.True);
         Assert.False(SqlBool.True == SqlBool.False);
+    }
+
+    // A partir do coverlet 10, o cache que o compilador cria para lambdas e grupos de métodos conta como ramo: o
+    // segundo uso reaproveita o delegate da primeira chamada, e os dois têm de funcionar igual.
+    [Fact]
+    public void Factories_WorkTheSame_WhenCalledAgain()
+    {
+        int[] valores = [1, 2, 2, 3];
+        Assert.Equal(4, valores.AsQuery().Aggregate(Aggregators.CountRows<int>()));
+        Assert.Equal(4, valores.AsQuery().Aggregate(Aggregators.CountRows<int>()));
+
+        double[] esperado = [0.25, 0.75, 0.75, 1];
+        Assert.Equal(esperado, valores.AsQuery().WithWindow(WindowFunctions.CumeDist<int>(), x => x).Select(x => x.Value).ToArray());
+        Assert.Equal(esperado, valores.AsQuery().WithWindow(WindowFunctions.CumeDist<int>(), x => x).Select(x => x.Value).ToArray());
+    }
+
+    [Fact]
+    public void Sample_RejectsInfinitiesAndNegatives_AndAcceptsTheLimits()
+    {
+        var q = new[] { 1, 2, 3 }.AsQuery();
+        Assert.Throws<ArgumentOutOfRangeException>(() => q.Sample(-1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => q.Sample(double.PositiveInfinity));
+        Assert.Throws<ArgumentOutOfRangeException>(() => q.Sample(double.NegativeInfinity));
+        Assert.Equal([1, 2, 3], q.Sample(100).ToArray());
+    }
+
+    [Fact]
+    public void NullIf_ValueTypes_FollowsSql()
+    {
+        Assert.Null(SqlFunctions.NullIf((int?)1, 1));
+        Assert.Equal(1, SqlFunctions.NullIf((int?)1, null));
+        Assert.Null(SqlFunctions.NullIf((int?)null, 1));
+        Assert.Equal(1, SqlFunctions.NullIf((int?)1, 2));
+    }
+
+    [Fact]
+    public void LPad_NullValue_IsNull()
+        => Assert.Null(SqlFunctions.LPad(null, 3, "x"));
+
+    [Fact]
+    public void Patterns_BracketEscapesAndRepeatedPercent()
+    {
+        string?[] textos = ["[", "\\", "a"];
+        Assert.Equal(new string?[] { "[", "\\" }, textos.AsQuery().Where(t => t).SimilarTo("[\\[]").ToArray());
+        Assert.Equal(new string?[] { "a" }, textos.AsQuery().Where(t => t).Like("%%a").ToArray());
     }
 }

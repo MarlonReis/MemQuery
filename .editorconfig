@@ -39,7 +39,7 @@ dotnet_diagnostic.CA1303.severity = none
 # padrão de tipos opcionais (como Nullable<T>, ImmutableArray<T>.Empty). Decisão D4.
 dotnet_diagnostic.CA1000.severity = none
 
-[{tests,samples}/**.cs]
+[tests/**.cs]
 # CA1707: nomes de teste no formato Metodo_Cenario_Resultado são a convenção do xUnit.
 dotnet_diagnostic.CA1707.severity = none
 # CA1515: classes de teste precisam ser públicas para o xUnit descobri-las.

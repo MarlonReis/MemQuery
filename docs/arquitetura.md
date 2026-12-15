@@ -9,7 +9,7 @@ dependência os testes garantem e onde cada decisão está registrada. O funcion
 ```text
                         ┌──────────────────────────────┐
                         │ MemQuery (núcleo, só BCL) │  Query<T>, predicados, agregações, janelas, DML,
-                        │ + MemQuery.Analyzers      │  MemQueryException, analisadores MQ0001–MQ0004
+                        │ + MemQuery.Analyzers      │  MemQueryException, analisadores MQ0001–MQ0005
                         └──────────────▲───────────────┘
         ┌──────────────┬───────────────┼───────────────┬──────────────────┬──────────────────────────┐
 MemQuery.InPlace  MemQuery.Xml  MemQuery.Json  MemQuery.Csv  MemQuery.Extensions.DependencyInjection
@@ -80,10 +80,10 @@ com a BCL (`Core_ReferencesOnlyAssembliesOfTheSharedFramework`). Detalhes no
 | Testes de unidade, propriedade (FsCheck), segurança e concorrência | `tests/*.Tests` |
 | Paridade com o SQLite, inclusive CSV carregado e `json_each` | `tests/MemQuery.ParityTests` |
 | Doc-tests: cada `<example>` e cada bloco `csharp` compila e roda | `tests/MemQuery.DocTests` |
-| Cobertura de 100% de linhas e de ramos em cada pacote publicado (ADR 0025) | `coverage_gate.py` |
+| Cobertura de 100% de linhas e de ramos em cada pacote publicado (ADR 0026) | `coverage_gate.py` |
 | Native AOT publicado e executado em Linux, Windows e macOS | `tests/MemQuery.AotSmoke` |
 | Orçamento de desempenho contra LINQ, a BCL (coleções), System.Text.Json e CsvHelper | `benchmarks/`, `budget.json` |
-| Mutação (Stryker) com meta de 100% em cada pacote publicado (ADR 0025) | `mutation.yml` |
+| Mutação (Stryker) com mínimo de 98% em cada pacote publicado (ADR 0026) | `mutation.yml` |
 | API pública congelada (`PublicAPI.*.txt`) e Package Validation | `check_packages.py` |
 
 ## Decisões
@@ -92,4 +92,7 @@ A lista completa está em `docs/adr/`. As decisões das fontes de dados: [0013](
 (pacotes e regras), [0014](adr/0014-leitura-de-json.md) (JSON), [0015](adr/0015-leitura-de-csv.md) (leitor CSV),
 [0016](adr/0016-mapeamento-de-csv.md) (mapeamento), [0017](adr/0017-escrita-de-csv.md) (escrita) e
 [0018](adr/0018-integracao-json-e-csv.md) (paridade, benchmarks e mutação). A meta de mutação e cobertura em
-100% em todos os pacotes está no [0025](adr/0025-mutacao-e-cobertura-em-100.md).
+100% em todos os pacotes está no [0026](adr/0026-mutacao-e-cobertura-em-100.md). O processamento em massa (1200 GB com 32 GB de
+RAM: pipeline, orçamento de memória e roteiro em 10 entregas) está no [0030](adr/0030-processamento-em-massa.md), com
+a API `FromFiles` no [0029](adr/0029-leitura-em-massa-de-arquivos.md) e o XML em streaming por elemento no
+[0031](adr/0031-xml-em-streaming.md).

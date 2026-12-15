@@ -5,7 +5,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// Validação de argumentos, colunas de USING/NATURAL e regras de chave das junções (ADR 0025).
+// Validação de argumentos, colunas de USING/NATURAL e regras de chave das junções (ADR 0026).
 public class JoinEdgeCaseTests
 {
     internal sealed record Esquerda(int Id, string? Nome);

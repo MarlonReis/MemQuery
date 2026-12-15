@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <!-- Trimming e Native AOT: o build falha com qualquer aviso IL2xxx/IL3xxx (ADR 0012). -->
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'MemQuery.Analyzers'">
+  <PropertyGroup Condition="!$(MSBuildProjectName.StartsWith('MemQuery.Analyzers'))">
     <IsAotCompatible>true</IsAotCompatible>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
@@ -29,9 +29,11 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EnablePackageValidation>true</EnablePackageValidation>
-    <!-- MinVer: a versão vem da tag git vX.Y.Z; sem tag, 0.1.0-alpha.0.N (D11). -->
+    <!-- Compara cada pacote com a última versão publicada (ADR 0012); quebras aceitas ficam em CompatibilitySuppressions.xml. -->
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
+    <!-- MinVer: a versão vem da tag git vX.Y.Z; sem tag, 0.2.0-alpha.0.N (D11, ADR 0037). -->
     <MinVerTagPrefix>v</MinVerTagPrefix>
-    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+    <MinVerMinimumMajorMinor>0.2</MinVerMinimumMajorMinor>
     <MinVerDefaultPreReleaseIdentifiers>alpha.0</MinVerDefaultPreReleaseIdentifiers>
   </PropertyGroup>
   <!-- No GitHub Actions: build determinístico com caminhos normalizados e URLs do repositório (SourceLink vem no SDK). -->
@@ -46,7 +48,7 @@
     <None Include="$(MSBuildThisFileDirectory)../assets/logo/icon.png" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'MemQuery.Analyzers'">
+  <ItemGroup Condition="!$(MSBuildProjectName.StartsWith('MemQuery.Analyzers'))">
     <PackageReference Include="MinVer" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>

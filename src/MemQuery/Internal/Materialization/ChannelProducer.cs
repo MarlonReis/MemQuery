@@ -12,7 +12,6 @@ internal static class ChannelProducer
 {
     public static ChannelReader<T> Start<T>(IEnumerable<T> rows, int capacity, CancellationToken cancellationToken)
     {
-        // BoundedChannelOptions rejeita capacity <= 0 com ArgumentOutOfRangeException, antes de qualquer linha ser lida.
         // Stryker disable once Initializer,Boolean : Wait já é o padrão do canal limitado e SingleWriter é só uma dica de desempenho.
         var channel = Channel.CreateBounded<T>(new BoundedChannelOptions(capacity)
         {

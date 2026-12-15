@@ -92,6 +92,7 @@ Qualquer erro, inclusive o cancelamento, vai para `TryComplete(erro)`, e o consu
 | `Query.Materialize.cs` | `To` |
 | `Materialization/*Extensions.cs` | os `ToX()`, um arquivo por família (listas, conjuntos, mapas, filas, assíncrono) |
 | `Internal/Materialization/` | `KeyedMaterializer`, `Groups`, `NullAwareComparer`, `AsyncRows`, `ChannelProducer`, `KeyText` |
-| `MemQuery.Analyzers/MaterializationAnalyzer.cs` | MQ0004 e a correção |
+| `MemQuery.Analyzers/MaterializationAnalyzer.cs` | MQ0004 |
+| `MemQuery.Analyzers.CodeFixes/MaterializationCodeFixProvider.cs` | a correção do MQ0004 |
 | `tests/MemQuery.Tests/Materialization/` | testes de unidade, de propriedade (FsCheck) e de concorrência |
 | `tests/MemQuery.ParityTests/MaterializationParityTests.cs` | paridade com `UNIQUE`, `INSERT OR IGNORE/REPLACE`, `GROUP BY` e `DISTINCT` no SQLite |

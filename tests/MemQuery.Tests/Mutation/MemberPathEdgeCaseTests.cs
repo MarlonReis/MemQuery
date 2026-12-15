@@ -43,6 +43,15 @@ public class MemberPathEdgeCaseTests
     }
 
     [Fact]
+    public void OrElseAndCoalesce_KeepTheShortCircuit()
+    {
+        var semNome = new Funcionario(2, null, null, 40);
+        Assert.True(MemberPath.Compile((Funcionario f) => f.Nome == null || f.Nome.Length > 3)(semNome).Value);
+        Assert.Equal("sem", MemberPath.Compile((Funcionario f) => f.Nome ?? "sem")(semNome).Value);
+        Assert.Equal("a", MemberPath.Compile((Funcionario f) => f.Nome ?? "sem")(SemDepartamento).Value);
+    }
+
+    [Fact]
     public void ArrayBounds_AreVisited()
         => Assert.Equal(30, MemberPath.Compile((Funcionario f) => new int[f.Idade])(SemDepartamento).Value!.Length);
 

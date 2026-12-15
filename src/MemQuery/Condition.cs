@@ -17,7 +17,8 @@ namespace MemQuery;
 /// <remarks>
 /// <para>Semântica de <c>NULL</c> (lógica de três valores, como no SQL): comparações com coluna nula ou ausente
 /// resultam em <see cref="SqlBool.Unknown"/>, inclusive com <see cref="Not"/>, e o <c>WHERE</c> descarta a linha.
-/// Somente <see cref="IsNull"/> e <see cref="IsNotNull"/> testam o nulo. Veja <c>docs/semantica-null.md</c>.</para>
+/// Somente <see cref="IsNull"/>, <see cref="IsNotNull"/>, <c>IS [NOT] DISTINCT FROM</c>, <c>IsTrue</c>/<c>IsFalse</c> e os
+/// operadores <c>IsNullOr...</c> (<c>IsNullOrEmpty</c>, <c>IsNullOrWhiteSpace</c>...) testam o nulo. Veja <c>docs/semantica-null.md</c>.</para>
 /// </remarks>
 /// <typeparam name="T">Tipo das linhas.</typeparam>
 /// <typeparam name="TProp">Tipo da coluna.</typeparam>
@@ -29,7 +30,7 @@ namespace MemQuery;
 /// </code>
 /// </example>
 [DebuggerDisplay("WHERE {_column.Name,nq} ... (negada: {_negated})")]
-public sealed class Condition<T, TProp> : ICondition<T, TProp>, IBooleanTest<T>
+public sealed class Condition<T, TProp> : ICondition<T, TProp>, IBooleanTest<T>, INullOrTest<T, TProp>
 {
     private readonly Query<T> _query;
     private readonly LogicalOperator _op;
@@ -204,6 +205,16 @@ public sealed class Condition<T, TProp> : ICondition<T, TProp>, IBooleanTest<T>
     [Pure]
     public Query<T> IsNotNull() => Not().IsNull();
 
+    /// <summary><c>coluna IS NOT NULL</c>: outro nome de <see cref="IsNotNull"/> (como o <c>Objects.nonNull</c> do Java).</summary>
+    /// <returns>A consulta com a condição.</returns>
+    /// <example>
+    /// <code>
+    /// var comSalario = q.Where(f =&gt; f.Salario).NonNull().Count();   // WHERE Salario IS NOT NULL: 4
+    /// </code>
+    /// </example>
+    [Pure]
+    public Query<T> NonNull() => IsNotNull();
+
     /// <summary><c>coluna = outra_coluna</c>.</summary>
     /// <param name="other">Outra coluna da mesma linha.</param>
     /// <returns>A consulta com a condição.</returns>
@@ -345,6 +356,9 @@ public sealed class Condition<T, TProp> : ICondition<T, TProp>, IBooleanTest<T>
         var sql = expected ? "TRUE" : "FALSE";
         return _query.Combine(_op, new BooleanTestPredicate<T, TProp>(_column, v => EqualityComparer<TProp>.Default.Equals(v, target), sql, _negated));
     }
+
+    Query<T> INullOrTest<T, TProp>.IsNullOr(Func<TProp, bool> test, string sql, string negatedSql, bool negate)
+        => _query.Combine(_op, new NullOrPredicate<T, TProp>(_column, test, sql, negatedSql, negate != _negated));
 
     /// <inheritdoc/>
     /// <example>

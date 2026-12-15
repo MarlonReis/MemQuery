@@ -4,7 +4,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// Bordas das janelas que os testes de comportamento não exercitam (ADR 0025).
+// Bordas das janelas que os testes de comportamento não exercitam (ADR 0026).
 public class WindowEdgeCaseTests
 {
     private sealed record Ponto(int Ordem, long Valor);

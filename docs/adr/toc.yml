@@ -46,5 +46,31 @@
   href: 0023-renomeacao-para-memquery.md
 - name: "ADR 0024: README próprio de cada pacote para o nuget.org"
   href: 0024-readmes-dos-pacotes-no-nuget.md
-- name: "ADR 0025: mutação e cobertura em 100% em todos os pacotes"
-  href: 0025-mutacao-e-cobertura-em-100.md
+- name: "ADR 0025: os exemplos moram no próprio README, com a entrada serializada"
+  href: 0025-exemplos-no-proprio-readme.md
+- name: "ADR 0026: mutação e cobertura em 100% em todos os pacotes"
+  href: 0026-mutacao-e-cobertura-em-100.md
+- name: "ADR 0027: operadores de vazio, nulo ou vazio e contagem"
+  href: 0027-operadores-de-vazio-e-contagem.md
+- name: "ADR 0028: injeção de dependência com uma versão por TFM"
+  href: 0028-di-com-versao-por-tfm.md
+- name: "ADR 0029: leitura em massa de arquivos"
+  href: 0029-leitura-em-massa-de-arquivos.md
+- name: "ADR 0030: processamento em massa (1200 GB com 32 GB de RAM)"
+  href: 0030-processamento-em-massa.md
+- name: "ADR 0031: XML em streaming por elemento"
+  href: 0031-xml-em-streaming.md
+- name: "ADR 0032: limites por registro no CSV e no JSON"
+  href: 0032-limites-por-registro.md
+- name: "ADR 0033: pushdown de WHERE e SELECT para dentro dos leitores"
+  href: 0033-pushdown-nos-leitores.md
+- name: "ADR 0034: agregação combinável, AggregateBy e Top-N com heap"
+  href: 0034-agregacao-combinavel.md
+- name: "ADR 0035: orçamento de memória, codec de linha e ordenação externa"
+  href: 0035-ordenacao-externa.md
+- name: "ADR 0036: Grace hash para GROUP BY, DISTINCT, joins e janelas"
+  href: 0036-grace-hash.md
+- name: "ADR 0037: manifesto com zone maps e checkpoint para retomar"
+  href: 0037-manifesto-e-checkpoint.md
+- name: "ADR 0038: documentação de referência dos pacotes no NuGet"
+  href: 0038-documentacao-de-referencia-dos-pacotes.md

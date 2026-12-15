@@ -62,6 +62,21 @@ public sealed class OrderingAndAggregateParityTests(SqliteFixture fixture) : ICl
         Assert.Equal(expected, actual);
     }
 
+    /// <summary>
+    /// O mesmo <c>ORDER BY</c> com <i>spill</i> (ADR 0035): orçamento de 3 linhas e 2 vias, para gravar vários runs e
+    /// juntá-los em rodadas.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(OrderBy))]
+    public void OrderBy_ComSpill_MatchesSqlite(string orderBy)
+    {
+        var expected = fixture.Database.Ids($"SELECT Id FROM t ORDER BY {orderBy};");
+        var options = new Batch.SpillOptions { Budget = new Batch.MemoryBudget(3), TempStorage = Batch.TempFileStorage.Default, MergeWidth = 2 };
+        var actual = Orderings[orderBy](SqliteDatabase.Query.WithSpill(SpillCodecs.Row, options)).Select(r => r.Id).ToArray();
+
+        Assert.Equal(expected, actual);
+    }
+
     [Theory]
     [MemberData(nameof(Aggregate))]
     public void Aggregate_MatchesSqlite(string aggregate)

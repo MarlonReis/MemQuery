@@ -62,7 +62,8 @@ internal sealed class MergeEngine<T, TSource, TKey>
             _sourceMatched[index] = true;
             var candidate = _source[index];
 
-            if (_clauses.Matched.FirstOrDefault(c => c.When(row, candidate)) is not { } clause)
+            var clause = _clauses.Matched.FirstOrDefault(c => c.When(row, candidate));
+            if (clause is null)
             {
                 continue;
             }

@@ -136,7 +136,13 @@ public static class QueueMaterializationExtensions
         return query.To(new DelegateMaterializer<T, PriorityQueue<T, TPriority>>((rows, context) =>
         {
             var order = new NullAwareComparer<TPriority>(context.OrderFor(comparer), KeyComparer.NullsFirst(nulls, descending: false));
-            return new PriorityQueue<T, TPriority>(rows.Select(row => (row, prioritySelector(row))), order);
+            var items = new List<(T, TPriority)>();
+            foreach (var row in rows)
+            {
+                items.Add((row, prioritySelector(row)));
+            }
+
+            return new PriorityQueue<T, TPriority>(items, order);
         }));
     }
 

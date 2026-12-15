@@ -33,7 +33,7 @@ public sealed partial class Query<T>
         IEnumerable<TOther> other, Func<T, TKey> leftKey, Func<TOther, TKey> rightKey, Func<T, TOther, TResult> result)
     {
         ThrowIfAnyNull(other, leftKey, rightKey, result);
-        return Derive(JoinAlgorithms.Inner(AsEnumerable(), other, leftKey, rightKey, result), "INNER JOIN");
+        return Derive(SpillJoin(AsEnumerable(), _state.Spill, other, SpillOf(other), leftKey, rightKey, (l, r) => JoinAlgorithms.Inner(l, r, leftKey, rightKey, result)), "INNER JOIN");
     }
 
     /// <summary>LEFT JOIN: linhas sem correspondência chegam com o lado direito ausente.</summary>
@@ -57,7 +57,7 @@ public sealed partial class Query<T>
         IEnumerable<TOther> other, Func<T, TKey> leftKey, Func<TOther, TKey> rightKey, Func<T, Maybe<TOther>, TResult> result)
     {
         ThrowIfAnyNull(other, leftKey, rightKey, result);
-        return Derive(JoinAlgorithms.Left(AsEnumerable(), other, leftKey, rightKey, result), "LEFT JOIN");
+        return Derive(SpillJoin(AsEnumerable(), _state.Spill, other, SpillOf(other), leftKey, rightKey, (l, r) => JoinAlgorithms.Left(l, r, leftKey, rightKey, result)), "LEFT JOIN");
     }
 
     /// <summary>RIGHT JOIN: linhas da outra coleção sem correspondência chegam com o lado esquerdo ausente.</summary>
@@ -81,7 +81,7 @@ public sealed partial class Query<T>
         IEnumerable<TOther> other, Func<T, TKey> leftKey, Func<TOther, TKey> rightKey, Func<Maybe<T>, TOther, TResult> result)
     {
         ThrowIfAnyNull(other, leftKey, rightKey, result);
-        return Derive(JoinAlgorithms.Left(other, AsEnumerable(), rightKey, leftKey, (r, l) => result(l, r)), "RIGHT JOIN");
+        return Derive(SpillJoin(other, SpillOf(other), AsEnumerable(), _state.Spill, rightKey, leftKey, (o, m) => JoinAlgorithms.Left(o, m, rightKey, leftKey, (r, l) => result(l, r))), "RIGHT JOIN");
     }
 
     /// <summary>FULL OUTER JOIN: linhas sem correspondência de qualquer lado chegam com o outro lado ausente.</summary>
@@ -105,7 +105,7 @@ public sealed partial class Query<T>
         IEnumerable<TOther> other, Func<T, TKey> leftKey, Func<TOther, TKey> rightKey, Func<Maybe<T>, Maybe<TOther>, TResult> result)
     {
         ThrowIfAnyNull(other, leftKey, rightKey, result);
-        return Derive(JoinAlgorithms.Full(AsEnumerable(), other, leftKey, rightKey, result), "FULL JOIN");
+        return Derive(SpillJoin(AsEnumerable(), _state.Spill, other, SpillOf(other), leftKey, rightKey, (l, r) => JoinAlgorithms.Full(l, r, leftKey, rightKey, result)), "FULL JOIN");
     }
 
     /// <summary>CROSS JOIN (produto cartesiano). A outra coleção é lida uma única vez por execução.</summary>

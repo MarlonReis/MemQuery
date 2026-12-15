@@ -5,7 +5,7 @@ using Xunit;
 
 namespace MemQuery.Csv.Tests;
 
-// Cada tipo aceito converte um texto válido e rejeita um inválido (ADR 0025).
+// Cada tipo aceito converte um texto válido e rejeita um inválido (ADR 0026).
 public class CsvValuesTests
 {
     public static TheoryData<Type, string, object> Validos => new()

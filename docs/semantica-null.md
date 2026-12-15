@@ -39,6 +39,9 @@ O tipo `SqlBool` é público e tem esses operadores (`&`, `|`, `!`), para estudo
 | `col IS NULL` / `IS NOT NULL` | nunca `UNKNOWN` | `.Where(f => f.Salario).IsNull()` |
 | `col IS TRUE` / `IS FALSE` | nunca `UNKNOWN`: `NULL IS TRUE` é `FALSE` | `.Where(f => f.Ativo).IsTrue()` |
 | `col IS NOT TRUE` / `IS NOT FALSE` | `TRUE` para NULL | `.Where(f => f.Ativo).Not().IsTrue()` inclui os nulos |
+| `col IS NULL OR col = ''` (e `TRIM`, `CARDINALITY`) | nunca `UNKNOWN`: nulo e caminho ausente entram | `.Where(f => f.Email).IsNullOrEmpty()`, `.IsNullOrWhiteSpace()`; numa coleção, `.Where(f => f.Telefones).IsNullOrEmpty()` |
+| `col IS NOT NULL AND col <> ''` | nunca `UNKNOWN`: nulo fica de fora | `.IsNotNullOrEmpty()`, também `.Not().IsNullOrEmpty()` |
+| `col = ''`, `CARDINALITY(col) = 0`, `HasCount(n)` | `UNKNOWN` se `col` é NULL, também negado | `.IsEmpty()`, `.IsNotEmpty()`, `.Not().IsEmpty()` excluem os nulos |
 | `col IS [NOT] DISTINCT FROM v` | nunca `UNKNOWN`: NULL é igual a NULL | `.IsDistinctFrom(5000m)` inclui salários nulos |
 | `NOT (pred)` | `UNKNOWN` continua `UNKNOWN` | `.AndNotGroup(g => g.Where(f => f.Salario).GreaterThan(6000m))` exclui salários nulos |
 | `col IN (a, b)` | `UNKNOWN` se `col` é NULL | `.In(1, 2)` |

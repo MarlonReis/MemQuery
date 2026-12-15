@@ -66,6 +66,20 @@ public sealed class WhereParityTests(SqliteFixture fixture) : IClassFixture<Sqli
         ["NOT (S LIKE '_')"] = q => q.AndNotGroup(g => g.Where(r => r.S).Like("_")),
         ["S > 'x'"] = q => q.Where(r => r.S).GreaterThan("x"),
 
+        // Vazio e nulo ou vazio (ADR 0027): IsNullOr... nunca é UNKNOWN; os demais excluem o NULL, também negados.
+        ["S = ''"] = q => q.Where(r => r.S).IsEmpty(),
+        ["S <> ''"] = q => q.Where(r => r.S).IsNotEmpty(),
+        ["NOT (S = '')"] = q => q.Where(r => r.S).Not().IsEmpty(),
+        ["S IS NULL OR S = ''"] = q => q.Where(r => r.S).IsNullOrEmpty(),
+        ["S IS NOT NULL AND S <> ''"] = q => q.Where(r => r.S).IsNotNullOrEmpty(),
+        ["NOT (S IS NULL OR S = '')"] = q => q.Where(r => r.S).Not().IsNullOrEmpty(),
+        ["Id = 2 OR NOT (S IS NOT NULL AND S <> '')"] = q => q.Where(r => r.Id).EqualTo(2).Or(r => r.S).Not().IsNotNullOrEmpty(),
+        ["S IS NULL OR trim(S) = ''"] = q => q.Where(r => r.S).IsNullOrWhiteSpace(),
+        ["S IS NOT NULL AND trim(S) <> ''"] = q => q.Where(r => r.S).IsNotNullOrWhiteSpace(),
+        ["trim(S) = ''"] = q => q.Where(r => r.S).IsWhiteSpace(),
+        ["trim(S) <> ''"] = q => q.Where(r => r.S).IsNotWhiteSpace(),
+        ["length(S) = 2"] = q => q.Where(r => r.S).HasLength(2),
+
         // IS [NOT] DISTINCT FROM: no SQLite, "a IS b" e "a IS NOT b".
         ["A IS B"] = q => q.Where(r => r.A).IsNotDistinctFromColumn(r => r.B),
         ["A IS NOT B"] = q => q.Where(r => r.A).IsDistinctFromColumn(r => r.B),

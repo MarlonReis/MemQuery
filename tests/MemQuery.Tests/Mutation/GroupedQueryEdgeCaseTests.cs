@@ -4,7 +4,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// Ordem em que HAVING, ORDER BY e paginação se compõem nos grupos (ADR 0025).
+// Ordem em que HAVING, ORDER BY e paginação se compõem nos grupos (ADR 0026).
 public class GroupedQueryEdgeCaseTests
 {
     private sealed record Item(string Grupo, int Peso);

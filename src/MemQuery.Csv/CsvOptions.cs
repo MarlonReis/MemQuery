@@ -32,7 +32,7 @@ public sealed class CsvOptions
     private readonly CultureInfo _culture = CultureInfo.InvariantCulture;
     private readonly int _maxFieldLength = 1024 * 1024;
     private readonly int _maxRecordLength = 4 * 1024 * 1024;
-    private readonly long _maxRecords = 10_000_000;
+    private readonly long? _maxRecords;
     private readonly int _maxColumns = 1024;
     private readonly string _newLine = "\r\n";
 
@@ -113,7 +113,10 @@ public sealed class CsvOptions
         init => _maxFieldLength = Positive(value);
     }
 
-    /// <summary>Tamanho máximo de um registro (a soma dos campos), em caracteres. Padrão: 4.194.304 (4 MB).</summary>
+    /// <summary>
+    /// Tamanho máximo de um registro (a soma dos campos), em caracteres. Padrão: 4.194.304 (4 MB). É o limite que protege
+    /// a memória: vale para cada registro, então um arquivo de qualquer tamanho lê com o padrão.
+    /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">Quando o valor não é positivo.</exception>
     public int MaxRecordLength
     {
@@ -121,14 +124,23 @@ public sealed class CsvOptions
         init => _maxRecordLength = Positive(value);
     }
 
-    /// <summary>Número máximo de registros, sem contar o cabeçalho. Padrão: 10.000.000.</summary>
+    /// <summary>
+    /// Número máximo de registros de um documento, sem contar o cabeçalho. Padrão: <see langword="null"/>, sem limite: a
+    /// leitura é em streaming e a memória depende do tamanho de um registro (<see cref="MaxRecordLength"/>), não do
+    /// número deles.
+    /// </summary>
+    /// <remarks>Use para recusar documentos maiores que o esperado, por exemplo num upload.</remarks>
     /// <exception cref="ArgumentOutOfRangeException">Quando o valor não é positivo.</exception>
-    public long MaxRecords
+    public long? MaxRecords
     {
         get => _maxRecords;
         init
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+            if (value is { } limite)
+            {
+                ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limite);
+            }
+
             _maxRecords = value;
         }
     }

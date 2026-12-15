@@ -8,7 +8,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// Bordas do núcleo: curto-circuito, opções, limites de séries e amostras, MERGE com chave nula (ADR 0025).
+// Bordas do núcleo: curto-circuito, opções, limites de séries e amostras, MERGE com chave nula (ADR 0026).
 public class CoreEdgeCaseTests
 {
     private sealed record Item(string? Sku, int Qtd);
@@ -142,6 +142,22 @@ public class CoreEdgeCaseTests
         Assert.Equal([new Item("a", 0), new Item(null, 0), new Item(null, 9)], r.Rows);
     }
 
+    [Fact]
+    public void Merge_SourceRowsThatFailTheCondition_DoNotCountAsASecondMatch()
+    {
+        Item[] estoque = [new("a", 1)];
+        Item[] entrada = [new("a", 5), new("a", -1)];
+        var r = estoque.AsQuery().Merge(entrada, e => e.Sku, n => n.Sku)
+            .WhenMatchedUpdate((_, n) => n.Qtd > 0, (e, n) => e with { Qtd = n.Qtd })
+            .Execute();
+
+        Assert.Equal([new Item("a", 5)], r.Rows);
+    }
+
+    [Fact]
+    public void GenerateSeries_DescendingStopsBeforeOverflow()
+        => Assert.Equal([(sbyte)-125, (sbyte)-127], Query.GenerateSeries<sbyte>(-125, -128, -2).ToArray());
+
     /// <summary>Comparador que diz que tudo é igual: nem assim a chave NULL casa.</summary>
     private sealed class TudoIgual : IEqualityComparer<string?>
     {
@@ -198,5 +214,21 @@ public class CoreEdgeCaseTests
         Item[] estoque = [new("a", 1)];
         var erro = Assert.Throws<CardinalityViolationException>(() => estoque.AsQuery().Upsert([new Item("b", 1), new Item("b", 2)], i => i.Sku));
         Assert.StartsWith("UPSERT:", erro.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Upsert_IntoAnEmptyTable_InsertsEverything()
+    {
+        Item[] estoque = [];
+        var r = estoque.AsQuery().Upsert([new Item("a", 1), new Item("b", 2)], i => i.Sku);
+        Assert.Equal([new Item("a", 1), new Item("b", 2)], r.Rows);
+    }
+
+    [Fact]
+    public void DateDiff_UnknownPart_ExplainsWhichPart()
+    {
+        var d = new DateTime(2024, 5, 17, 0, 0, 0, DateTimeKind.Utc);
+        var erro = Assert.Throws<ArgumentOutOfRangeException>(() => Functions.SqlFunctions.DateDiff((Functions.DatePart)99, d, d));
+        Assert.StartsWith("A parte de data '99' não é válida para esta função.", erro.Message, StringComparison.Ordinal);
     }
 }

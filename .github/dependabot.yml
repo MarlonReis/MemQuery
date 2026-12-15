@@ -9,6 +9,11 @@ updates:
         patterns: [ "xunit*", "Microsoft.NET.Test.Sdk", "coverlet*" ]
       roslyn:
         patterns: [ "Microsoft.CodeAnalysis*" ]
+    # A DI tem uma versão por TFM (Directory.Packages.props, ADR 0028): uma major nova só serve aos TFMs novos e
+    # quebraria net8.0 e net9.0 com -warnaserror. Majors entram à mão, junto com o TFM.
+    ignore:
+      - dependency-name: "Microsoft.Extensions.DependencyInjection*"
+        update-types: [ "version-update:semver-major" ]
   - package-ecosystem: github-actions
     directory: /
     schedule:

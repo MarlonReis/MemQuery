@@ -17,7 +17,7 @@ dotnet add package MemQuery.Csv                                      # opcional:
 dotnet add package MemQuery.Extensions.DependencyInjection           # opcional: AddMemQuery()
 ```
 
-O pacote principal não tem dependências além da BCL e já traz os analisadores MQ0001 a MQ0004 (seção 12).
+O pacote principal não tem dependências além da BCL e já traz os analisadores MQ0001 a MQ0005 (seção 12).
 
 ## 2. A primeira consulta
 
@@ -209,6 +209,7 @@ var nota = XmlQuery.FromXml(notaXml).As<Nota>().FromItem().Single();
 | MQ0002 | `EqualTo(null)` nunca seleciona linhas (`= NULL` é `UNKNOWN`) | troca por `IsNull()` / `IsNotNull()` |
 | MQ0003 | o resultado de uma consulta ou de um DML funcional é descartado | (nenhuma: atribua o resultado) |
 | MQ0004 (Info) | `new HashSet<T>(q)`, `q.ToHashSet()` ou `q.ToList().ToDictionary(...)` materializam pelo LINQ | troca por `q.ToSet()` / `q.ToMap(...)` |
+| MQ0005 | `Satisfies(s => string.IsNullOrEmpty(s))`: o teste nunca recebe `NULL`, então as linhas nulas ficam de fora | troca por `IsNullOrEmpty()` / `IsNullOrWhiteSpace()` (ou a forma `IsNot...`) |
 
 Os métodos públicos são marcados com `[Pure]`, então o CA1806 do .NET e as IDEs também apontam resultados ignorados.
 
@@ -260,7 +261,7 @@ var total = JsonQuery.FromJsonLines(lojasNdjson).As(ContextoJson.Default.Loja).S
 
 `As(JsonTypeInfo<T>)` é o caminho recomendado; `As(JsonItemParser<T>)` e `AsDeserializable<T>()`
 (`IJsonDeserializable<T>`) também dispensam reflexão. `As<T>()` usa reflexão e é marcado para trimming e AOT.
-Os limites de `JsonSourceOptions` (`MaxDepth`, `MaxBytes`, `MaxItems`) protegem contra documentos hostis; um item
+Os limites de `JsonSourceOptions` (`MaxDepth`, `MaxBytesPerItem`, `MaxItems`) protegem contra documentos hostis; um item
 inválido lança `JsonDeserializationException` com caminho, linha e posição.
 
 ### CSV

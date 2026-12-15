@@ -10,9 +10,11 @@ namespace MemQuery.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
 {
-    private static readonly ImmutableHashSet<string> ColumnStarters = ImmutableHashSet.Create("Where", "And", "Or");
+    // Array explícito: com params ReadOnlySpan<string>, o compilador guarda o array num campo estático criado sob
+    // demanda, e o coverlet conta esse "já criado?" como um ramo que nunca fecha.
+    private static readonly ImmutableHashSet<string> ColumnStarters = ImmutableHashSet.Create(new[] { "Where", "And", "Or" });
 
-    private static readonly ImmutableHashSet<string> BooleanCompletions = ImmutableHashSet.Create("IsTrue", "IsFalse", "Not", "Satisfies", "EqualTo", "NotEqualTo", "In", "IsNull", "IsNotNull", "IsDistinctFrom", "IsNotDistinctFrom");
+    private static readonly ImmutableHashSet<string> BooleanCompletions = ImmutableHashSet.Create(new[] { "IsTrue", "IsFalse", "Not", "Satisfies", "EqualTo", "NotEqualTo", "In", "IsNull", "IsNotNull", "IsDistinctFrom", "IsNotDistinctFrom" });
 
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } =
@@ -47,7 +49,8 @@ public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.BooleanLambdaInWhere, NameLocation(invocation), method.Name));
         }
 
-        if (method.Name is "EqualTo" or "NotEqualTo" && invocation.Arguments.Length == 1 && IsNullConstant(invocation.Arguments[0].Value))
+        // EqualTo e NotEqualTo do MemQuery recebem sempre um único valor.
+        if (method.Name is "EqualTo" or "NotEqualTo" && IsNullConstant(invocation.Arguments[0].Value))
         {
             var replacement = method.Name == "EqualTo" ? "IsNull" : "IsNotNull";
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.ComparisonWithNull, NameLocation(invocation), method.Name, replacement));
@@ -79,9 +82,10 @@ public sealed class MemQueryAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        // A coluna é uma árvore de expressão, que não aceita corpo em bloco: o corpo é sempre um único return implícito.
+        // A coluna é uma árvore de expressão, que não aceita corpo em bloco nem o operador "is" com padrão: o corpo é
+        // sempre um único return implícito.
         var body = Unwrap(((IReturnOperation)lambda.Body.Operations[0]).ReturnedValue!);
-        return body is IBinaryOperation or IUnaryOperation or IIsPatternOperation or IInvocationOperation;
+        return body is IBinaryOperation or IUnaryOperation or IInvocationOperation;
     }
 
     /// <summary>A condição booleana já foi completada por um operador (<c>.IsTrue()</c>, <c>.Not()</c>...).</summary>

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// Comparadores personalizados, estouro e ordem de chegada nos agregadores (ADR 0025).
+// Comparadores personalizados, estouro e ordem de chegada nos agregadores (ADR 0026).
 public class AggregatorEdgeCaseTests
 {
     private static readonly IComparer<int> Inversa = Comparer<int>.Create((a, b) => b.CompareTo(a));

@@ -3,7 +3,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// Membros gerados do record struct, que a cobertura conta como código do pacote (ADR 0025).
+// Membros gerados do record struct, que a cobertura conta como código do pacote (ADR 0026).
 public class UpsertCountsTests
 {
     [Fact]

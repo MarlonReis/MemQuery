@@ -1,0 +1,14 @@
+flowchart TB
+    S["Stream de qualquer tamanho<br/>(1 GB, 1 TB)"] --> J{"Formato"}
+    J -- JSON --> W["Janela de bytes pendentes<br/>nunca mais que MaxBytesPerItem + 1"]
+    J -- CSV --> P["Parser de registro<br/>buffer do registro atual"]
+    W --> I{"O item atual<br/>(com a vírgula antes)<br/>cabe em MaxBytesPerItem?"}
+    I -- sim --> E["Entrega o item<br/>e descarta os bytes"]
+    I -- não --> X["JsonDeserializationException<br/>caminho ou linha do item"]
+    P --> R{"O registro cabe em<br/>MaxRecordLength e<br/>cada campo em MaxFieldLength?"}
+    R -- sim --> E2["Entrega o registro<br/>e reaproveita o buffer"]
+    R -- não --> Y["CsvFormatException<br/>linha e registro"]
+    E --> C{"MaxItems ou MaxRecords<br/>definido e ultrapassado?"}
+    E2 --> C
+    C -- "não (padrão: sem limite)" --> Q["Query#lt;T#gt;: Where, Sum, Count..."]
+    C -- sim --> Z["Erro: documento maior que o esperado"]

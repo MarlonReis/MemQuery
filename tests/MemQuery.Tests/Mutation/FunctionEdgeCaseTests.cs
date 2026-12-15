@@ -5,7 +5,7 @@ using Xunit;
 
 namespace MemQuery.Tests.Mutation;
 
-// Bordas das funções SQL e das condições de texto, data e booleano (ADR 0025).
+// Bordas das funções SQL e das condições de texto, data e booleano (ADR 0026).
 public class FunctionEdgeCaseTests
 {
     private sealed class Relogio(DateTimeOffset agora) : TimeProvider

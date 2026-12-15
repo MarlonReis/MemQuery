@@ -18,7 +18,7 @@ internal sealed class ColumnOrdering<T, TKey>(
 
     public IOrderedEnumerable<T> OrderNext(IOrderedEnumerable<T> rows) => rows.ThenBy(column.Get, _comparer);
 
-    public bool Ties(T a, T b) => _comparer.Compare(column.Get(a), column.Get(b)) == 0;
+    public int Compare(T a, T b) => _comparer.Compare(column.Get(a), column.Get(b));
 
     // A descrição sempre explicita NULLS FIRST/LAST: o texto gerado tem o mesmo significado em qualquer banco.
     public string Describe()
